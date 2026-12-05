@@ -1,0 +1,141 @@
+import {
+  Award,
+  ClipboardList,
+  Compass,
+  ExternalLink,
+  HelpCircle,
+  Lock,
+  MessageCircle,
+  Sparkles,
+} from 'lucide-react';
+import { contactConfig, studioProfile } from '../data/siteContent';
+import { useI18n } from '../i18n/I18nContext';
+import type { UiStringKey } from '../i18n/uiStrings';
+import { LanguageSwitcher } from './LanguageSwitcher';
+
+export type AppView = 'about' | 'process' | 'faq' | 'cases' | 'archive' | 'admin';
+
+interface NavbarProps {
+  currentView: AppView;
+  onNavigate: (view: AppView) => void;
+  onOpenContact: () => void;
+}
+
+const MAIN_TABS: Array<{
+  view: Exclude<AppView, 'admin'>;
+  labelKey: UiStringKey;
+  icon: typeof Sparkles;
+}> = [
+  { view: 'about', labelKey: 'navAbout', icon: Sparkles },
+  { view: 'process', labelKey: 'navProcess', icon: Compass },
+  { view: 'faq', labelKey: 'navFaq', icon: HelpCircle },
+  { view: 'cases', labelKey: 'navCases', icon: Award },
+  { view: 'archive', labelKey: 'navArchive', icon: ClipboardList },
+];
+
+export function Navbar({ currentView, onNavigate, onOpenContact }: NavbarProps) {
+  const { t, tc } = useI18n();
+
+  return (
+    <header className="safe-top-header sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 shadow-2xs backdrop-blur-md">
+      {/* 顶栏第一行：品牌标识 + 桌面预约按钮 + 固定右上角 简|繁|EN */}
+      <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
+        <button
+          type="button"
+          onClick={() => onNavigate('about')}
+          className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#DBEAFE] bg-white p-0.5 shadow-xs">
+            <img
+              src="/images/brand-logo.png"
+              alt={tc(studioProfile.brandName)}
+              className="h-full w-full object-contain"
+            />
+          </div>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-bold text-[#0F172A] sm:text-base">
+              {tc(studioProfile.brandName)}
+            </div>
+            <div className="hidden truncate text-[11px] text-[#64748B] sm:block">
+              {tc(studioProfile.brandTagline)}
+            </div>
+          </div>
+        </button>
+
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          {/* ABC 官方哔哩哔哩空间入口 */}
+          {contactConfig.bilibiliUrl && currentView !== 'admin' && (
+            <a
+              href={contactConfig.bilibiliUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={tc(contactConfig.bilibiliTitle)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#DBEAFE] bg-[#EFF6FF] py-1 pr-2.5 pl-1 text-xs font-semibold text-[#0047AB] transition hover:border-[#0047AB] hover:bg-[#DBEAFE]"
+            >
+              {contactConfig.bilibiliLogoPath && (
+                <img
+                  src={contactConfig.bilibiliLogoPath}
+                  alt="ABC Bilibili"
+                  className="h-5 w-5 rounded-full border border-white object-cover shadow-2xs"
+                />
+              )}
+              <span className="sm:hidden">{t('navBilibiliShort')}</span>
+              <span className="hidden sm:inline">{t('navBilibiliFull')}</span>
+              <ExternalLink className="h-3 w-3 opacity-75" />
+            </a>
+          )}
+
+          {currentView === 'admin' ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-semibold text-[#0047AB]">
+              <Lock className="h-3 w-3" />
+              {t('navAdmin')}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="hidden cursor-pointer items-center gap-1.5 rounded-full bg-[#0047AB] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] sm:inline-flex"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              {t('navConsult')}
+            </button>
+          )}
+
+          {/* 固定右上角语言切换：简 | 繁 | EN */}
+          <LanguageSwitcher />
+        </div>
+      </div>
+
+      {/* 顶栏第二行：5 大主板块选项卡（手机端紧凑可滑胶囊栏，一眼看清所有选项） */}
+      {currentView !== 'admin' && (
+        <div className="border-t border-[#F1F5F9] bg-[#F8FAFC]/80">
+          <nav
+            aria-label="Primary sections"
+            className="no-scrollbar mx-auto flex max-w-4xl items-center gap-1.5 overflow-x-auto px-3 py-2 sm:justify-center sm:gap-2 sm:px-6"
+          >
+            {MAIN_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active = currentView === tab.view;
+              return (
+                <button
+                  key={tab.view}
+                  type="button"
+                  onClick={() => onNavigate(tab.view)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-150 sm:px-4 sm:py-2 sm:text-[13px] ${
+                    active
+                      ? 'bg-[#0047AB] text-white shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'bg-white text-[#475569] ring-1 ring-[#E2E8F0] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t(tab.labelKey)}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

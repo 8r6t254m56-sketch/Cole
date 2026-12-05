@@ -1,0 +1,39 @@
+name: Supabase Free Tier Keepalive
+
+on:
+  schedule:
+    # 每 3 天 UTC 04:00（北京时间 12:00）自动唤醒一次，防止 7 天无访问自动休眠
+    - cron: '0 4 */3 * *'
+  # 支持在 GitHub Actions 页面随时手动点击 "Run workflow" 测试
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Error: Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in GitHub Actions Secrets."
+            exit 1
+          fi
+
+          CLEAN_URL="${SUPABASE_URL%/}"
+          HTTP_STATUS=$(curl -sS -o /tmp/supabase_ping.json -w "%{http_code}" \
+            "${CLEAN_URL}/rest/v1/clients?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+
+          echo "Supabase keepalive HTTP status: ${HTTP_STATUS}"
+          cat /tmp/supabase_ping.json
+          echo ""
+
+          if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then
+            echo "Supabase keepalive failed with HTTP ${HTTP_STATUS}"
+            exit 1
+          fi
+
+          echo "Supabase database is active and awake!"
