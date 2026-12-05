@@ -40,11 +40,17 @@ export interface ClientWithVisits {
   visits: VisitRecord[];
 }
 
+export type InitialPurchaseMode = 'single' | 'package';
+
 export interface CreateClientInput {
   name: string;
   phone: string;
+  /** 首次消费类型：single（单次体验/单次消费）| package（购买疗程套餐） */
+  initialPurchaseMode: InitialPurchaseMode;
   initialSessions: number;
   initialAmount: number;
+  /** 购买疗程时，是否当天同步完成第 1 次矫正（扣减 1 堂） */
+  deductFirstSessionToday?: boolean;
   initialBreakdownSide: BreakdownSide;
   notes: string;
 }

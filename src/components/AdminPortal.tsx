@@ -28,7 +28,13 @@ import {
   getTodayDateString,
   resetDemoData,
 } from '../services/clinicService';
-import type { ActionType, BreakdownSide, ClientProfile, ClientWithVisits } from '../types/clinic';
+import type {
+  ActionType,
+  BreakdownSide,
+  ClientProfile,
+  ClientWithVisits,
+  InitialPurchaseMode,
+} from '../types/clinic';
 
 const ADMIN_SESSION_KEY = 'abc_admin_unlocked_v1';
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD?.trim() || 'ts167018';
@@ -83,8 +89,10 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
+  const [newPurchaseMode, setNewPurchaseMode] = useState<InitialPurchaseMode>('single');
   const [newInitSessions, setNewInitSessions] = useState('10');
-  const [newInitAmount, setNewInitAmount] = useState('3800');
+  const [newInitAmount, setNewInitAmount] = useState('580');
+  const [newDeductFirstToday, setNewDeductFirstToday] = useState(true);
   const [newInitSide, setNewInitSide] = useState<BreakdownSide>(null);
   const [newNotes, setNewNotes] = useState('');
   const [activeTagCat, setActiveTagCat] = useState<ClientTagCategory['id']>('posture');
@@ -270,16 +278,20 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
       await clinicService.createClient({
         name: newName.trim(),
         phone: newPhone.trim(),
-        initialSessions: Number(newInitSessions || 0),
+        initialPurchaseMode: newPurchaseMode,
+        initialSessions: newPurchaseMode === 'single' ? 0 : Number(newInitSessions || 0),
         initialAmount: Number(newInitAmount || 0),
+        deductFirstSessionToday: newPurchaseMode === 'package' && newDeductFirstToday,
         initialBreakdownSide: newInitSide,
         notes: newNotes.trim(),
       });
       setShowAddClient(false);
       setNewName('');
       setNewPhone('');
+      setNewPurchaseMode('single');
       setNewInitSessions('10');
-      setNewInitAmount('3800');
+      setNewInitAmount('580');
+      setNewDeductFirstToday(true);
       setNewInitSide(null);
       setNewNotes('');
       await loadClients();
@@ -712,34 +724,105 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                {/* 本次消费类型：单次体验 vs 购买疗程套餐 */}
+                <div className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
-                      {t('fieldInitialSessions')}
+                    <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                      {t('fieldInitialPurchaseMode')}
                     </label>
-                    <input
-                      type="number"
-                      min="0"
-                      inputMode="numeric"
-                      value={newInitSessions}
-                      onChange={(e) => setNewInitSessions(e.target.value)}
-                      className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
-                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewPurchaseMode('single');
+                          if (newInitAmount === '3800') setNewInitAmount('580');
+                        }}
+                        className={`cursor-pointer rounded-2xl border px-3 py-2.5 text-xs font-bold transition ${
+                          newPurchaseMode === 'single'
+                            ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
+                            : 'border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                        }`}
+                      >
+                        {t('purchaseModeSingle')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewPurchaseMode('package');
+                          if (newInitAmount === '580') setNewInitAmount('3800');
+                        }}
+                        className={`cursor-pointer rounded-2xl border px-3 py-2.5 text-xs font-bold transition ${
+                          newPurchaseMode === 'package'
+                            ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
+                            : 'border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                        }`}
+                      >
+                        {t('purchaseModePackage')}
+                      </button>
+                    </div>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
-                      {t('fieldInitialAmount')}
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      inputMode="decimal"
-                      value={newInitAmount}
-                      onChange={(e) => setNewInitAmount(e.target.value)}
-                      className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
-                    />
-                  </div>
+
+                  {newPurchaseMode === 'single' ? (
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-[#0F172A]">
+                        {t('fieldInitialAmount')}
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        inputMode="decimal"
+                        value={newInitAmount}
+                        onChange={(e) => setNewInitAmount(e.target.value)}
+                        className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                      />
+                      <p className="text-[11px] font-medium text-[#0047AB]">
+                        ✦ {t('singlePurchaseHint')}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                            {t('fieldInitialSessions')}
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            inputMode="numeric"
+                            value={newInitSessions}
+                            onChange={(e) => setNewInitSessions(e.target.value)}
+                            className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                            {t('fieldInitialAmount')}
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            inputMode="decimal"
+                            value={newInitAmount}
+                            onChange={(e) => setNewInitAmount(e.target.value)}
+                            className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                          />
+                        </div>
+                      </div>
+
+                      <label className="flex cursor-pointer items-start gap-2 rounded-xl bg-white px-3 py-2 text-xs text-[#334155] ring-1 ring-[#E2E8F0]">
+                        <input
+                          type="checkbox"
+                          checked={newDeductFirstToday}
+                          onChange={(e) => setNewDeductFirstToday(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 rounded accent-[#0047AB]"
+                        />
+                        <span className="leading-snug">{t('deductFirstSessionLabel')}</span>
+                      </label>
+                    </div>
+                  )}
                 </div>
 
                 {/* 首次身体崩塌侧单选按钮组 */}
