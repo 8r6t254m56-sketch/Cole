@@ -40,7 +40,11 @@ create table if not exists public.visit_records (
 create index if not exists idx_visit_records_client_date
   on public.visit_records (client_id, visit_date desc, created_at desc);
 
--- 4. 开启 Row Level Security (RLS) 并配置基础读写策略
+-- 4. 授予 anon 角色表级读写权限，并开启 Row Level Security (RLS)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.clients to anon, authenticated;
+grant select, insert, update, delete on table public.visit_records to anon, authenticated;
+
 alter table public.clients enable row level security;
 alter table public.visit_records enable row level security;
 
