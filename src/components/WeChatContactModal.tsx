@@ -1,7 +1,19 @@
-import { Check, Copy, Download, MapPin, Clock, X, MessageCircle, ShieldCheck } from 'lucide-react';
+import {
+  Check,
+  Clock,
+  Copy,
+  Download,
+  ExternalLink,
+  MapPin,
+  MessageCircle,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import { contactConfig, practitionerProfile } from '../data/siteContent';
 import { useI18n } from '../i18n/I18nContext';
+
+type ContactChannel = 'wechat' | 'whatsapp' | 'instagram';
 
 interface WeChatContactModalProps {
   open: boolean;
@@ -10,32 +22,32 @@ interface WeChatContactModalProps {
 
 export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
   const { t, tc } = useI18n();
-  const [copied, setCopied] = useState(false);
+  const [channel, setChannel] = useState<ContactChannel>('wechat');
+  const [copiedKey, setCopiedKey] = useState<'wechat' | 'instagram' | null>(null);
 
   if (!open) return null;
 
-  const handleCopyWechat = async () => {
-    const id = contactConfig.wechatId;
+  const copyText = async (value: string, key: 'wechat' | 'instagram') => {
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(id);
+        await navigator.clipboard.writeText(value);
       } else {
         throw new Error('Fallback copy');
       }
     } catch {
       const textarea = document.createElement('textarea');
-      textarea.value = id;
+      textarea.value = value;
       textarea.setAttribute('readonly', '');
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.select();
-      textarea.setSelectionRange(0, id.length);
+      textarea.setSelectionRange(0, value.length);
       document.execCommand('copy');
       document.body.removeChild(textarea);
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2600);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey(null), 2600);
   };
 
   return (
@@ -46,10 +58,10 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
       aria-modal="true"
     >
       <div
-        className="w-full max-w-md rounded-t-3xl bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="mb-3.5 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0047AB]">
               <MessageCircle className="h-5 w-5" />
@@ -75,61 +87,219 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
           <span className="leading-snug">{tc(practitionerProfile.modalIdentity)}</span>
         </div>
 
-        {/* 二维码区：使用真实 <img> 标签确保微信内置浏览器可长按识别 */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-center">
-          <div className="mx-auto mb-3 inline-block rounded-2xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0]">
-            <img
-              src={contactConfig.wechatQrPath}
-              alt="WeChat QR Code"
-              className="h-44 w-44 rounded-lg object-contain select-none sm:h-48 sm:w-48"
-            />
-          </div>
-          <p className="text-xs font-semibold text-[#0047AB]">{t('qrHintWechat')}</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#475569]">{t('qrHintExternal')}</p>
-
-          <div className="mt-3 flex justify-center">
-            <a
-              href={contactConfig.wechatQrPath}
-              download="ABC-WeChat-QR.png"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0047AB] transition hover:bg-[#EFF6FF]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t('btnSaveQr')}
-            </a>
-          </div>
+        {/* 三大联系方式切换栏：微信 | WhatsApp | Instagram */}
+        <div
+          role="tablist"
+          aria-label="Contact channels"
+          className="mb-3.5 grid grid-cols-3 gap-1.5 rounded-2xl bg-[#F1F5F9] p-1"
+        >
+          {(
+            [
+              ['wechat', 'channelWechat'],
+              ['whatsapp', 'channelWhatsapp'],
+              ['instagram', 'channelInstagram'],
+            ] as const
+          ).map(([tabKey, labelKey]) => {
+            const active = channel === tabKey;
+            return (
+              <button
+                key={tabKey}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setChannel(tabKey)}
+                className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition ${
+                  active
+                    ? 'bg-[#0047AB] text-white shadow-2xs'
+                    : 'text-[#475569] hover:text-[#0047AB]'
+                }`}
+              >
+                {t(labelKey)}
+              </button>
+            );
+          })}
         </div>
 
-        {/* 一键复制微信号 */}
-        <div className="mt-4 rounded-2xl border border-[#E2E8F0] bg-white p-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <span className="text-[11px] font-medium text-[#64748B]">{t('labelWechatId')}</span>
-              <p className="font-mono text-base font-bold tracking-wide text-[#0F172A]">
-                {contactConfig.wechatId}
+        {/* ================================================================
+         * 1. 微信 WeChat 面板
+         * ============================================================== */}
+        {channel === 'wechat' && (
+          <>
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-center">
+              <div className="mx-auto mb-3 inline-block rounded-2xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0]">
+                <img
+                  src={contactConfig.wechatQrPath}
+                  alt="WeChat QR Code"
+                  className="h-44 w-44 rounded-lg object-contain select-none sm:h-48 sm:w-48"
+                />
+              </div>
+              <p className="text-xs font-semibold text-[#0047AB]">{t('qrHintWechat')}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#475569]">
+                {t('qrHintExternal')}
               </p>
+              <div className="mt-3 flex justify-center">
+                <a
+                  href={contactConfig.wechatQrPath}
+                  download="ABC-WeChat-QR.png"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0047AB] transition hover:bg-[#EFF6FF]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {t('btnSaveQr')}
+                </a>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={handleCopyWechat}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-                copied
-                  ? 'bg-[#0047AB] text-white'
-                  : 'bg-[#EFF6FF] text-[#0047AB] hover:bg-[#DBEAFE]'
-              }`}
-            >
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {copied ? t('copiedSuccess') : t('btnCopyWechat')}
-            </button>
+
+            <div className="mt-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-medium text-[#64748B]">
+                    {t('labelWechatId')}
+                  </span>
+                  <p className="font-mono text-base font-bold tracking-wide text-[#0F172A]">
+                    {contactConfig.wechatId}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void copyText(contactConfig.wechatId, 'wechat')}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+                    copiedKey === 'wechat'
+                      ? 'bg-[#0047AB] text-white'
+                      : 'bg-[#EFF6FF] text-[#0047AB] hover:bg-[#DBEAFE]'
+                  }`}
+                >
+                  {copiedKey === 'wechat' ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                  {copiedKey === 'wechat' ? t('copiedSuccess') : t('btnCopyWechat')}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ================================================================
+         * 2. WhatsApp 面板
+         * ============================================================== */}
+        {channel === 'whatsapp' && (
+          <div className="space-y-3.5">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-center">
+              {contactConfig.whatsappQrPath && (
+                <div className="mx-auto mb-3 inline-block rounded-2xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0]">
+                  <img
+                    src={contactConfig.whatsappQrPath}
+                    alt="WhatsApp QR Code"
+                    className="h-44 w-44 rounded-lg object-contain select-none sm:h-48 sm:w-48"
+                  />
+                </div>
+              )}
+              <p className="text-xs font-semibold text-[#0047AB]">{t('qrHintWhatsapp')}</p>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {contactConfig.whatsappQrPath && (
+                  <a
+                    href={contactConfig.whatsappQrPath}
+                    download="ABC-WhatsApp-QR.png"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0047AB] transition hover:bg-[#EFF6FF]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    {t('btnSaveQr')}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {contactConfig.whatsappUrl && (
+              <a
+                href={contactConfig.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#16A34A] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#15803D]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>{t('btnOpenWhatsapp')}</span>
+                <ExternalLink className="h-3.5 w-3.5 opacity-85" />
+              </a>
+            )}
           </div>
-          {contactConfig.bookingTip && tc(contactConfig.bookingTip) && (
-            <p className="mt-2.5 rounded-xl bg-[#F8FAFC] px-3 py-2 text-xs text-[#334155] ring-1 ring-[#E2E8F0]/70">
-              {tc(contactConfig.bookingTip)}
-            </p>
-          )}
-        </div>
+        )}
+
+        {/* ================================================================
+         * 3. Instagram 面板
+         * ============================================================== */}
+        {channel === 'instagram' && (
+          <div className="space-y-3.5">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-center">
+              {contactConfig.instagramQrPath && (
+                <div className="mx-auto mb-3 inline-block rounded-2xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0]">
+                  <img
+                    src={contactConfig.instagramQrPath}
+                    alt="Instagram QR Code"
+                    className="h-44 w-44 rounded-lg object-contain select-none sm:h-48 sm:w-48"
+                  />
+                </div>
+              )}
+              <p className="text-xs font-semibold text-[#0047AB]">{t('qrHintInstagram')}</p>
+              <div className="mt-3 flex justify-center">
+                {contactConfig.instagramQrPath && (
+                  <a
+                    href={contactConfig.instagramQrPath}
+                    download="ABC-Instagram-QR.png"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0047AB] transition hover:bg-[#EFF6FF]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    {t('btnSaveQr')}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-medium text-[#64748B]">Instagram</span>
+                  <p className="font-mono text-base font-bold tracking-wide text-[#0F172A]">
+                    {contactConfig.instagramHandle}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void copyText(contactConfig.instagramHandle ?? '@abc_cole', 'instagram')
+                  }
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                    copiedKey === 'instagram'
+                      ? 'bg-[#0047AB] text-white'
+                      : 'bg-[#EFF6FF] text-[#0047AB] hover:bg-[#DBEAFE]'
+                  }`}
+                >
+                  {copiedKey === 'instagram' ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copiedKey === 'instagram' ? t('copiedHandleSuccess') : t('btnCopyInstagram')}
+                </button>
+              </div>
+            </div>
+
+            {contactConfig.instagramUrl && (
+              <a
+                href={contactConfig.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0047AB] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+              >
+                <span>{t('btnOpenInstagram')}</span>
+                <ExternalLink className="h-3.5 w-3.5 opacity-85" />
+              </a>
+            )}
+          </div>
+        )}
 
         {/* 营业时间与地点说明 */}
-        <div className="mt-3 space-y-1.5 px-1 text-xs text-[#475569]">
+        <div className="mt-3.5 space-y-1.5 px-1 text-xs text-[#475569]">
           <div className="flex items-start gap-2">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
             <span>

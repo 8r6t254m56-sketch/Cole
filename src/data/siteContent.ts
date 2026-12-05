@@ -106,6 +106,11 @@ export interface RehabCase {
 export interface ContactConfig {
   wechatId: string;
   wechatQrPath: string;
+  whatsappQrPath?: string;
+  whatsappUrl?: string;
+  instagramHandle?: string;
+  instagramQrPath?: string;
+  instagramUrl?: string;
   businessHours: BilingualText;
   studioAddress: BilingualText;
   bookingTip?: BilingualText;
@@ -738,6 +743,11 @@ export const rehabCases: RehabCase[] = [
 export const contactConfig: ContactConfig = {
   wechatId: 'ABCC-Cole',
   wechatQrPath: '/images/wechat-qr.png?v=2',
+  whatsappQrPath: '/images/whatsapp-qr.png',
+  whatsappUrl: 'https://wa.me/qr/4KPRV6WHSW5DB1',
+  instagramHandle: '@abc_cole',
+  instagramQrPath: '/images/instagram-qr.png',
+  instagramUrl: 'https://www.instagram.com/abc_cole/',
   businessHours: {
     zh: '微信咨询',
     en: 'Inquire via WeChat',
