@@ -33,6 +33,7 @@ import type {
   BreakdownSide,
   ClientProfile,
   ClientWithVisits,
+  CurrencyCode,
   InitialPurchaseMode,
 } from '../types/clinic';
 
@@ -90,6 +91,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newPurchaseMode, setNewPurchaseMode] = useState<InitialPurchaseMode>('single');
+  const [newCurrency, setNewCurrency] = useState<CurrencyCode>('CNY');
   const [newInitSessions, setNewInitSessions] = useState('10');
   const [newInitAmount, setNewInitAmount] = useState('580');
   const [newDeductFirstToday, setNewDeductFirstToday] = useState(true);
@@ -110,6 +112,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   const [recordAction, setRecordAction] = useState<ActionType>('deduct');
   const [recordDelta, setRecordDelta] = useState('-1');
   const [recordAmount, setRecordAmount] = useState('0');
+  const [recordCurrency, setRecordCurrency] = useState<CurrencyCode>('CNY');
   const [recordSide, setRecordSide] = useState<BreakdownSide>(null);
   const [recordNotes, setRecordNotes] = useState('');
 
@@ -178,6 +181,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
     setRecordAction('deduct');
     setRecordDelta('-1');
     setRecordAmount('0');
+    setRecordCurrency(targetClient?.currency ?? 'CNY');
     setRecordSide(targetClient?.currentBreakdownSide ?? targetClient?.initialBreakdownSide ?? null);
     setRecordNotes('');
     setShowQuickRecordModal(true);
@@ -281,6 +285,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
         initialPurchaseMode: newPurchaseMode,
         initialSessions: newPurchaseMode === 'single' ? 0 : Number(newInitSessions || 0),
         initialAmount: Number(newInitAmount || 0),
+        currency: newCurrency,
         deductFirstSessionToday: newPurchaseMode === 'package' && newDeductFirstToday,
         initialBreakdownSide: newInitSide,
         notes: newNotes.trim(),
@@ -323,6 +328,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
         actionType: recordAction,
         sessionsDelta: signedDelta,
         amount: Math.max(0, Number(recordAmount || 0)),
+        currency: recordCurrency,
         breakdownSide: recordSide,
         notes: recordNotes.trim(),
       });
@@ -612,7 +618,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   <div>
                     <div className="text-[10px] text-[#64748B]">{t('statTotalSpent')}</div>
                     <div className="font-bold text-[#0F172A]">
-                      {formatCurrency(client.totalSpent)}
+                      {formatCurrency(client.totalSpent, client.currency)}
                     </div>
                   </div>
                   <div>
@@ -759,6 +765,37 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                       >
                         {t('purchaseModePackage')}
                       </button>
+                    </div>
+                  </div>
+
+                  {/* 支付币种选择：人民币 vs 港币 */}
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                      {t('fieldCurrency')}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          ['CNY', 'currencyCny'],
+                          ['HKD', 'currencyHkd'],
+                        ] as const
+                      ).map(([code, labelKey]) => {
+                        const active = newCurrency === code;
+                        return (
+                          <button
+                            key={code}
+                            type="button"
+                            onClick={() => setNewCurrency(code)}
+                            className={`cursor-pointer rounded-2xl border px-3 py-2 text-xs font-bold transition ${
+                              active
+                                ? 'border-[#0047AB] bg-[#EFF6FF] text-[#0047AB] ring-1 ring-[#0047AB]'
+                                : 'border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                            }`}
+                          >
+                            {t(labelKey)}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -984,6 +1021,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     const nextId = e.target.value;
                     setQuickRecordClientId(nextId);
                     const c = clients.find((item) => item.id === nextId);
+                    setRecordCurrency(c?.currency ?? 'CNY');
                     setRecordSide(c?.currentBreakdownSide ?? c?.initialBreakdownSide ?? null);
                   }}
                   className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] outline-none focus:border-[#0047AB]"
@@ -1091,7 +1129,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
-                    {t('amountLabel')}
+                    {t('amountLabel')} ({recordCurrency === 'HKD' ? 'HK$' : '¥'})
                   </label>
                   <input
                     type="number"
@@ -1102,6 +1140,37 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     onChange={(e) => setRecordAmount(e.target.value)}
                     className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
                   />
+                </div>
+              </div>
+
+              {/* 本次支付币种选择：人民币 vs 港币 */}
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                  {t('fieldCurrency')}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      ['CNY', 'currencyCny'],
+                      ['HKD', 'currencyHkd'],
+                    ] as const
+                  ).map(([code, labelKey]) => {
+                    const active = recordCurrency === code;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setRecordCurrency(code)}
+                        className={`cursor-pointer rounded-2xl border px-3 py-2 text-xs font-bold transition ${
+                          active
+                            ? 'border-[#0047AB] bg-[#EFF6FF] text-[#0047AB] ring-1 ring-[#0047AB]'
+                            : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                        }`}
+                      >
+                        {t(labelKey)}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1154,7 +1223,9 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     </span>
                     <span>
                       {t('statTotalSpent')}:{' '}
-                      <strong>{formatCurrency(projectedStats.spent)}</strong>
+                      <strong>
+                        {formatCurrency(projectedStats.spent, selectedClientForRecord?.currency)}
+                      </strong>
                     </span>
                   </div>
                 </div>
@@ -1260,7 +1331,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                             )}
                             {v.amount > 0 && (
                               <span className="font-bold text-[#0F172A]">
-                                {formatCurrency(v.amount)}
+                                {formatCurrency(v.amount, v.currency)}
                               </span>
                             )}
                             <button

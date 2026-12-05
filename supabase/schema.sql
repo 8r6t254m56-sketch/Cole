@@ -15,6 +15,7 @@ create table if not exists public.clients (
   total_visits integer not null default 0,
   remaining_sessions integer not null default 0,
   total_spent numeric(12, 2) not null default 0,
+  currency text not null default 'CNY' check (currency in ('CNY', 'HKD')),
   initial_breakdown_side text check (initial_breakdown_side in ('left', 'right')),
   current_breakdown_side text check (current_breakdown_side in ('left', 'right')),
   notes text default '',
@@ -23,8 +24,9 @@ create table if not exists public.clients (
   updated_at timestamptz not null default now()
 );
 
--- 兼容老表无损升级：补充首次崩塌侧与当前最新崩塌侧字段
+-- 兼容老表无损升级：补充首次崩塌侧、当前最新崩塌侧与币种字段
 alter table public.clients
+  add column if not exists currency text not null default 'CNY' check (currency in ('CNY', 'HKD')),
   add column if not exists initial_breakdown_side text check (initial_breakdown_side in ('left', 'right')),
   add column if not exists current_breakdown_side text check (current_breakdown_side in ('left', 'right'));
 
@@ -39,13 +41,15 @@ create table if not exists public.visit_records (
   action_type text not null check (action_type in ('deduct', 'recharge', 'single')),
   sessions_delta integer not null default 0,
   amount numeric(12, 2) not null default 0,
+  currency text not null default 'CNY' check (currency in ('CNY', 'HKD')),
   breakdown_side text check (breakdown_side in ('left', 'right')),
   notes text default '',
   created_at timestamptz not null default now()
 );
 
--- 兼容老表无损升级：补充单次到访身体崩塌侧字段
+-- 兼容老表无损升级：补充单次到访身体崩塌侧与币种字段
 alter table public.visit_records
+  add column if not exists currency text not null default 'CNY' check (currency in ('CNY', 'HKD')),
   add column if not exists breakdown_side text check (breakdown_side in ('left', 'right'));
 
 create index if not exists idx_visit_records_client_date

@@ -8,6 +8,7 @@ import type {
   ClientWithVisits,
   CreateClientInput,
   CreateVisitInput,
+  CurrencyCode,
   UpdateClientInput,
   VisitRecord,
 } from '../types/clinic';
@@ -30,6 +31,10 @@ function extractLast4Digits(phone: string): string {
 function normalizeBreakdownSide(value: string | null | undefined): BreakdownSide {
   if (value === 'left' || value === 'right') return value;
   return null;
+}
+
+function normalizeCurrency(value: string | null | undefined): CurrencyCode {
+  return value === 'HKD' ? 'HKD' : 'CNY';
 }
 
 function generateId(prefix: string): string {
@@ -97,6 +102,7 @@ function readDemoClients(): ClientProfile[] {
     }
     return (JSON.parse(raw) as ClientProfile[]).map((c) => ({
       ...c,
+      currency: normalizeCurrency(c.currency),
       initialBreakdownSide: normalizeBreakdownSide(c.initialBreakdownSide),
       currentBreakdownSide: normalizeBreakdownSide(c.currentBreakdownSide),
     }));
@@ -115,6 +121,7 @@ function readDemoVisits(): VisitRecord[] {
     }
     return (JSON.parse(raw) as VisitRecord[]).map((v) => ({
       ...v,
+      currency: normalizeCurrency(v.currency),
       breakdownSide: normalizeBreakdownSide(v.breakdownSide),
     }));
   } catch {
@@ -151,6 +158,7 @@ interface DbClientRow {
   total_visits: number;
   remaining_sessions: number;
   total_spent: number | string;
+  currency?: string | null;
   initial_breakdown_side?: string | null;
   current_breakdown_side?: string | null;
   notes: string | null;
@@ -166,6 +174,7 @@ interface DbVisitRow {
   action_type: ActionType;
   sessions_delta: number;
   amount: number | string;
+  currency?: string | null;
   breakdown_side?: string | null;
   notes: string | null;
   created_at: string;
@@ -180,6 +189,7 @@ function mapClientRow(row: DbClientRow): ClientProfile {
     totalVisits: Number(row.total_visits ?? 0),
     remainingSessions: Number(row.remaining_sessions ?? 0),
     totalSpent: Number(row.total_spent ?? 0),
+    currency: normalizeCurrency(row.currency),
     initialBreakdownSide: normalizeBreakdownSide(row.initial_breakdown_side),
     currentBreakdownSide: normalizeBreakdownSide(row.current_breakdown_side),
     notes: row.notes ?? '',
@@ -197,6 +207,7 @@ function mapVisitRow(row: DbVisitRow): VisitRecord {
     actionType: row.action_type,
     sessionsDelta: Number(row.sessions_delta ?? 0),
     amount: Number(row.amount ?? 0),
+    currency: normalizeCurrency(row.currency),
     breakdownSide: normalizeBreakdownSide(row.breakdown_side),
     notes: row.notes ?? '',
     createdAt: row.created_at,
@@ -352,6 +363,7 @@ export const clinicService = {
 
     const mode = input.initialPurchaseMode ?? 'package';
     const initAmount = Math.max(0, Number(input.initialAmount || 0));
+    const currency = normalizeCurrency(input.currency);
     const initSide = normalizeBreakdownSide(input.initialBreakdownSide);
     const nowIso = new Date().toISOString();
     const today = getTodayDateString();
@@ -376,6 +388,7 @@ export const clinicService = {
           total_visits: initialTotalVisits,
           remaining_sessions: initialRemainingSessions,
           total_spent: initAmount,
+          currency,
           initial_breakdown_side: initSide,
           current_breakdown_side: initSide,
           notes: input.notes.trim(),
@@ -396,6 +409,7 @@ export const clinicService = {
           action_type: 'single',
           sessions_delta: 0,
           amount: initAmount,
+          currency,
           breakdown_side: initSide,
           notes: '首次单次体验消费',
           created_at: nowIso,
@@ -409,6 +423,7 @@ export const clinicService = {
             action_type: 'recharge',
             sessions_delta: rawPackageSessions,
             amount: initAmount,
+            currency,
             breakdown_side: null,
             notes: `初始购买 ${rawPackageSessions} 堂疗程建档`,
             created_at: nowIso,
@@ -423,6 +438,7 @@ export const clinicService = {
             action_type: 'deduct',
             sessions_delta: -1,
             amount: 0,
+            currency,
             breakdown_side: initSide,
             notes: '第 1 次结构矫正',
             created_at: deductIso,
@@ -443,6 +459,7 @@ export const clinicService = {
       totalVisits: initialTotalVisits,
       remainingSessions: initialRemainingSessions,
       totalSpent: initAmount,
+      currency,
       initialBreakdownSide: initSide,
       currentBreakdownSide: initSide,
       notes: input.notes.trim(),
@@ -462,6 +479,7 @@ export const clinicService = {
         actionType: 'single',
         sessionsDelta: 0,
         amount: initAmount,
+        currency,
         breakdownSide: initSide,
         notes: '首次单次体验消费',
         createdAt: nowIso,
@@ -475,6 +493,7 @@ export const clinicService = {
           actionType: 'recharge',
           sessionsDelta: rawPackageSessions,
           amount: initAmount,
+          currency,
           breakdownSide: null,
           notes: `初始购买 ${rawPackageSessions} 堂疗程建档`,
           createdAt: nowIso,
@@ -488,6 +507,7 @@ export const clinicService = {
           actionType: 'deduct',
           sessionsDelta: -1,
           amount: 0,
+          currency,
           breakdownSide: initSide,
           notes: '第 1 次结构矫正',
           createdAt: new Date(Date.now() + 1000).toISOString(),
@@ -555,6 +575,7 @@ export const clinicService = {
   async addVisitRecord(input: CreateVisitInput): Promise<ClientProfile> {
     const nowIso = new Date().toISOString();
     const side = normalizeBreakdownSide(input.breakdownSide);
+    const currency = normalizeCurrency(input.currency);
 
     if (isSupabaseConfigured && supabase) {
       const { error: insertError } = await supabase.from('visit_records').insert({
@@ -563,6 +584,7 @@ export const clinicService = {
         action_type: input.actionType,
         sessions_delta: Math.round(Number(input.sessionsDelta || 0)),
         amount: Math.max(0, Number(input.amount || 0)),
+        currency,
         breakdown_side: side,
         notes: input.notes.trim(),
         created_at: nowIso,
@@ -581,6 +603,7 @@ export const clinicService = {
       actionType: input.actionType,
       sessionsDelta: Math.round(Number(input.sessionsDelta || 0)),
       amount: Math.max(0, Number(input.amount || 0)),
+      currency,
       breakdownSide: side,
       notes: input.notes.trim(),
       createdAt: nowIso,

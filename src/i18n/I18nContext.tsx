@@ -33,8 +33,8 @@ interface I18nContextValue {
   tc: (item: BilingualText | string | undefined) => string;
   /** 将任意用户输入的中文字符串（如后台备注、客户姓名、新案例）按当前语言转换 */
   convertText: (text: string) => string;
-  /** 格式化金额 */
-  formatCurrency: (amount: number) => string;
+  /** 格式化金额（支持人民币 ¥ 与港币 HK$） */
+  formatCurrency: (amount: number, currency?: 'CNY' | 'HKD') => string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -124,9 +124,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     [lang, convertText],
   );
 
-  const formatCurrency = useCallback((amount: number): string => {
+  const formatCurrency = useCallback((amount: number, currency: 'CNY' | 'HKD' = 'CNY'): string => {
     const safe = Number.isFinite(amount) ? amount : 0;
-    return `¥${safe.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    const prefix = currency === 'HKD' ? 'HK$' : '¥';
+    return `${prefix}${safe.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
   }, []);
 
   const value = useMemo(

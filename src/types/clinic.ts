@@ -1,5 +1,6 @@
 export type ActionType = 'deduct' | 'recharge' | 'single';
 export type BreakdownSide = 'left' | 'right' | null;
+export type CurrencyCode = 'CNY' | 'HKD';
 
 export interface VisitRecord {
   id: string;
@@ -8,8 +9,10 @@ export interface VisitRecord {
   actionType: ActionType;
   /** 堂数变动：扣减为负数（如 -1），充值为正数（如 +10），单次消费为 0 */
   sessionsDelta: number;
-  /** 本次消费金额（元） */
+  /** 本次消费金额 */
   amount: number;
+  /** 支付币种：CNY（人民币）| HKD（港币） */
+  currency: CurrencyCode;
   /** 本次身体崩塌侧：left / right / null */
   breakdownSide: BreakdownSide;
   /** 本次矫正情况或日常叮嘱备注 */
@@ -25,6 +28,8 @@ export interface ClientProfile {
   totalVisits: number;
   remainingSessions: number;
   totalSpent: number;
+  /** 客户常用结算币种 */
+  currency: CurrencyCode;
   /** 首次身体崩塌侧 */
   initialBreakdownSide: BreakdownSide;
   /** 当前最新身体崩塌侧 */
@@ -49,6 +54,7 @@ export interface CreateClientInput {
   initialPurchaseMode: InitialPurchaseMode;
   initialSessions: number;
   initialAmount: number;
+  currency: CurrencyCode;
   /** 购买疗程时，是否当天同步完成第 1 次矫正（扣减 1 堂） */
   deductFirstSessionToday?: boolean;
   initialBreakdownSide: BreakdownSide;
@@ -68,6 +74,7 @@ export interface CreateVisitInput {
   actionType: ActionType;
   sessionsDelta: number;
   amount: number;
+  currency: CurrencyCode;
   breakdownSide: BreakdownSide;
   notes: string;
 }

@@ -280,7 +280,7 @@ export function ClientArchive() {
             </div>
             <div className="text-[11px] text-[#475569]">{t('statTotalSpent')}</div>
             <div className="mt-0.5 text-lg font-extrabold text-[#0F172A] sm:text-2xl">
-              {formatCurrency(client.totalSpent)}
+              {formatCurrency(client.totalSpent, client.currency)}
             </div>
           </div>
         </div>
@@ -345,7 +345,7 @@ export function ClientArchive() {
                         </span>
                       )}
                       {v.amount > 0 && (
-                        <span className="text-[#0F172A]">{formatCurrency(v.amount)}</span>
+                        <span className="text-[#0F172A]">{formatCurrency(v.amount, v.currency)}</span>
                       )}
                     </div>
                   </div>
