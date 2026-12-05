@@ -325,6 +325,12 @@ export function ClientArchive() {
                       <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badge.cls}`}>
                         {badge.label}
                       </span>
+                      {v.breakdownSide && (
+                        <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-medium text-[#334155]">
+                          {t('labelClientEvalSide')}：
+                          {v.breakdownSide === 'left' ? t('sideLeftShort') : t('sideRightShort')}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2.5 text-xs font-bold">

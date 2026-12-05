@@ -8,6 +8,7 @@ import {
   History,
   Lock,
   LogOut,
+  Pencil,
   Plus,
   RotateCcw,
   Search,
@@ -27,7 +28,7 @@ import {
   getTodayDateString,
   resetDemoData,
 } from '../services/clinicService';
-import type { ActionType, ClientProfile, ClientWithVisits } from '../types/clinic';
+import type { ActionType, BreakdownSide, ClientProfile, ClientWithVisits } from '../types/clinic';
 
 const ADMIN_SESSION_KEY = 'abc_admin_unlocked_v1';
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD?.trim() || 'ts167018';
@@ -75,6 +76,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   const [toastMsg, setToastMsg] = useState('');
 
   const [showAddClient, setShowAddClient] = useState(false);
+  const [editingClient, setEditingClient] = useState<ClientProfile | null>(null);
   const [quickRecordClientId, setQuickRecordClientId] = useState<string | null>(null);
   const [showQuickRecordModal, setShowQuickRecordModal] = useState(false);
   const [detailProfile, setDetailProfile] = useState<ClientWithVisits | null>(null);
@@ -83,15 +85,24 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   const [newPhone, setNewPhone] = useState('');
   const [newInitSessions, setNewInitSessions] = useState('10');
   const [newInitAmount, setNewInitAmount] = useState('3800');
+  const [newInitSide, setNewInitSide] = useState<BreakdownSide>(null);
   const [newNotes, setNewNotes] = useState('');
   const [activeTagCat, setActiveTagCat] = useState<ClientTagCategory['id']>('posture');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Edit client form states
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editInitSide, setEditInitSide] = useState<BreakdownSide>(null);
+  const [editNotes, setEditNotes] = useState('');
+  const [editTagCat, setEditTagCat] = useState<ClientTagCategory['id']>('posture');
+
   const [recordDate, setRecordDate] = useState(getTodayDateString());
   const [recordAction, setRecordAction] = useState<ActionType>('deduct');
   const [recordDelta, setRecordDelta] = useState('-1');
   const [recordAmount, setRecordAmount] = useState('0');
+  const [recordSide, setRecordSide] = useState<BreakdownSide>(null);
   const [recordNotes, setRecordNotes] = useState('');
 
   const showToast = (msg: string) => {
@@ -153,13 +164,78 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
   const openQuickRecordFor = (clientId?: string) => {
     const targetId = clientId || clients[0]?.id || '';
+    const targetClient = clients.find((c) => c.id === targetId);
     setQuickRecordClientId(targetId);
     setRecordDate(getTodayDateString());
     setRecordAction('deduct');
     setRecordDelta('-1');
     setRecordAmount('0');
+    setRecordSide(targetClient?.currentBreakdownSide ?? targetClient?.initialBreakdownSide ?? null);
     setRecordNotes('');
     setShowQuickRecordModal(true);
+  };
+
+  const openEditClientModal = (client: ClientProfile) => {
+    setEditingClient(client);
+    setEditName(client.name);
+    setEditPhone(client.phone);
+    setEditInitSide(client.initialBreakdownSide);
+    setEditNotes(client.notes);
+    setEditTagCat('posture');
+    setFormError('');
+  };
+
+  const handleSaveEditClient = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingClient) return;
+    setFormError('');
+    if (!editName.trim()) {
+      setFormError(t('nameRequiredError'));
+      return;
+    }
+    if (editPhone.replace(/\D/g, '').length < 4) {
+      setFormError(t('phoneValidationError'));
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await clinicService.updateClientProfile(editingClient.id, {
+        name: editName.trim(),
+        phone: editPhone.trim(),
+        initialBreakdownSide: editInitSide,
+        notes: editNotes.trim(),
+      });
+      const editedId = editingClient.id;
+      setEditingClient(null);
+      await loadClients();
+      if (detailProfile && detailProfile.client.id === editedId) {
+        const refreshed = await clinicService.getClientWithVisits(editedId);
+        setDetailProfile(refreshed);
+      }
+      showToast(t('saveSuccessToast'));
+    } catch {
+      setFormError(t('phoneValidationError'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleToggleVisitSide = async (
+    clientId: string,
+    visitId: string,
+    nextSide: BreakdownSide,
+  ) => {
+    await clinicService.updateVisitBreakdownSide(clientId, visitId, nextSide);
+    const refreshed = await clinicService.getClientWithVisits(clientId);
+    setDetailProfile(refreshed);
+    await loadClients();
+    showToast(t('saveSuccessToast'));
+  };
+
+  const formatSideShort = (side: BreakdownSide) => {
+    if (side === 'left') return t('sideLeftShort');
+    if (side === 'right') return t('sideRightShort');
+    return t('sideUnsetShort');
   };
 
   const handleActionTypeChange = (nextType: ActionType) => {
@@ -196,6 +272,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
         phone: newPhone.trim(),
         initialSessions: Number(newInitSessions || 0),
         initialAmount: Number(newInitAmount || 0),
+        initialBreakdownSide: newInitSide,
         notes: newNotes.trim(),
       });
       setShowAddClient(false);
@@ -203,6 +280,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
       setNewPhone('');
       setNewInitSessions('10');
       setNewInitAmount('3800');
+      setNewInitSide(null);
       setNewNotes('');
       await loadClients();
       showToast(t('saveSuccessToast'));
@@ -233,6 +311,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
         actionType: recordAction,
         sessionsDelta: signedDelta,
         amount: Math.max(0, Number(recordAmount || 0)),
+        breakdownSide: recordSide,
         notes: recordNotes.trim(),
       });
 
@@ -491,7 +570,27 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   </div>
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-2 rounded-2xl bg-[#F8FAFC] p-2.5 text-center text-xs">
+                {/* 首次 / 最新身体崩塌侧双徽章 */}
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB]">
+                    <span>{t('badgeInitialBreakdown')}：</span>
+                    <strong>{formatSideShort(client.initialBreakdownSide)}</strong>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      client.currentBreakdownSide &&
+                      client.initialBreakdownSide &&
+                      client.currentBreakdownSide !== client.initialBreakdownSide
+                        ? 'bg-[#FEF3C7] text-[#92400E]'
+                        : 'bg-[#F1F5F9] text-[#334155]'
+                    }`}
+                  >
+                    <span>{t('badgeLatestBreakdown')}：</span>
+                    <strong>{formatSideShort(client.currentBreakdownSide)}</strong>
+                  </span>
+                </div>
+
+                <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-2xl bg-[#F8FAFC] p-2.5 text-center text-xs">
                   <div>
                     <div className="text-[10px] text-[#64748B]">{t('statTotalVisits')}</div>
                     <div className="font-bold text-[#0F172A]">
@@ -535,6 +634,15 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 >
                   <History className="h-3.5 w-3.5" />
                   {t('btnViewDetails')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEditClientModal(client)}
+                  title={t('btnEditClient')}
+                  aria-label={t('btnEditClient')}
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-2.5 text-[#0047AB] transition hover:bg-[#DBEAFE]"
+                >
+                  <Pencil className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -631,6 +739,38 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                       onChange={(e) => setNewInitAmount(e.target.value)}
                       className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
                     />
+                  </div>
+                </div>
+
+                {/* 首次身体崩塌侧单选按钮组 */}
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                    {t('fieldInitialBreakdownSide')}
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        ['left', 'sideLeftFull'],
+                        ['right', 'sideRightFull'],
+                        [null, 'sideUnset'],
+                      ] as const
+                    ).map(([val, labelKey]) => {
+                      const active = newInitSide === val;
+                      return (
+                        <button
+                          key={String(val)}
+                          type="button"
+                          onClick={() => setNewInitSide(val)}
+                          className={`cursor-pointer rounded-2xl border px-2 py-2.5 text-xs font-semibold transition ${
+                            active
+                              ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
+                              : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                          }`}
+                        >
+                          {t(labelKey)}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -757,7 +897,12 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 </label>
                 <select
                   value={quickRecordClientId ?? ''}
-                  onChange={(e) => setQuickRecordClientId(e.target.value)}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setQuickRecordClientId(nextId);
+                    const c = clients.find((item) => item.id === nextId);
+                    setRecordSide(c?.currentBreakdownSide ?? c?.initialBreakdownSide ?? null);
+                  }}
                   className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] outline-none focus:border-[#0047AB]"
                 >
                   {clients.map((c) => (
@@ -780,6 +925,41 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   onChange={(e) => setRecordDate(e.target.value)}
                   className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
                 />
+              </div>
+
+              {/* 本次身体崩塌侧单选（自动预选上次，支持解旋一键切换） */}
+              <div>
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1">
+                  <label className="text-xs font-semibold text-[#0F172A]">
+                    {t('fieldVisitBreakdownSide')}
+                  </label>
+                  <span className="text-[10px] text-[#64748B]">{t('autoPreselectedHint')}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      ['left', 'sideLeftFull'],
+                      ['right', 'sideRightFull'],
+                      [null, 'sideUnset'],
+                    ] as const
+                  ).map(([val, labelKey]) => {
+                    const active = recordSide === val;
+                    return (
+                      <button
+                        key={String(val)}
+                        type="button"
+                        onClick={() => setRecordSide(val)}
+                        className={`cursor-pointer rounded-2xl border px-2 py-2.5 text-xs font-semibold transition ${
+                          active
+                            ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
+                            : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                        }`}
+                      >
+                        {t(labelKey)}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>
@@ -937,49 +1117,135 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
               </button>
             </div>
 
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-semibold text-[#0047AB]">
+                  {t('badgeInitialBreakdown')}：{formatSideShort(detailProfile.client.initialBreakdownSide)}
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-[#1E293B] ring-1 ring-[#E2E8F0]">
+                  {t('badgeLatestBreakdown')}：{formatSideShort(detailProfile.client.currentBreakdownSide)}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => openEditClientModal(detailProfile.client)}
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#0047AB] hover:underline"
+              >
+                <Pencil className="h-3 w-3" />
+                {t('btnEditClient')}
+              </button>
+            </div>
+
             <div className="mb-4 space-y-2.5">
               {detailProfile.visits.length === 0 ? (
                 <p className="py-6 text-center text-xs text-[#64748B]">{t('historyEmpty')}</p>
               ) : (
-                detailProfile.visits.map((v) => (
-                  <div
-                    key={v.id}
-                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A]">
-                        <Calendar className="h-3.5 w-3.5 text-[#2563EB]" />
-                        {v.visitDate}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        {v.sessionsDelta !== 0 && (
-                          <span className="font-bold text-[#0047AB]">
-                            {v.sessionsDelta > 0 ? `+${v.sessionsDelta}` : v.sessionsDelta}{' '}
-                            {t('unitSessions')}
+                (() => {
+                  const chronoTreatmentIds = [...detailProfile.visits]
+                    .filter((item) => item.actionType === 'deduct' || item.actionType === 'single')
+                    .reverse()
+                    .map((item) => item.id);
+
+                  return detailProfile.visits.map((v) => {
+                    const visitIdx = chronoTreatmentIds.indexOf(v.id);
+                    const visitNumber = visitIdx >= 0 ? visitIdx + 1 : null;
+                    return (
+                      <div
+                        key={v.id}
+                        className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {visitNumber !== null && (
+                              <span className="rounded-md bg-[#0047AB] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                {t('visitOrdinalPrefix')}
+                                {visitNumber}
+                                {t('visitOrdinalSuffix')}
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A]">
+                              <Calendar className="h-3.5 w-3.5 text-[#2563EB]" />
+                              {v.visitDate}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {v.sessionsDelta !== 0 && (
+                              <span className="font-bold text-[#0047AB]">
+                                {v.sessionsDelta > 0 ? `+${v.sessionsDelta}` : v.sessionsDelta}{' '}
+                                {t('unitSessions')}
+                              </span>
+                            )}
+                            {v.amount > 0 && (
+                              <span className="font-bold text-[#0F172A]">
+                                {formatCurrency(v.amount)}
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteVisit(detailProfile.client.id, v.id)}
+                              title={t('btnDeleteRecord')}
+                              className="cursor-pointer rounded-lg p-1 text-[#B91C1C] hover:bg-[#FEF2F2]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* 单条记录快捷切换崩塌侧（左 / 右） */}
+                        <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#E2E8F0]/70 pt-2">
+                          <span className="text-[11px] font-medium text-[#475569]">
+                            {t('labelVisitBreakdown')}：
+                            <strong className="text-[#0047AB]">
+                              {formatSideShort(v.breakdownSide)}
+                            </strong>
                           </span>
+                          <div className="inline-flex items-center gap-1 rounded-full bg-white p-0.5 ring-1 ring-[#CBD5E1]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleToggleVisitSide(
+                                  detailProfile.client.id,
+                                  v.id,
+                                  v.breakdownSide === 'left' ? null : 'left',
+                                )
+                              }
+                              className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
+                                v.breakdownSide === 'left'
+                                  ? 'bg-[#0047AB] text-white'
+                                  : 'text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                              }`}
+                            >
+                              {t('sideLeftShort')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleToggleVisitSide(
+                                  detailProfile.client.id,
+                                  v.id,
+                                  v.breakdownSide === 'right' ? null : 'right',
+                                )
+                              }
+                              className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
+                                v.breakdownSide === 'right'
+                                  ? 'bg-[#0047AB] text-white'
+                                  : 'text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                              }`}
+                            >
+                              {t('sideRightShort')}
+                            </button>
+                          </div>
+                        </div>
+
+                        {v.notes && (
+                          <p className="mt-1.5 leading-relaxed text-[#475569]">
+                            {convertText(v.notes)}
+                          </p>
                         )}
-                        {v.amount > 0 && (
-                          <span className="font-bold text-[#0F172A]">
-                            {formatCurrency(v.amount)}
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteVisit(detailProfile.client.id, v.id)}
-                          title={t('btnDeleteRecord')}
-                          className="cursor-pointer rounded-lg p-1 text-[#B91C1C] hover:bg-[#FEF2F2]"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
                       </div>
-                    </div>
-                    {v.notes && (
-                      <p className="mt-1.5 leading-relaxed text-[#475569]">
-                        {convertText(v.notes)}
-                      </p>
-                    )}
-                  </div>
-                ))
+                    );
+                  });
+                })()
               )}
             </div>
 
@@ -1002,6 +1268,177 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 {t('btnQuickCheckIn')}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* 模态框 4：编辑客户主档案（支持随时修改首次崩塌侧与体态备注） */}
+      {editingClient && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F172A]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+          onClick={() => setEditingClient(null)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-[#F1F5F9] px-5 py-4 sm:px-6">
+              <h2 className="text-lg font-bold text-[#0F172A]">{t('editClientTitle')}</h2>
+              <button
+                type="button"
+                onClick={() => setEditingClient(null)}
+                className="cursor-pointer rounded-full p-1.5 text-[#64748B] hover:bg-[#F1F5F9]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditClient} className="flex min-h-0 flex-1 flex-col">
+              <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4 sm:px-6">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                    {t('fieldFullName')}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                    {t('fieldPhoneFull')}
+                  </label>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 font-mono text-sm outline-none focus:border-[#0047AB]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                    {t('fieldInitialBreakdownSide')}
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        ['left', 'sideLeftFull'],
+                        ['right', 'sideRightFull'],
+                        [null, 'sideUnset'],
+                      ] as const
+                    ).map(([val, labelKey]) => {
+                      const active = editInitSide === val;
+                      return (
+                        <button
+                          key={String(val)}
+                          type="button"
+                          onClick={() => setEditInitSide(val)}
+                          className={`cursor-pointer rounded-2xl border px-2 py-2.5 text-xs font-semibold transition ${
+                            active
+                              ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
+                              : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                          }`}
+                        >
+                          {t(labelKey)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                    {t('fieldBodyNotes')}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editNotes}
+                    onChange={(e) => setEditNotes(e.target.value)}
+                    placeholder={t('placeholderBodyNotes')}
+                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                  />
+
+                  <div className="mt-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                    <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-2">
+                      {CLIENT_NOTE_TAG_CATEGORIES.map((cat) => {
+                        const active = editTagCat === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setEditTagCat(cat.id)}
+                            className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold whitespace-nowrap transition ${
+                              active
+                                ? 'bg-[#0047AB] text-white shadow-2xs'
+                                : 'bg-white text-[#475569] ring-1 ring-[#E2E8F0] hover:text-[#0047AB]'
+                            }`}
+                          >
+                            {convertText(cat.label)}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="space-y-2.5 pt-1">
+                      {CLIENT_NOTE_TAG_CATEGORIES.find((c) => c.id === editTagCat)?.subGroups.map(
+                        (group) => (
+                          <div key={group.groupLabel}>
+                            <div className="mb-1 text-[10px] font-semibold text-[#64748B]">
+                              {convertText(group.groupLabel)}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {group.tags.map((rawTag) => {
+                                const displayTag = convertText(rawTag);
+                                const selected = hasTagInText(editNotes, displayTag);
+                                return (
+                                  <button
+                                    key={rawTag}
+                                    type="button"
+                                    onClick={() =>
+                                      setEditNotes((prev) => toggleTagInText(prev, displayTag))
+                                    }
+                                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                                      selected
+                                        ? 'bg-[#0047AB] text-white shadow-2xs'
+                                        : 'bg-white text-[#334155] ring-1 ring-[#CBD5E1] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                                    }`}
+                                  >
+                                    {selected ? '✓ ' : '+ '}
+                                    {displayTag}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {formError && (
+                  <div className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+                    {formError}
+                  </div>
+                )}
+              </div>
+
+              <div className="shrink-0 border-t border-[#F1F5F9] bg-white px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full cursor-pointer rounded-2xl bg-[#0047AB] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:opacity-50"
+                >
+                  {t('btnSaveChanges')}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

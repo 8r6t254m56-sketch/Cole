@@ -3,10 +3,12 @@ import { DEMO_CLIENTS_SEED, DEMO_VISITS_SEED } from '../data/demoClinicData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type {
   ActionType,
+  BreakdownSide,
   ClientProfile,
   ClientWithVisits,
   CreateClientInput,
   CreateVisitInput,
+  UpdateClientInput,
   VisitRecord,
 } from '../types/clinic';
 
@@ -25,6 +27,11 @@ function extractLast4Digits(phone: string): string {
   return digits.slice(-4);
 }
 
+function normalizeBreakdownSide(value: string | null | undefined): BreakdownSide {
+  if (value === 'left' || value === 'right') return value;
+  return null;
+}
+
 function generateId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -40,28 +47,6 @@ export function getTodayDateString(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function recalculateSummary(visits: VisitRecord[]) {
-  const totalVisits = visits.filter(
-    (v) => v.actionType === 'deduct' || v.actionType === 'single',
-  ).length;
-  const remainingSessions = visits.reduce((sum, v) => sum + Number(v.sessionsDelta || 0), 0);
-  const totalSpent = visits.reduce((sum, v) => sum + Number(v.amount || 0), 0);
-
-  const visitDates = visits
-    .filter((v) => v.actionType === 'deduct' || v.actionType === 'single')
-    .map((v) => v.visitDate)
-    .sort((a, b) => b.localeCompare(a));
-
-  const lastVisitDate = visitDates[0] ?? null;
-
-  return {
-    totalVisits,
-    remainingSessions,
-    totalSpent,
-    lastVisitDate,
-  };
-}
-
 function sortVisitsDesc(visits: VisitRecord[]): VisitRecord[] {
   return [...visits].sort((a, b) => {
     const dateDiff = b.visitDate.localeCompare(a.visitDate);
@@ -70,8 +55,37 @@ function sortVisitsDesc(visits: VisitRecord[]): VisitRecord[] {
   });
 }
 
+export function recalculateSummary(
+  visits: VisitRecord[],
+  initialBreakdownSide: BreakdownSide = null,
+) {
+  const sorted = sortVisitsDesc(visits);
+  const totalVisits = sorted.filter(
+    (v) => v.actionType === 'deduct' || v.actionType === 'single',
+  ).length;
+  const remainingSessions = sorted.reduce((sum, v) => sum + Number(v.sessionsDelta || 0), 0);
+  const totalSpent = sorted.reduce((sum, v) => sum + Number(v.amount || 0), 0);
+
+  const visitDates = sorted
+    .filter((v) => v.actionType === 'deduct' || v.actionType === 'single')
+    .map((v) => v.visitDate);
+
+  const lastVisitDate = visitDates[0] ?? null;
+
+  const latestSideRecord = sorted.find((v) => v.breakdownSide === 'left' || v.breakdownSide === 'right');
+  const currentBreakdownSide: BreakdownSide = latestSideRecord?.breakdownSide ?? initialBreakdownSide;
+
+  return {
+    totalVisits,
+    remainingSessions,
+    totalSpent,
+    lastVisitDate,
+    currentBreakdownSide,
+  };
+}
+
 /* ============================================================================
- * Demo Mode Storage Helpers (localStorage + BroadcastChannel)
+ * Demo Mode Storage Helpers
  * ========================================================================== */
 function readDemoClients(): ClientProfile[] {
   if (typeof window === 'undefined') return DEMO_CLIENTS_SEED;
@@ -81,7 +95,11 @@ function readDemoClients(): ClientProfile[] {
       window.localStorage.setItem(DEMO_CLIENTS_KEY, JSON.stringify(DEMO_CLIENTS_SEED));
       return DEMO_CLIENTS_SEED;
     }
-    return JSON.parse(raw) as ClientProfile[];
+    return (JSON.parse(raw) as ClientProfile[]).map((c) => ({
+      ...c,
+      initialBreakdownSide: normalizeBreakdownSide(c.initialBreakdownSide),
+      currentBreakdownSide: normalizeBreakdownSide(c.currentBreakdownSide),
+    }));
   } catch {
     return DEMO_CLIENTS_SEED;
   }
@@ -95,7 +113,10 @@ function readDemoVisits(): VisitRecord[] {
       window.localStorage.setItem(DEMO_VISITS_KEY, JSON.stringify(DEMO_VISITS_SEED));
       return DEMO_VISITS_SEED;
     }
-    return JSON.parse(raw) as VisitRecord[];
+    return (JSON.parse(raw) as VisitRecord[]).map((v) => ({
+      ...v,
+      breakdownSide: normalizeBreakdownSide(v.breakdownSide),
+    }));
   } catch {
     return DEMO_VISITS_SEED;
   }
@@ -110,7 +131,7 @@ function writeDemoStore(clients: ClientProfile[], visits: VisitRecord[]) {
     ch.postMessage({ type: 'updated', ts: Date.now() });
     ch.close();
   } catch {
-    // Safari older WebView fallback: storage event handles cross-tab
+    // storage event handles cross-tab fallback
   }
 }
 
@@ -130,6 +151,8 @@ interface DbClientRow {
   total_visits: number;
   remaining_sessions: number;
   total_spent: number | string;
+  initial_breakdown_side?: string | null;
+  current_breakdown_side?: string | null;
   notes: string | null;
   last_visit_date: string | null;
   created_at: string;
@@ -143,6 +166,7 @@ interface DbVisitRow {
   action_type: ActionType;
   sessions_delta: number;
   amount: number | string;
+  breakdown_side?: string | null;
   notes: string | null;
   created_at: string;
 }
@@ -156,6 +180,8 @@ function mapClientRow(row: DbClientRow): ClientProfile {
     totalVisits: Number(row.total_visits ?? 0),
     remainingSessions: Number(row.remaining_sessions ?? 0),
     totalSpent: Number(row.total_spent ?? 0),
+    initialBreakdownSide: normalizeBreakdownSide(row.initial_breakdown_side),
+    currentBreakdownSide: normalizeBreakdownSide(row.current_breakdown_side),
     notes: row.notes ?? '',
     lastVisitDate: row.last_visit_date ?? null,
     createdAt: row.created_at,
@@ -171,13 +197,30 @@ function mapVisitRow(row: DbVisitRow): VisitRecord {
     actionType: row.action_type,
     sessionsDelta: Number(row.sessions_delta ?? 0),
     amount: Number(row.amount ?? 0),
+    breakdownSide: normalizeBreakdownSide(row.breakdown_side),
     notes: row.notes ?? '',
     createdAt: row.created_at,
   };
 }
 
-async function syncClientAggregatesInSupabase(clientId: string): Promise<ClientProfile> {
+async function syncClientAggregatesInSupabase(
+  clientId: string,
+  overrideInitialSide?: BreakdownSide,
+): Promise<ClientProfile> {
   if (!supabase) throw new Error('Supabase client is not initialized');
+
+  let initialSide: BreakdownSide = overrideInitialSide ?? null;
+  if (overrideInitialSide === undefined) {
+    const { data: existingClient, error: fetchError } = await supabase
+      .from('clients')
+      .select('initial_breakdown_side')
+      .eq('id', clientId)
+      .single();
+    if (fetchError) throw fetchError;
+    initialSide = normalizeBreakdownSide(
+      (existingClient as { initial_breakdown_side?: string | null })?.initial_breakdown_side,
+    );
+  }
 
   const { data: visitRows, error: visitsError } = await supabase
     .from('visit_records')
@@ -187,7 +230,7 @@ async function syncClientAggregatesInSupabase(clientId: string): Promise<ClientP
   if (visitsError) throw visitsError;
 
   const visits = ((visitRows ?? []) as DbVisitRow[]).map(mapVisitRow);
-  const summary = recalculateSummary(visits);
+  const summary = recalculateSummary(visits, initialSide);
 
   const { data: updatedRow, error: updateError } = await supabase
     .from('clients')
@@ -196,6 +239,7 @@ async function syncClientAggregatesInSupabase(clientId: string): Promise<ClientP
       remaining_sessions: summary.remainingSessions,
       total_spent: summary.totalSpent,
       last_visit_date: summary.lastVisitDate,
+      current_breakdown_side: summary.currentBreakdownSide,
       updated_at: new Date().toISOString(),
     })
     .eq('id', clientId)
@@ -207,14 +251,13 @@ async function syncClientAggregatesInSupabase(clientId: string): Promise<ClientP
 }
 
 /* ============================================================================
- * Public Clinic Service API (Auto-switches Demo vs Supabase Cloud)
+ * Public Clinic Service API
  * ========================================================================== */
 export const clinicService = {
   isCloudMode(): boolean {
     return isSupabaseConfigured;
   },
 
-  /** 客户端双因子核验登录：姓名（支持简繁自动兼容） + 手机号后 4 位 */
   async verifyClientLogin(name: string, last4: string): Promise<ClientWithVisits | null> {
     const cleanLast4 = last4.replace(/\D/g, '').slice(-4);
     const targetName = normalizeName(name);
@@ -246,7 +289,6 @@ export const clinicService = {
       };
     }
 
-    // Demo mode
     const clients = readDemoClients();
     const matched = clients.find(
       (c) => c.phoneLast4 === cleanLast4 && normalizeName(c.name) === targetName,
@@ -257,7 +299,6 @@ export const clinicService = {
     return { client: matched, visits };
   },
 
-  /** 刷新指定客户的档案与历史记录 */
   async getClientWithVisits(clientId: string): Promise<ClientWithVisits | null> {
     if (isSupabaseConfigured && supabase) {
       const { data: clientRow, error: clientError } = await supabase
@@ -289,7 +330,6 @@ export const clinicService = {
     return { client, visits };
   },
 
-  /** 管理员：获取全部客户列表 */
   async listClients(): Promise<ClientProfile[]> {
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase
@@ -303,7 +343,6 @@ export const clinicService = {
     return [...readDemoClients()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   },
 
-  /** 管理员：新增客户（若填入初始堂数或金额，自动生成一条初始购课记录确保明细一致） */
   async createClient(input: CreateClientInput): Promise<ClientProfile> {
     const cleanPhone = input.phone.trim();
     const phoneLast4 = extractLast4Digits(cleanPhone);
@@ -313,6 +352,7 @@ export const clinicService = {
 
     const initSessions = Math.max(0, Math.round(Number(input.initialSessions || 0)));
     const initAmount = Math.max(0, Number(input.initialAmount || 0));
+    const initSide = normalizeBreakdownSide(input.initialBreakdownSide);
     const nowIso = new Date().toISOString();
     const today = getTodayDateString();
 
@@ -326,6 +366,8 @@ export const clinicService = {
           total_visits: 0,
           remaining_sessions: initSessions,
           total_spent: initAmount,
+          initial_breakdown_side: initSide,
+          current_breakdown_side: initSide,
           notes: input.notes.trim(),
           last_visit_date: null,
           created_at: nowIso,
@@ -344,6 +386,7 @@ export const clinicService = {
           action_type: 'recharge',
           sessions_delta: initSessions,
           amount: initAmount,
+          breakdown_side: null,
           notes: '初始购课建档',
           created_at: nowIso,
         });
@@ -353,7 +396,6 @@ export const clinicService = {
       return client;
     }
 
-    // Demo mode
     const clientId = generateId('client');
     const newClient: ClientProfile = {
       id: clientId,
@@ -363,6 +405,8 @@ export const clinicService = {
       totalVisits: 0,
       remainingSessions: initSessions,
       totalSpent: initAmount,
+      initialBreakdownSide: initSide,
+      currentBreakdownSide: initSide,
       notes: input.notes.trim(),
       lastVisitDate: null,
       createdAt: nowIso,
@@ -380,6 +424,7 @@ export const clinicService = {
         actionType: 'recharge',
         sessionsDelta: initSessions,
         amount: initAmount,
+        breakdownSide: null,
         notes: '初始购课建档',
         createdAt: nowIso,
       });
@@ -389,9 +434,62 @@ export const clinicService = {
     return newClient;
   },
 
-  /** 管理员：快捷录入消费/到访记录并自动重算客户统计 */
+  /** 管理员：编辑客户主档案信息（姓名、手机、首次身体崩塌侧、体态备注） */
+  async updateClientProfile(clientId: string, input: UpdateClientInput): Promise<ClientProfile> {
+    const cleanPhone = input.phone.trim();
+    const phoneLast4 = extractLast4Digits(cleanPhone);
+    if (phoneLast4.length !== 4) {
+      throw new Error('INVALID_PHONE');
+    }
+    const nextInitSide = normalizeBreakdownSide(input.initialBreakdownSide);
+    const nowIso = new Date().toISOString();
+
+    if (isSupabaseConfigured && supabase) {
+      const { error: updateError } = await supabase
+        .from('clients')
+        .update({
+          name: input.name.trim(),
+          phone: cleanPhone,
+          phone_last4: phoneLast4,
+          initial_breakdown_side: nextInitSide,
+          notes: input.notes.trim(),
+          updated_at: nowIso,
+        })
+        .eq('id', clientId);
+
+      if (updateError) throw updateError;
+      return syncClientAggregatesInSupabase(clientId, nextInitSide);
+    }
+
+    const clients = readDemoClients();
+    const visits = readDemoVisits();
+    const clientVisits = visits.filter((v) => v.clientId === clientId);
+    const summary = recalculateSummary(clientVisits, nextInitSide);
+
+    let updatedClient: ClientProfile | null = null;
+    const nextClients = clients.map((c) => {
+      if (c.id !== clientId) return c;
+      updatedClient = {
+        ...c,
+        name: input.name.trim(),
+        phone: cleanPhone,
+        phoneLast4,
+        initialBreakdownSide: nextInitSide,
+        notes: input.notes.trim(),
+        ...summary,
+        updatedAt: nowIso,
+      };
+      return updatedClient;
+    });
+
+    if (!updatedClient) throw new Error('CLIENT_NOT_FOUND');
+    writeDemoStore(nextClients, visits);
+    return updatedClient;
+  },
+
   async addVisitRecord(input: CreateVisitInput): Promise<ClientProfile> {
     const nowIso = new Date().toISOString();
+    const side = normalizeBreakdownSide(input.breakdownSide);
 
     if (isSupabaseConfigured && supabase) {
       const { error: insertError } = await supabase.from('visit_records').insert({
@@ -400,6 +498,7 @@ export const clinicService = {
         action_type: input.actionType,
         sessions_delta: Math.round(Number(input.sessionsDelta || 0)),
         amount: Math.max(0, Number(input.amount || 0)),
+        breakdown_side: side,
         notes: input.notes.trim(),
         created_at: nowIso,
       });
@@ -407,7 +506,6 @@ export const clinicService = {
       return syncClientAggregatesInSupabase(input.clientId);
     }
 
-    // Demo mode
     const clients = readDemoClients();
     const visits = readDemoVisits();
 
@@ -418,17 +516,18 @@ export const clinicService = {
       actionType: input.actionType,
       sessionsDelta: Math.round(Number(input.sessionsDelta || 0)),
       amount: Math.max(0, Number(input.amount || 0)),
+      breakdownSide: side,
       notes: input.notes.trim(),
       createdAt: nowIso,
     };
 
     const nextVisits = [newVisit, ...visits];
     const clientVisits = nextVisits.filter((v) => v.clientId === input.clientId);
-    const summary = recalculateSummary(clientVisits);
 
     let updatedClient: ClientProfile | null = null;
     const nextClients = clients.map((c) => {
       if (c.id !== input.clientId) return c;
+      const summary = recalculateSummary(clientVisits, c.initialBreakdownSide);
       updatedClient = {
         ...c,
         ...summary,
@@ -437,15 +536,52 @@ export const clinicService = {
       return updatedClient;
     });
 
-    if (!updatedClient) {
-      throw new Error('CLIENT_NOT_FOUND');
-    }
-
+    if (!updatedClient) throw new Error('CLIENT_NOT_FOUND');
     writeDemoStore(nextClients, nextVisits);
     return updatedClient;
   },
 
-  /** 管理员：删除误录的到访记录并重算统计 */
+  /** 管理员：随时修改/切换任意一次历史到访记录的身体崩塌侧（左 ⇄ 右）并同步客户最新崩塌侧 */
+  async updateVisitBreakdownSide(
+    clientId: string,
+    visitId: string,
+    nextSide: BreakdownSide,
+  ): Promise<ClientProfile> {
+    const side = normalizeBreakdownSide(nextSide);
+    const nowIso = new Date().toISOString();
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from('visit_records')
+        .update({ breakdown_side: side })
+        .eq('id', visitId);
+      if (error) throw error;
+      return syncClientAggregatesInSupabase(clientId);
+    }
+
+    const clients = readDemoClients();
+    const nextVisits = readDemoVisits().map((v) =>
+      v.id === visitId ? { ...v, breakdownSide: side } : v,
+    );
+    const clientVisits = nextVisits.filter((v) => v.clientId === clientId);
+
+    let updatedClient: ClientProfile | null = null;
+    const nextClients = clients.map((c) => {
+      if (c.id !== clientId) return c;
+      const summary = recalculateSummary(clientVisits, c.initialBreakdownSide);
+      updatedClient = {
+        ...c,
+        ...summary,
+        updatedAt: nowIso,
+      };
+      return updatedClient;
+    });
+
+    if (!updatedClient) throw new Error('CLIENT_NOT_FOUND');
+    writeDemoStore(nextClients, nextVisits);
+    return updatedClient;
+  },
+
   async deleteVisitRecord(clientId: string, visitId: string): Promise<ClientProfile> {
     const nowIso = new Date().toISOString();
 
@@ -458,11 +594,11 @@ export const clinicService = {
     const clients = readDemoClients();
     const nextVisits = readDemoVisits().filter((v) => v.id !== visitId);
     const clientVisits = nextVisits.filter((v) => v.clientId === clientId);
-    const summary = recalculateSummary(clientVisits);
 
     let updatedClient: ClientProfile | null = null;
     const nextClients = clients.map((c) => {
       if (c.id !== clientId) return c;
+      const summary = recalculateSummary(clientVisits, c.initialBreakdownSide);
       updatedClient = {
         ...c,
         ...summary,
@@ -471,15 +607,11 @@ export const clinicService = {
       return updatedClient;
     });
 
-    if (!updatedClient) {
-      throw new Error('CLIENT_NOT_FOUND');
-    }
-
+    if (!updatedClient) throw new Error('CLIENT_NOT_FOUND');
     writeDemoStore(nextClients, nextVisits);
     return updatedClient;
   },
 
-  /** 管理员：删除客户 */
   async deleteClient(clientId: string): Promise<void> {
     if (isSupabaseConfigured && supabase) {
       const { error } = await supabase.from('clients').delete().eq('id', clientId);
@@ -492,7 +624,6 @@ export const clinicService = {
     writeDemoStore(nextClients, nextVisits);
   },
 
-  /** 实时监听客户档案变更（Supabase Realtime 或演示模式跨标签同步） */
   subscribeToClientUpdates(clientId: string, onChange: () => void): () => void {
     if (isSupabaseConfigured && supabase) {
       const channel = supabase

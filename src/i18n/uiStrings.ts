@@ -222,6 +222,27 @@ export const uiStrings = {
   btnDeleteRecord: { zh: '删除此记录', en: 'Delete' },
   confirmDeleteClient: { zh: '确定删除该客户及其全部到访记录吗？此操作不可撤销。', en: 'Delete this client and all visit records? This cannot be undone.' },
   btnDeleteClient: { zh: '删除客户', en: 'Delete Client' },
+
+  // Breakdown Side (身体崩塌侧)
+  fieldInitialBreakdownSide: { zh: '首次身体崩塌侧', en: 'Initial Breakdown Side' },
+  fieldVisitBreakdownSide: { zh: '本次身体崩塌侧', en: 'Session Breakdown Side' },
+  sideLeftFull: { zh: '左侧（Left）', en: 'Left' },
+  sideRightFull: { zh: '右侧（Right）', en: 'Right' },
+  sideUnset: { zh: '暂未评估', en: 'Not Set' },
+  sideLeftShort: { zh: '左', en: 'L' },
+  sideRightShort: { zh: '右', en: 'R' },
+  sideUnsetShort: { zh: '未评', en: '—' },
+  badgeInitialBreakdown: { zh: '首次崩塌', en: 'Initial' },
+  badgeLatestBreakdown: { zh: '最新崩塌', en: 'Latest' },
+  labelVisitBreakdown: { zh: '崩塌侧', en: 'Breakdown' },
+  labelClientEvalSide: { zh: '结构评估侧', en: 'Alignment Side' },
+  btnEditClient: { zh: '编辑资料', en: 'Edit' },
+  editClientTitle: { zh: '编辑客户档案', en: 'Edit Client Profile' },
+  btnSaveChanges: { zh: '保存修改', en: 'Save Changes' },
+  visitOrdinalPrefix: { zh: '第', en: 'Visit #' },
+  visitOrdinalSuffix: { zh: '次', en: '' },
+  toggleSideHint: { zh: '点击切换左/右', en: 'Tap to switch L/R' },
+  autoPreselectedHint: { zh: '已自动预选上次崩塌侧，若解旋切换请轻点另一侧', en: 'Pre-filled with last session side; tap to flip if unwound' },
 } as const;
 
 export type UiStringKey = keyof typeof uiStrings;

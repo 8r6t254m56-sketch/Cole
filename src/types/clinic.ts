@@ -1,4 +1,5 @@
 export type ActionType = 'deduct' | 'recharge' | 'single';
+export type BreakdownSide = 'left' | 'right' | null;
 
 export interface VisitRecord {
   id: string;
@@ -9,6 +10,8 @@ export interface VisitRecord {
   sessionsDelta: number;
   /** 本次消费金额（元） */
   amount: number;
+  /** 本次身体崩塌侧：left / right / null */
+  breakdownSide: BreakdownSide;
   /** 本次矫正情况或日常叮嘱备注 */
   notes: string;
   createdAt: string; // ISO string
@@ -22,6 +25,10 @@ export interface ClientProfile {
   totalVisits: number;
   remainingSessions: number;
   totalSpent: number;
+  /** 首次身体崩塌侧 */
+  initialBreakdownSide: BreakdownSide;
+  /** 当前最新身体崩塌侧 */
+  currentBreakdownSide: BreakdownSide;
   notes: string;
   lastVisitDate: string | null;
   createdAt: string;
@@ -38,6 +45,14 @@ export interface CreateClientInput {
   phone: string;
   initialSessions: number;
   initialAmount: number;
+  initialBreakdownSide: BreakdownSide;
+  notes: string;
+}
+
+export interface UpdateClientInput {
+  name: string;
+  phone: string;
+  initialBreakdownSide: BreakdownSide;
   notes: string;
 }
 
@@ -47,5 +62,6 @@ export interface CreateVisitInput {
   actionType: ActionType;
   sessionsDelta: number;
   amount: number;
+  breakdownSide: BreakdownSide;
   notes: string;
 }
