@@ -123,10 +123,10 @@ export function HomeScrollspyToc() {
        * ================================================================== */}
       <aside
         aria-label="Page sections"
-        className="fixed top-1/2 left-4 z-30 hidden w-[148px] -translate-y-1/2 xl:block 2xl:left-7"
+        className="fixed top-1/2 left-4 z-30 hidden w-fit max-w-[156px] -translate-y-1/2 xl:block 2xl:left-7"
       >
-        <div className="rounded-2xl border border-[#E2E8F0]/90 bg-white/85 px-3 py-3 shadow-sm backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-900/75">
-          <div className="relative pl-3.5">
+        <div className="rounded-2xl border border-[#E2E8F0]/90 bg-white/85 px-2.5 py-2 shadow-sm backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-900/75">
+          <div className="relative pl-2.5">
             {/* 细竖向轨道线 */}
             <div className="absolute top-1.5 bottom-1.5 left-0 w-[2px] rounded-full bg-[#E2E8F0] dark:bg-slate-700/80" />
 
@@ -148,7 +148,7 @@ export function HomeScrollspyToc() {
                     type="button"
                     onClick={() => handleJump(item.id)}
                     aria-current={active ? 'location' : undefined}
-                    className={`flex h-8 cursor-pointer items-center gap-1.5 text-left text-xs transition-colors ${
+                    className={`flex h-8 cursor-pointer items-center gap-1.5 pr-1 text-left text-xs whitespace-nowrap transition-colors ${
                       active
                         ? 'font-bold text-[#0047AB] dark:text-blue-400'
                         : 'font-medium text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'
