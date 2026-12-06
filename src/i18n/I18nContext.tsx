@@ -8,8 +8,12 @@ export type Language = 'zh-CN' | 'zh-TW' | 'en';
 const STORAGE_KEY = 'abc_studio_language';
 
 // 初始化 OpenCC 简繁双向转换器
-// cn -> twp 支持台湾常用繁体用词习惯；tw -> cn 支持把店主输入的繁体统一转回简体
-const cnToTw = Converter({ from: 'cn', to: 'twp' });
+// cn -> twp 支持台湾常用繁体用词习惯；同时锁定特定品牌/按钮习惯用词（如「添加聯繫方式」不转为「新增聯繫方式」）
+const cnToTwRaw = Converter({ from: 'cn', to: 'twp' });
+const cnToTw = (text: string): string =>
+  cnToTwRaw(text)
+    .replace(/新增聯繫方式/g, '添加聯繫方式')
+    .replace(/新增聯絡方式/g, '添加聯繫方式');
 const twToCn = Converter({ from: 'tw', to: 'cn' });
 
 // 常见术语中英映射（用于纯中文动态备注在 EN 模式下提供友好提示）

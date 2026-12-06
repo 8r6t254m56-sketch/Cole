@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowRight,
   Award,
+  Brain,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
@@ -10,6 +11,7 @@ import {
   ClipboardList,
   Compass,
   Eye,
+  Film,
   HeartHandshake,
   HelpCircle,
   Layers,
@@ -23,6 +25,7 @@ import {
   Wrench,
   X,
   XCircle,
+  Zap,
   ZoomIn,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -40,6 +43,8 @@ import {
   rehabCases,
   studioProfile,
   timelineSteps,
+  treatmentScopeCards,
+  treatmentScopeHeader,
   unwindingContent,
   type PostureSubGroup,
   type QaCategory,
@@ -51,6 +56,12 @@ import type { AppView } from './Navbar';
 const CURRENT_YEAR = new Date().getFullYear();
 
 const LAW_ICONS = [Activity, Wrench, Target, Layers, ShieldCheck];
+const SCOPE_ICONS = {
+  spine: Activity,
+  posture: Compass,
+  cranial: Brain,
+  limbs: Zap,
+} as const;
 
 export type PublicTab = 'about' | 'process' | 'faq' | 'cases';
 
@@ -237,6 +248,98 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
+            </div>
+          </section>
+
+          {/* 1.6 核心调理范围：我们可以帮您改善哪些身体问题？（2x2 四宫格） */}
+          <section className="space-y-4">
+            <div className="space-y-1.5 px-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB]">
+                <Target className="h-3.5 w-3.5" />
+                <span>{tc(treatmentScopeHeader.badge)}</span>
+              </div>
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+                {tc(treatmentScopeHeader.title)}
+              </h2>
+              <p className="text-sm leading-relaxed text-[#475569]">
+                {tc(treatmentScopeHeader.introPrefix)}
+                <strong className="font-bold text-[#0F172A]">
+                  {tc(treatmentScopeHeader.introHighlight)}
+                </strong>
+                {tc(treatmentScopeHeader.introSuffix)}
+              </p>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {treatmentScopeCards.map((card) => {
+                const IconComp = SCOPE_ICONS[card.id];
+                return (
+                  <article
+                    key={card.id}
+                    className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition hover:border-[#BFDBFE] hover:shadow-sm"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0047AB]">
+                          <IconComp className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0047AB]">
+                              {card.number}
+                            </span>
+                            <span className="text-[11px] font-semibold text-[#2563EB]">
+                              {tc(card.subBadge)}
+                            </span>
+                          </div>
+                          <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                            {tc(card.title)}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <p className="text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                        {tc(card.summary)}
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {card.tags.map((tag, idx) => (
+                          <span
+                            key={idx}
+                            className="rounded-full border border-[#DBEAFE]/80 bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#1E293B]"
+                          >
+                            {tc(tag)}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* 底部贴心引导小字 + 视频案例快捷跳转 */}
+            <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 px-4 py-3 text-xs leading-relaxed text-[#334155] sm:flex-row sm:items-center">
+              <p>
+                {t('whatWeTreatFootPrefix')}
+                <button
+                  type="button"
+                  onClick={onOpenContact}
+                  className="mx-0.5 inline cursor-pointer font-bold text-[#0047AB] underline decoration-[#93C5FD] underline-offset-2 transition hover:text-[#1D4ED8]"
+                >
+                  「{t('btnAddWechatConsult')}」
+                </button>
+                {t('whatWeTreatFootSuffix')}
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('videos')}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0047AB] shadow-2xs ring-1 ring-[#BFDBFE] transition hover:bg-[#0047AB] hover:text-white hover:ring-[#0047AB]"
+              >
+                <Film className="h-3.5 w-3.5" />
+                <span>{t('whatWeTreatVideosCta')}</span>
+                <ArrowRight className="h-3 w-3" />
+              </button>
             </div>
           </section>
 

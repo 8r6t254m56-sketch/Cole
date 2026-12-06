@@ -206,6 +206,150 @@ export const practitionerProfile: PractitionerProfile = {
   },
 };
 
+export interface TreatmentScopeCard {
+  id: 'spine' | 'posture' | 'cranial' | 'limbs';
+  number: string;
+  title: BilingualText;
+  subBadge: BilingualText;
+  summary: BilingualText;
+  tags: BilingualText[];
+}
+
+/* ============================================================================
+ * 1.6 核心调理范围：我们可以帮您改善哪些身体问题？
+ * ========================================================================== */
+export const treatmentScopeHeader = {
+  badge: {
+    zh: '调理范围 · WHAT WE TREAT',
+    en: 'WHAT WE TREAT',
+  },
+  title: {
+    zh: '我们可以帮您改善哪些身体问题？',
+    en: 'What Conditions Can We Help Improve?',
+  },
+  introPrefix: {
+    zh: '只要并非骨折、肿瘤或感染等器质性病变，凡是由',
+    en: 'Provided there is no organic pathology such as fractures, tumors, or infection, issues caused by ',
+  },
+  introHighlight: {
+    zh: '“骨骼向前错位、身体结构失衡与代偿扭曲”',
+    en: '“forward bone misalignments, structural imbalance, and compensatory twisting”',
+  },
+  introSuffix: {
+    zh: '引发的各类疼痛、体态歪斜与功能受限，均可通过 ABC™ 身体结构矫正从力学根源获得改善：',
+    en: ' — including pain, postural asymmetry, and restricted mobility — can be improved from the mechanical root with ABC™:',
+  },
+};
+
+export const treatmentScopeCards: TreatmentScopeCard[] = [
+  {
+    id: 'spine',
+    number: '01',
+    title: {
+      zh: '脊柱与腰臀顽固疼痛',
+      en: 'Stubborn Spine, Low Back & Hip Pain',
+    },
+    subBadge: {
+      zh: '急慢性痛症 · 神经压迫',
+      en: 'Acute & Chronic Pain · Nerve Tension',
+    },
+    summary: {
+      zh: '卸除脊柱底部的异常横向剪切力与硬脊膜张力，解决反复发作的痛麻困扰。',
+      en: 'Relieves abnormal shear forces at the spinal base and meningeal tension to stop recurring pain and numbness.',
+    },
+    tags: [
+      { zh: '腰椎间盘突出', en: 'Lumbar Disc Herniation' },
+      { zh: '坐骨神经痛 / 臀腿发麻', en: 'Sciatica / Hip-Leg Numbness' },
+      { zh: '急性闪腰 / 腰扭伤', en: 'Acute Back Spasm / Sprain' },
+      { zh: '慢性腰痛 / 久坐腰痛', en: 'Chronic / Desk Low Back Pain' },
+      { zh: '急性落枕', en: 'Acute Stiff Neck' },
+      { zh: '慢性颈椎痛 / 手麻', en: 'Chronic Neck Pain / Hand Numbness' },
+      { zh: '上中下背部酸痛 / 膏肓痛', en: 'Upper/Mid/Lower Back & Scapular Pain' },
+      { zh: '骶髂关节痛 / 尾骨痛', en: 'SI Joint / Tailbone Pain' },
+      { zh: '产后腰痛与骨盆痛', en: 'Postpartum Back & Pelvic Pain' },
+    ],
+  },
+  {
+    id: 'posture',
+    number: '02',
+    title: {
+      zh: '青少年与成人三维体态失衡',
+      en: 'Youth & Adult 3D Posture Imbalance',
+    },
+    subBadge: {
+      zh: '无需刻意用力挺胸',
+      en: 'Effortless Upright Alignment',
+    },
+    summary: {
+      zh: '恢复骨骼天然杠杆支撑力，让身体自行解开三维空间扭曲，自然轻松站直。',
+      en: 'Restores natural skeletal leverage so your body unwinds 3D twisting and stands tall effortlessly.',
+    },
+    tags: [
+      { zh: '青少年 / 成人脊柱侧弯（C型/S型）', en: 'Youth & Adult Scoliosis (C / S)' },
+      { zh: '圆肩驼背', en: 'Rounded Shoulders & Kyphosis' },
+      { zh: '头前倾（探颈）', en: 'Forward Head Posture' },
+      { zh: '富贵包', en: 'Dowager’s Hump' },
+      { zh: '高低肩', en: 'Uneven Shoulders' },
+      { zh: '身体中线歪斜 / 胸廓旋转', en: 'Midline Shift / Ribcage Rotation' },
+      { zh: '骨盆前倾 / 后倾 / 旋转', en: 'Pelvic Tilt / Rotation' },
+      { zh: '功能性长短腿', en: 'Functional Leg-Length Inequality' },
+      { zh: '翼状肩胛 / 肋骨外翻', en: 'Winged Scapula / Rib Flare' },
+    ],
+  },
+  {
+    id: 'cranial',
+    number: '03',
+    title: {
+      zh: '头部五官、呼吸与睡眠障碍',
+      en: 'Head, ENT, Breathing & Sleep Issues',
+    },
+    subBadge: {
+      zh: '结构压迫引发的功能问题',
+      en: 'Structure-Driven Functional Relief',
+    },
+    summary: {
+      zh: '打开受压迫的胸腔与颅颈通道，释放神经系统张力，重获深呼吸与高质量睡眠。',
+      en: 'Opens compressed ribcage and craniocervical pathways to release neural tension for deeper breathing and better sleep.',
+    },
+    tags: [
+      { zh: '顽固偏头痛 / 紧张性头痛', en: 'Migraines / Tension Headaches' },
+      { zh: '颈源性头晕 / 晕车', en: 'Cervicogenic Dizziness / Motion Sickness' },
+      { zh: '呼吸短浅 / 胸闷气短', en: 'Shallow Breathing / Chest Tightness' },
+      { zh: '驼背痛到无法平躺睡觉', en: 'Unable to Lie Flat Due to Back Pain' },
+      { zh: '入睡困难 / 夜间频繁翻身', en: 'Restless Sleep / Frequent Turning' },
+      { zh: '睡醒腰酸颈僵', en: 'Morning Back & Neck Stiffness' },
+      { zh: '颞下颌关节弹响（大小脸）', en: 'TMJ Clicking / Facial Asymmetry' },
+      { zh: '鼻塞通气不畅 / 耳鸣', en: 'Nasal Congestion / Tinnitus' },
+    ],
+  },
+  {
+    id: 'limbs',
+    number: '04',
+    title: {
+      zh: '四肢关节损伤与运动表现突破',
+      en: 'Limb Joints & Athletic Breakthrough',
+    },
+    subBadge: {
+      zh: '关节卡压 · 爆发力提升',
+      en: 'Joint Decompression · Power Output',
+    },
+    summary: {
+      zh: '纠正全身力学传导链，消除局部关节代偿磨损，帮助运动爱好者突破瓶颈。',
+      en: 'Realigns full-body mechanical chains to stop compensatory joint wear and unlock athletic potential.',
+    },
+    tags: [
+      { zh: '肩周活动受限 / 抬手痛', en: 'Restricted Shoulder / Overhead Pain' },
+      { zh: '手腕痛 / 网球肘', en: 'Wrist Pain / Tennis Elbow' },
+      { zh: '上下楼膝盖痛 / 半月板旧伤', en: 'Knee Pain on Stairs / Meniscus Rehab' },
+      { zh: '习惯性崴脚 / 足底筋膜痛', en: 'Chronic Ankle Sprains / Plantar Pain' },
+      { zh: '深蹲 / 俯身活动受限', en: 'Squat & Hinge Mobility Limits' },
+      { zh: '运动拉伤与术后遗留不适', en: 'Sports Strains & Post-Op Discomfort' },
+      { zh: '健美备赛体态对称调整', en: 'Pro Bodybuilding Symmetry Prep' },
+      { zh: '弹跳与运动爆发力提升', en: 'Vertical Jump & Explosive Power' },
+    ],
+  },
+];
+
 /* ============================================================================
  * 1.8 对比科普：为什么我们和「传统正骨」不一样？
  * ========================================================================== */

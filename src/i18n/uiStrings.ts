@@ -16,7 +16,7 @@ export const uiStrings = {
   navCases: { zh: '康复案例', en: 'Cases' },
   navVideos: { zh: '视频案例', en: 'Video Cases' },
   navArchive: { zh: '我的档案', en: 'My Records' },
-  navConsult: { zh: '预约咨询', en: 'Book / WeChat' },
+  navConsult: { zh: '预约咨询', en: 'Book / Contact' },
   navBilibiliShort: { zh: 'ABC B站', en: 'ABC Bilibili' },
   navBilibiliFull: { zh: 'ABC B站官方号', en: 'ABC Bilibili' },
   navAdmin: { zh: '管理后台', en: 'Admin' },
@@ -49,7 +49,19 @@ export const uiStrings = {
   // About ABC Axioms & Practitioner Card
   practitionerRoleLabel: { zh: '主理康复师', en: 'Lead Practitioner' },
   practitionerWechatNameLabel: { zh: '微信名', en: 'WeChat' },
-  btnAddWechatConsult: { zh: '添加微信咨询', en: 'WeChat Consult' },
+  btnAddWechatConsult: { zh: '添加联系方式', en: 'Contact Info' },
+  whatWeTreatFootPrefix: {
+    zh: '不确定自己的情况是否适合？欢迎点击',
+    en: 'Not sure if your condition fits? Tap ',
+  },
+  whatWeTreatFootSuffix: {
+    zh: '，发消息给 Cole 谭免费初步沟通评估。',
+    en: ' to message Cole Tan for a free initial consultation.',
+  },
+  whatWeTreatVideosCta: {
+    zh: '查看真实改善视频',
+    en: 'Watch Real Video Cases',
+  },
   btnViewCertificate: { zh: '查看官方证书', en: 'View Certificate' },
   certificateModalTitle: { zh: 'ABCC 三级矫正师官方认证证书', en: 'Official ABCC Level III Practitioner Certificate' },
   certificateTapHint: { zh: '点击查看大图', en: 'Tap to zoom' },
@@ -101,8 +113,8 @@ export const uiStrings = {
   },
   casesEmptyTitle: { zh: '暂无已发布的康复案例', en: 'No Published Cases Yet' },
   casesEmptyDesc: {
-    zh: '我们正在整理工作室真实客户的前后对比记录与改善过程，敬请期待。如需了解与您相似体态问题的调理思路，欢迎直接添加微信一对一咨询。',
-    en: 'We are currently compiling real client before-and-after records. Feel free to message us on WeChat anytime for 1-on-1 guidance on your specific posture goals.',
+    zh: '我们正在整理工作室真实客户的前后对比记录与改善过程，敬请期待。如需了解与您相似体态问题的调理思路，欢迎直接添加联系方式一对一咨询。',
+    en: 'We are currently compiling real client before-and-after records. Feel free to add our contact info anytime for 1-on-1 guidance on your specific posture goals.',
   },
   labelCaseDetail: { zh: '改善详情', en: 'Clinical Progress' },
 
