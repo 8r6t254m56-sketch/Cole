@@ -401,6 +401,19 @@ export default function Spine3DSandbox() {
     const colCobalt = new THREE.Color(0x2563eb);
     const colSky = new THREE.Color(0x38bdf8);
 
+    // 阶段 4 精准复位斜后上方立体箭头（方向：斜向后上方，先将向前错位的 T6 椎骨推回原位）
+    const resetArrowDir = new THREE.Vector3(0, 0.42, -0.91).normalize();
+    const resetArrow = new THREE.ArrowHelper(
+      resetArrowDir,
+      new THREE.Vector3(0, 0, 0),
+      1.35,
+      0x2563eb,
+      0.36,
+      0.24,
+    );
+    resetArrow.visible = false;
+    scene.add(resetArrow);
+
     // 使用本地 /draco/ 解码器加载真实高精度 Z-Anatomy .glb 解剖骨骼模型
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('/draco/');
@@ -586,23 +599,35 @@ export default function Spine3DSandbox() {
       const elapsed = clock.elapsedTime;
       const sim = simRef.current;
 
-      let resetStretchStrength = 0;
-      let resetPushStrength = 0;
+      let slipFactor = 0;
+      let collapseFactor = 0;
+      let resetArrowStrength = 0;
+      let unwindWaveStrength = 0;
       let resetDone = false;
 
       if (sim.isResetMode) {
         sim.resetElapsed += dt;
         const rt = sim.resetElapsed;
-        if (rt < 1.3) {
-          resetStretchStrength = Math.sin((rt / 1.3) * Math.PI);
-          sim.currentProgress = THREE.MathUtils.lerp(sim.currentProgress, 0.92, dt * 3);
-        } else if (rt < 3.5) {
-          const u = Math.min(1, (rt - 1.3) / 2.2);
+        if (rt < 1.65) {
+          // 第一阶段（0 ~ 1.65s）：斜后上方箭嘴指向前移的 T6，源头椎骨先精准复位回去；肋骨与上方代偿区先保持等待
+          const u = THREE.MathUtils.clamp(rt / 1.65, 0, 1);
           const eased = 1 - Math.pow(1 - u, 3);
-          resetPushStrength = Math.sin(u * Math.PI);
-          sim.currentProgress = (1 - eased) * 0.92;
+          slipFactor = 1 - eased;
+          collapseFactor = 1.0;
+          resetArrowStrength = Math.sin(u * Math.PI);
+          sim.currentProgress = 1.0 - eased * 0.5;
+        } else if (rt < 3.75) {
+          // 第二阶段（1.65 ~ 3.75s）：源头 T6 归位后，肋骨笼、胸骨、锁骨、颈椎与腰椎代偿区依次舒展恢复
+          const u = THREE.MathUtils.clamp((rt - 1.65) / 2.1, 0, 1);
+          const eased = 1 - Math.pow(1 - u, 3);
+          slipFactor = 0;
+          collapseFactor = 1 - eased;
+          unwindWaveStrength = Math.sin(u * Math.PI);
+          sim.currentProgress = (1 - eased) * 0.5;
         } else {
-          sim.currentProgress = THREE.MathUtils.lerp(sim.currentProgress, 0, dt * 4);
+          slipFactor = 0;
+          collapseFactor = 0;
+          sim.currentProgress = 0;
           resetDone = true;
         }
       } else {
@@ -611,11 +636,10 @@ export default function Spine3DSandbox() {
           sim.targetProgress,
           Math.min(1, dt * 6.5),
         );
+        const p = sim.currentProgress;
+        slipFactor = THREE.MathUtils.clamp(p / 0.5, 0, 1);
+        collapseFactor = THREE.MathUtils.clamp((p - 0.5) / 0.5, 0, 1);
       }
-
-      const p = sim.currentProgress; // 0..1
-      const slipFactor = THREE.MathUtils.clamp(p / 0.5, 0, 1);
-      const collapseFactor = THREE.MathUtils.clamp((p - 0.5) / 0.5, 0, 1);
 
       // 自然呼吸微动（模型原始坐标单位为米，~0.002m 细腻呼吸扩张）
       const breathM = Math.sin(elapsed * 2.0) * 0.0022 * (1 - collapseFactor * 0.72);
@@ -686,19 +710,23 @@ export default function Spine3DSandbox() {
         b.mesh.position.set(b.restPos.x + dx, b.restPos.y + dy, b.restPos.z + dz);
         b.mesh.rotation.set(b.restRot.x + rx, b.restRot.y + ry, b.restRot.z + rz);
 
-        // 局部受力热力高亮着色（阶段 2/3 琥珀红/绯红热力区；阶段 4 钴蓝解旋微光）
-        const isSpineCol =
-          b.role === 'root' ||
-          b.role === 'rootAdj' ||
-          b.role === 'cervical' ||
-          b.role === 'thoracic' ||
-          b.role === 'lumbar' ||
-          b.role === 'lumbarLower';
+        // 局部受力热力高亮着色：阶段 4 先对 T6 显钴蓝复位光，随后对肋骨/胸廓/脊柱显舒展解旋微光
+        const isUpperComp =
+          b.role === 'sternum' ||
+          b.role === 'rib' ||
+          b.role === 'cartilage' ||
+          b.role === 'clavicleL' ||
+          b.role === 'clavicleR' ||
+          b.role === 'cervical';
 
-        if (sim.isResetMode && (resetStretchStrength > 0.05 || resetPushStrength > 0.05) && isSpineCol) {
-          b.mat.color.copy(b.baseColor).lerp(colSky, (resetStretchStrength + resetPushStrength) * 0.35);
+        if (sim.isResetMode && resetArrowStrength > 0.05 && (b.role === 'root' || b.role === 'rootAdj')) {
+          b.mat.color.copy(b.baseColor).lerp(colSky, resetArrowStrength * 0.55);
           b.mat.emissive.copy(colCobalt);
-          b.mat.emissiveIntensity = (resetStretchStrength + resetPushStrength) * 0.55;
+          b.mat.emissiveIntensity = resetArrowStrength * 0.7;
+        } else if (sim.isResetMode && unwindWaveStrength > 0.05 && isUpperComp) {
+          b.mat.color.copy(b.baseColor).lerp(colSky, unwindWaveStrength * 0.22);
+          b.mat.emissive.copy(colCobalt);
+          b.mat.emissiveIntensity = unwindWaveStrength * 0.28;
         } else if (b.role === 'root' && slipFactor > 0.08 && !resetDone) {
           const pulse = 0.45 + Math.sin(elapsed * 5) * 0.16;
           b.mat.color.copy(b.baseColor).lerp(colAmberRed, slipFactor * 0.85);
@@ -717,6 +745,17 @@ export default function Spine3DSandbox() {
           b.mat.color.copy(b.baseColor);
           b.mat.emissiveIntensity = 0;
         }
+      }
+
+      // 更新阶段 4 斜后上方精准复位立体箭头（起于 T6 前下方，斜向后上方直指 T6 椎骨）
+      const showResetArrow = sim.isResetMode && resetArrowStrength > 0.04;
+      resetArrow.visible = showResetArrow;
+      if (showResetArrow && getMeshWorldCenter(anchorMeshes.t6, tmpWorld)) {
+        // 沿箭头反方向退后一段距离作为起点，使箭头尖端正好顶向 T6 前下方并轻微推送
+        const pushBack = 1.65 - resetArrowStrength * 0.25;
+        resetArrow.position
+          .copy(tmpWorld)
+          .addScaledVector(resetArrowDir, -pushBack);
       }
 
       // 视角平滑过渡
@@ -775,24 +814,26 @@ export default function Spine3DSandbox() {
 
         if (sim.isResetMode && calloutResetRef.current) {
           const nextLabel =
-            resetStretchStrength > 0.05
-              ? resetLabelsRef.current.stretch
-              : resetDone
-                ? resetLabelsRef.current.opened
-                : resetLabelsRef.current.reset;
+            resetArrowStrength > 0.04
+              ? resetLabelsRef.current.reset
+              : resetLabelsRef.current.opened;
           if (calloutResetRef.current.textContent !== nextLabel) {
             calloutResetRef.current.textContent = nextLabel;
           }
         }
-        updateLeaderCallout(
-          calloutResetRef.current,
-          lineResetRef.current,
-          dotResetRef.current,
-          tmpWorld,
-          sim.isResetMode,
-          'right',
-          0.26,
-        );
+        const resetAnchor =
+          resetArrowStrength > 0.04 && anchorMeshes.t6 ? anchorMeshes.t6 : anchorMeshes.sternum;
+        if (getMeshWorldCenter(resetAnchor, tmpWorld)) {
+          updateLeaderCallout(
+            calloutResetRef.current,
+            lineResetRef.current,
+            dotResetRef.current,
+            tmpWorld,
+            sim.isResetMode,
+            'right',
+            0.26,
+          );
+        }
       }
 
       if (getMeshWorldCenter(anchorMeshes.lumbar, tmpWorld)) {
