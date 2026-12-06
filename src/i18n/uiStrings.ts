@@ -292,6 +292,20 @@ export const uiStrings = {
   tagSearchEmpty: { zh: '未找到匹配标签，可直接在上方输入框手写补充', en: 'No matching tag—type directly in the notes box above' },
   tagSelectedCountPrefix: { zh: '已选', en: 'Selected:' },
   tagSelectedCountSuffix: { zh: '项症状标签', en: 'tag(s)' },
+  videoSearchPlaceholder: {
+    zh: '在全部真实案例中搜索症状（如：闪腰、落枕、侧弯、手麻、鼻炎…）',
+    en: 'Search all 589+ real video cases (e.g. 闪腰, 落枕, 侧弯, TFCC...)',
+  },
+  videoLoadMorePrefix: { zh: '加载更多案例（剩余', en: 'Load More Cases (' },
+  videoLoadMoreSuffix: { zh: '个）', en: ' remaining)' },
+  videoSearchEmpty: {
+    zh: '未找到包含该关键词的视频案例，试试换个更简短的症状词（如：腰、颈、膝、肩）',
+    en: 'No matching video cases found. Try a shorter symptom keyword.',
+  },
+  videoClearSearch: { zh: '清空搜索', en: 'Clear Search' },
+  videoShowingPrefix: { zh: '已展示', en: 'Showing' },
+  videoShowingMiddle: { zh: '/', en: 'of' },
+  videoShowingSuffix: { zh: '条真实案例（按最新发布排序）', en: 'real cases (newest first)' },
 } as const;
 
 export type UiStringKey = keyof typeof uiStrings;

@@ -1,15 +1,23 @@
-import { ArrowRight, ExternalLink, Film, Lock, Play } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, Calendar, ExternalLink, Film, Lock, Play, Search, X } from 'lucide-react';
+import { Converter } from 'opencc-js';
+import { useMemo, useState } from 'react';
 import { studioProfile } from '../data/siteContent';
 import {
+  ALL_VIDEOS,
+  CATEGORY_COUNTS,
   OFFICIAL_BILIBILI_SPACE_URL,
-  VIDEO_COLLECTIONS,
-  type VideoCollection,
+  VIDEO_CATEGORIES,
+  VIDEO_CATEGORY_MAP,
+  type VideoCategoryId,
 } from '../data/videoCases';
 import { useI18n } from '../i18n/I18nContext';
 import type { AppView } from './Navbar';
 
 const CURRENT_YEAR = new Date().getFullYear();
+const PAGE_SIZE = 24;
+
+// 将用户输入的繁体关键词即时转为简体，确保简/繁输入都能精准匹配全部 589+ 条标题
+const twToCn = Converter({ from: 'tw', to: 'cn' });
 
 interface VideoCasesViewProps {
   onNavigate: (view: AppView) => void;
@@ -17,26 +25,73 @@ interface VideoCasesViewProps {
 }
 
 export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProps) {
-  const { t, tc } = useI18n();
-  const [activeCollectionId, setActiveCollectionId] = useState<VideoCollection['id']>('lumbar');
-  const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
+  const { t, tc, convertText } = useI18n();
+  const [activeCategoryId, setActiveCategoryId] = useState<VideoCategoryId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // 0 = WebP 缩略图，1 = 原图回退，2 = 钴蓝默认封面
+  const [coverStage, setCoverStage] = useState<Record<string, number>>({});
 
-  const activeCollection =
-    VIDEO_COLLECTIONS.find((c) => c.id === activeCollectionId) ?? VIDEO_COLLECTIONS[0];
+  const activeCategory = VIDEO_CATEGORY_MAP[activeCategoryId] ?? VIDEO_CATEGORIES[0];
 
-  const handleCoverError = (videoId: string) => {
-    setFailedCovers((prev) => ({ ...prev, [videoId]: true }));
+  const handleSelectCategory = (catId: VideoCategoryId) => {
+    setActiveCategoryId(catId);
+    setVisibleCount(PAGE_SIZE);
   };
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleCoverError = (bvid: string, hasDistinctOriginal: boolean) => {
+    setCoverStage((prev) => {
+      const current = prev[bvid] ?? 0;
+      if (current === 0 && hasDistinctOriginal) {
+        return { ...prev, [bvid]: 1 };
+      }
+      return { ...prev, [bvid]: 2 };
+    });
+  };
+
+  const filteredVideos = useMemo(() => {
+    const baseList =
+      activeCategoryId === 'all'
+        ? ALL_VIDEOS
+        : ALL_VIDEOS.filter((v) => v.categories.includes(activeCategoryId));
+
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return baseList;
+
+    const normalizedCn = twToCn(trimmed).toLowerCase();
+    const rawLower = trimmed.toLowerCase();
+    const tokens = normalizedCn.split(/\s+/).filter(Boolean);
+
+    return baseList.filter((v) => {
+      const titleLower = v.title.toLowerCase();
+      const bvidLower = v.bvid.toLowerCase();
+      if (titleLower.includes(rawLower) || bvidLower.includes(rawLower)) {
+        return true;
+      }
+      return tokens.every((tok) => titleLower.includes(tok) || bvidLower.includes(tok));
+    });
+  }, [activeCategoryId, searchQuery]);
+
+  const displayedVideos = useMemo(
+    () => filteredVideos.slice(0, visibleCount),
+    [filteredVideos, visibleCount],
+  );
+  const remainingCount = Math.max(0, filteredVideos.length - displayedVideos.length);
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 pt-5 pb-32 sm:px-6 sm:pt-7 sm:pb-28">
-      {/* 顶部说明条 + 官方 B 站主页总入口 */}
+    <div className="mx-auto max-w-5xl space-y-6 px-4 pt-5 pb-32 sm:px-6 sm:pt-7 sm:pb-28">
+      {/* 顶部说明条 + 官方 B 站主页总入口 + 搜索框 + 8 大分类胶囊 */}
       <section className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#0047AB]">
               <Film className="h-3.5 w-3.5 text-[#2563EB]" />
-              {t('videoCasesBadge')}
+              {t('videoCasesBadge')} · {ALL_VIDEOS.length} {t('videoCountUnit')}
             </span>
             <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
               {t('videoCasesTitle')}
@@ -55,37 +110,63 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
           </a>
         </div>
 
-        {/* 6 大症状合集分类切换网格 */}
+        {/* 即时症状搜索框（支持简/繁自动互搜） */}
+        <div className="relative mt-5">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder={t('videoSearchPlaceholder')}
+            className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] py-3 pr-10 pl-10 text-sm text-[#0F172A] placeholder-[#94A3B8] transition focus:border-[#0047AB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => handleSearchChange('')}
+              aria-label={t('videoClearSearch')}
+              className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 text-[#64748B] transition hover:bg-[#E2E8F0] hover:text-[#0F172A]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {/* 8 大智慧症状分类胶囊网格 */}
         <div
           role="tablist"
-          aria-label="Video case collections"
-          className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+          aria-label="Video case categories"
+          className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
         >
-          {VIDEO_COLLECTIONS.map((col) => {
-            const active = col.id === activeCollectionId;
+          {VIDEO_CATEGORIES.map((cat) => {
+            const active = cat.id === activeCategoryId;
+            const count = CATEGORY_COUNTS[cat.id] ?? 0;
             return (
               <button
-                key={col.id}
+                key={cat.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveCollectionId(col.id)}
-                className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
+                onClick={() => handleSelectCategory(cat.id)}
+                className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition ${
                   active
                     ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-sm ring-2 ring-[#2563EB]/20'
                     : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#93C5FD] hover:bg-[#EFF6FF]/60'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-lg leading-none" aria-hidden="true">
-                    {col.emoji}
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="text-base leading-none" aria-hidden="true">
+                    {cat.emoji}
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                       active ? 'bg-white/20 text-white' : 'bg-[#EFF6FF] text-[#0047AB]'
                     }`}
                   >
-                    {col.videos.length} {t('videoCountUnit')}
+                    {count}
                   </span>
                 </div>
                 <div
@@ -93,7 +174,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                     active ? 'text-white' : 'text-[#0F172A]'
                   }`}
                 >
-                  {tc(col.title)}
+                  {tc(cat.title)}
                 </div>
               </button>
             );
@@ -101,97 +182,153 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
         </div>
       </section>
 
-      {/* 当前选中合集的 16:9 封面视觉卡片网格 */}
-      <section className="space-y-3.5">
-        <div className="px-1">
-          <h2 className="text-[19px] leading-snug font-bold text-[#0F172A] sm:text-xl">
-            <span className="mr-1.5" aria-hidden="true">
-              {activeCollection.emoji}
-            </span>
-            {tc(activeCollection.title)}
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
-            {tc(activeCollection.subtitle)}
+      {/* 当前分类标题与视频网格 */}
+      <section className="space-y-4">
+        <div className="flex flex-col justify-between gap-1 px-1 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="text-[19px] leading-snug font-bold text-[#0F172A] sm:text-xl">
+              <span className="mr-1.5" aria-hidden="true">
+                {activeCategory.emoji}
+              </span>
+              {tc(activeCategory.title)}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
+              {tc(activeCategory.subtitle)}
+            </p>
+          </div>
+          <p className="shrink-0 text-xs font-medium text-[#64748B]">
+            {t('videoShowingPrefix')}{' '}
+            <span className="font-bold text-[#0047AB]">{displayedVideos.length}</span>{' '}
+            {t('videoShowingMiddle')}{' '}
+            <span className="font-bold text-[#0F172A]">{filteredVideos.length}</span>{' '}
+            {t('videoShowingSuffix')}
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {activeCollection.videos.map((video) => {
-            const hasCover = Boolean(video.cover) && !failedCovers[video.id];
-            return (
-              <a
-                key={video.id}
-                href={video.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xs transition hover:border-[#0047AB] hover:shadow-md"
-              >
-                {/* 16:9 封面缩略图区 */}
-                <div className="relative aspect-video w-full overflow-hidden bg-[#EFF6FF]">
-                  {hasCover ? (
-                    <img
-                      src={video.cover}
-                      alt={tc(video.title)}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      onError={() => handleCoverError(video.id)}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    /* 优雅钴蓝渐变兜底封面 */
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0047AB] via-[#1D4ED8] to-[#2563EB] p-4 text-white">
-                      <span className="rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold tracking-wider">
-                        ABC™ OFFICIAL
-                      </span>
-                    </div>
-                  )}
+        {displayedVideos.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-[#CBD5E1] bg-white px-6 py-12 text-center">
+            <p className="text-sm font-medium text-[#475569]">{t('videoSearchEmpty')}</p>
+            <button
+              type="button"
+              onClick={() => {
+                handleSearchChange('');
+                handleSelectCategory('all');
+              }}
+              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#0047AB] transition hover:bg-[#DBEAFE]"
+            >
+              {t('videoClearSearch')}
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {displayedVideos.map((video) => {
+                const stage = coverStage[video.bvid] ?? 0;
+                const imgSrc =
+                  stage === 0 ? video.thumbUrl : stage === 1 ? video.originalPic : '';
+                const showImg = Boolean(imgSrc) && stage < 2;
+                const hasDistinctOriginal =
+                  Boolean(video.originalPic) && video.originalPic !== video.thumbUrl;
+                const displayTitle = convertText(video.title);
 
-                  {/* 柔和暗角渐变，保证播放按钮与时长清晰可读 */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/45 via-transparent to-transparent" />
+                return (
+                  <a
+                    key={video.bvid}
+                    href={video.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xs transition hover:border-[#0047AB] hover:shadow-md"
+                  >
+                    {/* 16:9 B 站真实封面缩略图区 */}
+                    <div className="relative aspect-video w-full overflow-hidden bg-[#EFF6FF]">
+                      {showImg ? (
+                        <img
+                          src={imgSrc}
+                          alt={displayTitle}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          onError={() => handleCoverError(video.bvid, hasDistinctOriginal)}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0047AB] via-[#1D4ED8] to-[#2563EB] p-4 text-white">
+                          <span className="rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold tracking-wider">
+                            ABC™ OFFICIAL
+                          </span>
+                        </div>
+                      )}
 
-                  {/* 正中央半透明磨砂圆形播放按钮 */}
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-[#0047AB] shadow-md backdrop-blur-xs transition duration-200 group-hover:scale-110 group-hover:bg-[#0047AB] group-hover:text-white">
-                      <Play className="ml-0.5 h-5 w-5 fill-current" />
-                    </div>
-                  </div>
+                      {/* 底部柔和暗角渐变，确保日期与时长清晰可读 */}
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/55 via-transparent to-transparent" />
 
-                  {/* 右下角黑底半透明时长角标 */}
-                  {video.duration && (
-                    <span className="pointer-events-none absolute right-2.5 bottom-2 rounded-md bg-[#0F172A]/75 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white backdrop-blur-xs">
-                      {video.duration}
-                    </span>
-                  )}
-                </div>
+                      {/* 正中央半透明磨砂圆形播放按钮 */}
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-[#0047AB] shadow-md backdrop-blur-xs transition duration-200 group-hover:scale-110 group-hover:bg-[#0047AB] group-hover:text-white">
+                          <Play className="ml-0.5 h-5 w-5 fill-current" />
+                        </div>
+                      </div>
 
-                {/* 卡片信息区 */}
-                <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
-                  <h3 className="line-clamp-2 text-[15px] leading-snug font-bold text-[#0F172A] transition group-hover:text-[#0047AB] sm:text-base">
-                    {tc(video.title)}
-                  </h3>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      {video.tags.map((tag, idx) => (
-                        <span
-                          key={idx}
-                          className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB]"
-                        >
-                          #{tc(tag)}
+                      {/* 左下角发布日期角标 */}
+                      {video.dateStr && (
+                        <span className="pointer-events-none absolute bottom-2 left-2.5 inline-flex items-center gap-1 rounded-md bg-[#0F172A]/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-xs">
+                          <Calendar className="h-2.5 w-2.5 opacity-80" />
+                          {video.dateStr}
                         </span>
-                      ))}
+                      )}
+
+                      {/* 右下角黑底半透明视频时长角标 */}
+                      {video.length && (
+                        <span className="pointer-events-none absolute right-2.5 bottom-2 rounded-md bg-[#0F172A]/75 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white backdrop-blur-xs">
+                          {video.length}
+                        </span>
+                      )}
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] group-hover:underline">
-                      <span>{t('watchOnBilibili')}</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </span>
-                  </div>
-                </div>
-              </a>
-            );
-          })}
-        </div>
+                    {/* 卡片文字与分类小标签区 */}
+                    <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
+                      <h3 className="line-clamp-2 text-[15px] leading-snug font-bold text-[#0F172A] transition group-hover:text-[#0047AB] sm:text-base">
+                        {displayTitle}
+                      </h3>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <div className="flex flex-wrap gap-1.5">
+                          {video.categories.slice(0, 2).map((catId) => (
+                            <span
+                              key={catId}
+                              className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB]"
+                            >
+                              #{tc(VIDEO_CATEGORY_MAP[catId].shortLabel)}
+                            </span>
+                          ))}
+                        </div>
+
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] group-hover:underline">
+                          <span>{t('watchOnBilibili')}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </span>
+                      </div>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+
+            {/* 加载更多按钮（每次多加载 24 个，手机零卡顿） */}
+            {remainingCount > 0 && (
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[#0047AB] bg-white px-6 py-3 text-sm font-bold text-[#0047AB] shadow-xs transition hover:bg-[#0047AB] hover:text-white"
+                >
+                  <span>
+                    {t('videoLoadMorePrefix')} {remainingCount} {t('videoLoadMoreSuffix')}
+                  </span>
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       {/* 底部预约咨询引导条 */}
