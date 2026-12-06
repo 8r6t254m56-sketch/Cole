@@ -4,14 +4,12 @@ import type { BilingualText } from './siteContent';
 export const OFFICIAL_BILIBILI_SPACE_URL = 'https://b23.tv/l2N09JF';
 
 export type VideoCategoryId =
-  | 'all'
   | 'lumbar'
   | 'neck'
   | 'scoliosis'
   | 'limbs'
   | 'sports'
-  | 'headache'
-  | 'theory';
+  | 'headache';
 
 export interface RawBiliVideo {
   bvid: string;
@@ -32,8 +30,8 @@ export interface VideoItem {
   length: string;
   created: number;
   dateStr: string;
-  /** 归属的一个或多个分类 ID（不含 'all'） */
-  categories: Exclude<VideoCategoryId, 'all'>[];
+  /** 归属的一个或多个症状分类 ID */
+  categories: VideoCategoryId[];
 }
 
 export interface VideoCategoryMeta {
@@ -45,7 +43,7 @@ export interface VideoCategoryMeta {
 }
 
 const CATEGORY_RULES: Array<{
-  id: Exclude<VideoCategoryId, 'all' | 'theory'>;
+  id: VideoCategoryId;
   keywords: string[];
 }> = [
   {
@@ -214,16 +212,6 @@ const CATEGORY_RULES: Array<{
 
 export const VIDEO_CATEGORIES: VideoCategoryMeta[] = [
   {
-    id: 'all',
-    emoji: '🆕',
-    title: { zh: '全部最新视频', en: 'All Latest Videos' },
-    shortLabel: { zh: '全部最新', en: 'Latest' },
-    subtitle: {
-      zh: '按发布时间从新到旧完整收录官方 B 站空间全部公开投稿案例与科普',
-      en: 'Every public case & lecture from our official Bilibili channel, sorted newest first',
-    },
-  },
-  {
     id: 'lumbar',
     emoji: '🔥',
     title: { zh: '腰伤 · 腰突 · 骨盆', en: 'Low Back, Disc & Pelvis' },
@@ -283,16 +271,6 @@ export const VIDEO_CATEGORIES: VideoCategoryMeta[] = [
       en: 'Migraines, dizziness, nasal airflow, hearing, TMJ symmetry, breathing & sleep',
     },
   },
-  {
-    id: 'theory',
-    emoji: '📚',
-    title: { zh: 'ABC 原理科普与访谈', en: 'ABC Theory & Interviews' },
-    shortLabel: { zh: '科普/访谈', en: 'Theory' },
-    subtitle: {
-      zh: 'ABC™ 核心生物力学原理讲解、学员/客户深度访谈、日常起居与综合案例分享',
-      en: 'ABC™ biomechanics principles, client & student interviews, and daily care guides',
-    },
-  },
 ];
 
 export const VIDEO_CATEGORY_MAP: Record<VideoCategoryId, VideoCategoryMeta> =
@@ -328,15 +306,15 @@ function formatDateYmd(unixSeconds: number): string {
   return `${y}-${m}-${d}`;
 }
 
-function classifyTitle(title: string): Exclude<VideoCategoryId, 'all'>[] {
+function classifyTitle(title: string): VideoCategoryId[] {
   const lower = title.toLowerCase();
-  const matched: Exclude<VideoCategoryId, 'all'>[] = [];
+  const matched: VideoCategoryId[] = [];
   for (const rule of CATEGORY_RULES) {
     if (rule.keywords.some((kw) => lower.includes(kw))) {
       matched.push(rule.id);
     }
   }
-  return matched.length > 0 ? matched : ['theory'];
+  return matched;
 }
 
 export const ALL_VIDEOS: VideoItem[] = (rawVideos as RawBiliVideo[])
@@ -355,16 +333,13 @@ export const ALL_VIDEOS: VideoItem[] = (rawVideos as RawBiliVideo[])
       dateStr: formatDateYmd(raw.created),
       categories: classifyTitle(raw.title),
     };
-  });
+  })
+  .filter((v) => v.categories.length > 0);
 
 export const CATEGORY_COUNTS: Record<VideoCategoryId, number> = VIDEO_CATEGORIES.reduce(
   (acc, cat) => {
     const id = cat.id;
-    if (id === 'all') {
-      acc.all = ALL_VIDEOS.length;
-    } else {
-      acc[id] = ALL_VIDEOS.filter((v) => v.categories.includes(id)).length;
-    }
+    acc[id] = ALL_VIDEOS.filter((v) => v.categories.includes(id)).length;
     return acc;
   },
   {} as Record<VideoCategoryId, number>,

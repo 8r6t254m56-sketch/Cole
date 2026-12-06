@@ -26,7 +26,7 @@ interface VideoCasesViewProps {
 
 export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProps) {
   const { t, tc, convertText } = useI18n();
-  const [activeCategoryId, setActiveCategoryId] = useState<VideoCategoryId>('all');
+  const [activeCategoryId, setActiveCategoryId] = useState<VideoCategoryId>('lumbar');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   // 0 = WebP 缩略图，1 = 原图回退，2 = 钴蓝默认封面
@@ -55,19 +55,17 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
   };
 
   const filteredVideos = useMemo(() => {
-    const baseList =
-      activeCategoryId === 'all'
-        ? ALL_VIDEOS
-        : ALL_VIDEOS.filter((v) => v.categories.includes(activeCategoryId));
-
     const trimmed = searchQuery.trim();
-    if (!trimmed) return baseList;
+    if (!trimmed) {
+      return ALL_VIDEOS.filter((v) => v.categories.includes(activeCategoryId));
+    }
 
     const normalizedCn = twToCn(trimmed).toLowerCase();
     const rawLower = trimmed.toLowerCase();
     const tokens = normalizedCn.split(/\s+/).filter(Boolean);
 
-    return baseList.filter((v) => {
+    // 输入关键词时跨全部 6 大症状分类即时检索，避免漏掉其他部位的相关案例
+    return ALL_VIDEOS.filter((v) => {
       const titleLower = v.title.toLowerCase();
       const bvidLower = v.bvid.toLowerCase();
       if (titleLower.includes(rawLower) || bvidLower.includes(rawLower)) {
@@ -135,11 +133,11 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
           )}
         </div>
 
-        {/* 8 大智慧症状分类胶囊网格 */}
+        {/* 6 大症状分类胶囊网格 */}
         <div
           role="tablist"
           aria-label="Video case categories"
-          className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+          className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"
         >
           {VIDEO_CATEGORIES.map((cat) => {
             const active = cat.id === activeCategoryId;
@@ -210,10 +208,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
             <p className="text-sm font-medium text-[#475569]">{t('videoSearchEmpty')}</p>
             <button
               type="button"
-              onClick={() => {
-                handleSearchChange('');
-                handleSelectCategory('all');
-              }}
+              onClick={() => handleSearchChange('')}
               className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#0047AB] transition hover:bg-[#DBEAFE]"
             >
               {t('videoClearSearch')}
