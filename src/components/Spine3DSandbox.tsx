@@ -24,7 +24,7 @@ import { useI18n } from '../i18n/I18nContext';
 
 const TORSO_GLB_URL = '/models/torso-skeleton.glb';
 const TORSO_KEEP_REGEX =
-  /(atlas|axis|vertebra|sacrum|coccyx|intervertebral|rib|costal cartilage|sternum|xiphoid|clavicle|scapula|hip bone)/i;
+  /(atlas|axis|vertebra|sacrum|coccyx|intervertebral|rib|costal[\s_.]*cartilage|sternum|xiphoid|clavicle|scapula|hip[\s_.]*bone)/i;
 
 function detectWebGLSupport(): boolean {
   if (typeof window === 'undefined') return false;
@@ -79,23 +79,33 @@ const CAMERA_PRESETS: Record<
   free: { pos: [6.8, 1.05, 7.2], target: [0, 0, 0] },
 };
 
+function normalizeBoneName(name: string): string {
+  // Three.js GLTFLoader 会把 Blender 节点名里的空格与点号转为下划线或移除（如 "Vertebra T6.001" -> "Vertebra_T6001"）
+  return name
+    .toLowerCase()
+    .replace(/\.?00\d$/g, '')
+    .replace(/[_.]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function classifyBoneRole(name: string): BoneRole {
-  const n = name.toLowerCase();
-  if (/vertebra t6\b/.test(n)) return 'root';
-  if (/vertebra t[57]\b/.test(n)) return 'rootAdj';
-  if (/(atlas|axis|vertebra c[3-7]\b)/.test(n)) return 'cervical';
-  if (/vertebra t\d+/.test(n)) return 'thoracic';
-  if (/vertebra l[45]\b/.test(n)) return 'lumbarLower';
-  if (/vertebra l[1-3]\b/.test(n)) return 'lumbar';
+  const n = normalizeBoneName(name);
+  if (/vertebra\s*t6\b/.test(n)) return 'root';
+  if (/vertebra\s*t[57]\b/.test(n)) return 'rootAdj';
+  if (/(atlas|axis|vertebra\s*c[3-7]\b)/.test(n)) return 'cervical';
+  if (/vertebra\s*t\d+/.test(n)) return 'thoracic';
+  if (/vertebra\s*l[45]\b/.test(n)) return 'lumbarLower';
+  if (/vertebra\s*l[1-3]\b/.test(n)) return 'lumbar';
   if (/(sacrum|coccyx)/.test(n)) return 'sacrum';
-  if (/hip bone/.test(n)) return 'pelvis';
+  if (/hip\s*bone/.test(n)) return 'pelvis';
   if (/(sternum|xiphoid)/.test(n)) return 'sternum';
-  if (/costal cartilage/.test(n)) return 'cartilage';
+  if (/costal\s*cartilage/.test(n)) return 'cartilage';
   if (/rib/.test(n)) return 'rib';
-  if (/clavicle\.l/.test(n)) return 'clavicleL';
-  if (/clavicle\.r/.test(n)) return 'clavicleR';
-  if (/scapula\.l/.test(n)) return 'scapulaL';
-  if (/scapula\.r/.test(n)) return 'scapulaR';
+  if (/clavicle\s*l\b/.test(n) || /claviclel\b/.test(n)) return 'clavicleL';
+  if (/clavicle\s*r\b/.test(n) || /clavicler\b/.test(n)) return 'clavicleR';
+  if (/scapula\s*l\b/.test(n) || /scapulal\b/.test(n)) return 'scapulaL';
+  if (/scapula\s*r\b/.test(n) || /scapular\b/.test(n)) return 'scapulaR';
   return 'thoracic';
 }
 
@@ -482,10 +492,11 @@ export default function Spine3DSandbox() {
             baseColor: isCartilage ? colCartilageBlue.clone() : colBoneIvory.clone(),
           });
 
+          const normName = normalizeBoneName(name);
           if (role === 'root') anchorMeshes.t6 = mesh;
           if (role === 'clavicleL') anchorMeshes.clavicle = mesh;
-          if (/body of sternum/i.test(name)) anchorMeshes.sternum = mesh;
-          if (/vertebra l5\b/i.test(name)) anchorMeshes.lumbar = mesh;
+          if (/body\s*of\s*sternum/.test(normName)) anchorMeshes.sternum = mesh;
+          if (/vertebra\s*l5\b/.test(normName)) anchorMeshes.lumbar = mesh;
         }
 
         setModelLoaded(true);
