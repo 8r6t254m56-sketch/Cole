@@ -216,7 +216,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
           </div>
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
               {displayedVideos.map((video) => {
                 const stage = coverStage[video.bvid] ?? 0;
                 const imgSrc =
@@ -232,7 +232,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                     href={video.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] shadow-xs transition hover:border-[#0047AB] dark:hover:border-blue-500 hover:shadow-md"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs transition hover:border-[#0047AB] hover:shadow-md sm:rounded-3xl dark:border-slate-800 dark:bg-[#111827] dark:hover:border-blue-500"
                   >
                     {/* 16:9 B 站真实封面缩略图区 */}
                     <div className="relative aspect-video w-full overflow-hidden bg-[#EFF6FF] dark:bg-blue-950/60">
@@ -246,8 +246,8 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0047AB] via-[#1D4ED8] to-[#2563EB] p-4 text-white">
-                          <span className="rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold tracking-wider">
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0047AB] via-[#1D4ED8] to-[#2563EB] p-3 text-white sm:p-4">
+                          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider sm:px-3 sm:text-[11px]">
                             ABC™ OFFICIAL
                           </span>
                         </div>
@@ -258,47 +258,47 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
 
                       {/* 正中央半透明磨砂圆形播放按钮 */}
                       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 dark:bg-slate-900/85 dark:bg-slate-900/85 text-[#0047AB] dark:text-[#60A5FA] shadow-md backdrop-blur-xs transition duration-200 group-hover:scale-110 group-hover:bg-[#0047AB] group-hover:text-white">
-                          <Play className="ml-0.5 h-5 w-5 fill-current" />
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-[#0047AB] shadow-md backdrop-blur-xs transition duration-200 group-hover:scale-110 group-hover:bg-[#0047AB] group-hover:text-white sm:h-11 sm:w-11 dark:bg-slate-900/85 dark:text-[#60A5FA]">
+                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current sm:h-5 sm:w-5" />
                         </div>
                       </div>
 
                       {/* 左下角发布日期角标 */}
                       {video.dateStr && (
-                        <span className="pointer-events-none absolute bottom-2 left-2.5 inline-flex items-center gap-1 rounded-md bg-[#0F172A]/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-xs">
-                          <Calendar className="h-2.5 w-2.5 opacity-80" />
+                        <span className="pointer-events-none absolute bottom-1.5 left-1.5 inline-flex items-center gap-0.5 rounded-md bg-[#0F172A]/70 px-1 py-0.5 font-mono text-[9px] font-medium text-white backdrop-blur-xs sm:bottom-2 sm:left-2.5 sm:gap-1 sm:px-1.5 sm:text-[10px]">
+                          <Calendar className="hidden h-2.5 w-2.5 opacity-80 sm:inline" />
                           {video.dateStr}
                         </span>
                       )}
 
                       {/* 右下角黑底半透明视频时长角标 */}
                       {video.length && (
-                        <span className="pointer-events-none absolute right-2.5 bottom-2 rounded-md bg-[#0F172A]/75 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white backdrop-blur-xs">
+                        <span className="pointer-events-none absolute right-1.5 bottom-1.5 rounded-md bg-[#0F172A]/75 px-1 py-0.5 font-mono text-[9px] font-semibold text-white backdrop-blur-xs sm:right-2.5 sm:bottom-2 sm:px-1.5 sm:text-[11px]">
                           {video.length}
                         </span>
                       )}
                     </div>
 
-                    {/* 卡片文字与分类小标签区 */}
-                    <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
-                      <h3 className="line-clamp-2 text-[15px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 transition group-hover:text-[#0047AB] dark:group-hover:text-blue-400 dark:hover:text-blue-400 sm:text-base">
+                    {/* 卡片文字与分类小标签区（手机双列紧凑排版，电脑舒适展示） */}
+                    <div className="flex flex-1 flex-col justify-between space-y-2 p-2.5 sm:space-y-3 sm:p-4">
+                      <h3 className="line-clamp-2 text-xs leading-snug font-bold text-[#0F172A] transition group-hover:text-[#0047AB] sm:text-base dark:text-slate-100 dark:group-hover:text-blue-400">
                         {displayTitle}
                       </h3>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                        <div className="flex flex-wrap gap-1.5">
-                          {video.categories.slice(0, 2).map((catId) => (
+                      <div className="flex items-center justify-between gap-1 pt-0.5 sm:gap-2">
+                        <div className="flex flex-wrap gap-1 sm:gap-1.5">
+                          {video.categories.slice(0, 2).map((catId, idx) => (
                             <span
                               key={catId}
-                              className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB] dark:text-[#60A5FA]"
+                              className={`${idx > 0 ? 'hidden sm:inline-flex' : 'inline-flex'} rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0047AB] sm:px-2.5 sm:text-[11px] dark:bg-blue-950/60 dark:text-[#60A5FA]`}
                             >
                               #{tc(VIDEO_CATEGORY_MAP[catId].shortLabel)}
                             </span>
                           ))}
                         </div>
 
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 group-hover:underline">
-                          <span>{t('watchOnBilibili')}</span>
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-[#2563EB] group-hover:underline sm:gap-1 sm:text-[11px] dark:text-blue-400">
+                          <span className="hidden sm:inline">{t('watchOnBilibili')}</span>
                           <ExternalLink className="h-3 w-3" />
                         </span>
                       </div>
