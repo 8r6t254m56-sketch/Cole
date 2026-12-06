@@ -400,8 +400,8 @@ function SpineSvgFallback({
 export default function Spine3DSandbox() {
   const { tc } = useI18n();
   const [webglOk, setWebglOk] = useState<boolean>(() => detectWebGLSupport());
-  const [activeStage, setActiveStage] = useState<SpineStageId>(3);
-  const [sliderValue, setSliderValue] = useState<number>(100);
+  const [activeStage, setActiveStage] = useState<SpineStageId>(1);
+  const [sliderValue, setSliderValue] = useState<number>(0);
   const [cameraView, setCameraView] = useState<SpineCameraView>('free');
   const [showLabels, setShowLabels] = useState<boolean>(true);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -444,9 +444,9 @@ export default function Spine3DSandbox() {
   }, [stretchLabel, resetLabel, openedLabel]);
 
   const simRef = useRef({
-    stage: 3 as SpineStageId,
-    targetProgress: 1.0,
-    currentProgress: 1.0,
+    stage: 1 as SpineStageId,
+    targetProgress: 0,
+    currentProgress: 0,
     isResetMode: false,
     resetElapsed: 0,
     cameraTargetView: 'free' as SpineCameraView,
