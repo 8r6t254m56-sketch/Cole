@@ -401,34 +401,28 @@ export default function Spine3DSandbox() {
     const colCobalt = new THREE.Color(0x2563eb);
     const colSky = new THREE.Color(0x38bdf8);
 
-    // 阶段 4 精准复位斜后上方加粗立体箭头（从胸骨正前方外侧斜向后上方直指 T6，depthTest=false 确保正面/侧面皆清晰穿透可见）
+    // 阶段 4 精准复位斜后上方纤细立体箭头（位于胸腔肋骨内侧，斜向后上方精准指向 T6 椎骨前方）
     const resetArrowDir = new THREE.Vector3(0, 0.42, -0.91).normalize();
     const resetArrowGroup = new THREE.Group();
     const arrowMat = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       emissive: 0x0047ab,
-      emissiveIntensity: 0.95,
-      roughness: 0.2,
+      emissiveIntensity: 0.9,
+      roughness: 0.22,
       metalness: 0.1,
-      transparent: true,
-      opacity: 0.94,
-      depthTest: false,
     });
-    const shaftLen = 2.05;
-    const headLen = 0.56;
+    const shaftLen = 1.35;
+    const headLen = 0.28;
     const shaftMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.068, 0.068, shaftLen, 16),
+      new THREE.CylinderGeometry(0.024, 0.024, shaftLen, 12),
       arrowMat,
     );
     shaftMesh.position.y = shaftLen * 0.5;
-    shaftMesh.renderOrder = 999;
 
-    const headMesh = new THREE.Mesh(new THREE.ConeGeometry(0.21, headLen, 20), arrowMat);
+    const headMesh = new THREE.Mesh(new THREE.ConeGeometry(0.085, headLen, 16), arrowMat);
     headMesh.position.y = shaftLen + headLen * 0.5;
-    headMesh.renderOrder = 999;
 
     resetArrowGroup.add(shaftMesh, headMesh);
-    // 将默认 +Y 朝向旋转对齐至斜后上方 resetArrowDir
     resetArrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), resetArrowDir);
     resetArrowGroup.visible = false;
     scene.add(resetArrowGroup);
@@ -766,12 +760,12 @@ export default function Spine3DSandbox() {
         }
       }
 
-      // 更新阶段 4 斜后上方加粗立体箭头（起点清晰伸出胸骨外侧，尖端随推送微动直指 T6 椎骨）
+      // 更新阶段 4 胸腔内斜后上方纤细立体箭头（位于肋骨笼内侧，尖端精准指向 T6 椎骨前方）
       const showResetArrow = sim.isResetMode && resetArrowStrength > 0.04;
       resetArrowGroup.visible = showResetArrow;
       if (showResetArrow && getMeshWorldCenter(anchorMeshes.t6, tmpWorld)) {
         const totalLen = shaftLen + headLen;
-        const pushBack = totalLen + 0.35 - resetArrowStrength * 0.32;
+        const pushBack = totalLen + 0.14 - resetArrowStrength * 0.14;
         resetArrowGroup.position
           .copy(tmpWorld)
           .addScaledVector(resetArrowDir, -pushBack);
