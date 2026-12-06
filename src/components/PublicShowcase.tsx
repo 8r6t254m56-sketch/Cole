@@ -59,16 +59,16 @@ function SpineSandboxSkeleton() {
   return (
     <section className="space-y-4">
       <div className="space-y-2 px-1">
-        <div className="h-3.5 w-44 animate-pulse rounded-full bg-[#DBEAFE]" />
+        <div className="h-3.5 w-44 animate-pulse rounded-full bg-[#DBEAFE] dark:bg-blue-900/50" />
         <div className="h-7 w-64 animate-pulse rounded-xl bg-[#E2E8F0]" />
       </div>
-      <div className="rounded-3xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs sm:p-4">
+      <div className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-3.5 shadow-xs sm:p-4">
         <div className="grid gap-4 lg:grid-cols-12">
-          <div className="flex h-[330px] w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] text-[#0047AB] sm:h-[360px] lg:col-span-7 lg:h-[550px]">
+          <div className="flex h-[330px] w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] text-[#0047AB] dark:text-[#60A5FA] sm:h-[360px] lg:col-span-7 lg:h-[550px]">
             <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#0047AB]/25 border-t-[#0047AB]" />
             <span className="text-xs font-bold tracking-wide">3D Anatomy Loading…</span>
           </div>
-          <div className="hidden animate-pulse rounded-2xl bg-[#F8FAFC] lg:col-span-5 lg:block lg:h-[550px]" />
+          <div className="hidden animate-pulse rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 lg:col-span-5 lg:block lg:h-[550px]" />
         </div>
       </div>
     </section>
@@ -121,29 +121,29 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
       {activeTab === 'about' && (
         <div className="space-y-8">
           {/* 1. 品牌导语 Hero */}
-          <section className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-8">
+          <section className="overflow-hidden rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs sm:p-8">
             <div className="grid items-center gap-6 md:grid-cols-12">
               <div className="space-y-4 md:col-span-7">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#0047AB]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-1 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                   {tc(studioProfile.heroBadge)}
                 </span>
 
                 <div className="space-y-1.5">
-                  <h1 className="text-[26px] leading-tight font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+                  <h1 className="text-[26px] leading-tight font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100 sm:text-3xl">
                     {tc(studioProfile.heroTitle)}
                   </h1>
-                  <p className="text-sm font-bold text-[#0047AB] sm:text-base">
+                  <p className="text-sm font-bold text-[#0047AB] dark:text-[#60A5FA] sm:text-base">
                     {tc(studioProfile.heroSubtitle)}
                   </p>
                 </div>
 
-                <p className="text-sm leading-relaxed text-[#334155]">
+                <p className="text-sm leading-relaxed text-[#334155] dark:text-slate-300">
                   {tc(studioProfile.heroIntro)}
                 </p>
 
-                <div className="rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/65 px-3.5 py-2.5 text-xs leading-relaxed text-[#1E293B]">
-                  <span className="font-bold text-[#0047AB]">✦ </span>
+                <div className="rounded-2xl border border-[#DBEAFE] dark:border-blue-900/60 bg-[#EFF6FF]/65 dark:bg-blue-950/45 dark:bg-blue-950/45 px-3.5 py-2.5 text-xs leading-relaxed text-[#1E293B] dark:text-slate-200">
+                  <span className="font-bold text-[#0047AB] dark:text-[#60A5FA]">✦ </span>
                   {tc(studioProfile.heroReassurance)}
                 </div>
 
@@ -151,9 +151,9 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                   {studioProfile.heroHighlights.map((hl, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#DBEAFE] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0047AB]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#DBEAFE] dark:border-blue-900/60 bg-[#F8FAFC] dark:bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-[#0047AB] dark:text-[#60A5FA]"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#2563EB]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                       {tc(hl)}
                     </span>
                   ))}
@@ -171,7 +171,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                   <button
                     type="button"
                     onClick={() => onNavigate('process')}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-semibold text-[#0047AB] transition hover:bg-[#EFF6FF]"
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-5 py-3 text-sm font-semibold text-[#0047AB] dark:text-[#60A5FA] transition hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60"
                   >
                     <Compass className="h-4 w-4" />
                     {t('ctaExploreProcess')}
@@ -186,11 +186,11 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           </section>
 
           {/* 1.5 主理康复师紧凑名片卡 */}
-          <section className="rounded-3xl border border-[#E2E8F0] border-l-4 border-l-[#0047AB] bg-white p-4 shadow-xs sm:p-5">
+          <section className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 border-l-4 border-l-[#0047AB] bg-white dark:bg-[#111827] p-4 shadow-xs sm:p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3.5 sm:items-center sm:gap-4">
                 {/* 圆形头像预留位：有照片展示照片，无照片展示钴蓝渐变 Cole 徽章 */}
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-[#DBEAFE] sm:h-16 sm:w-16">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-[#DBEAFE] dark:ring-blue-900/60 sm:h-16 sm:w-16">
                   {practitionerProfile.avatarUrl ? (
                     <img
                       src={practitionerProfile.avatarUrl}
@@ -211,37 +211,37 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
 
                 {/* 姓名、官方认证徽章与精炼简介 */}
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  <h2 className="text-lg font-bold text-[#0F172A] sm:text-xl">
+                  <h2 className="text-lg font-bold text-[#0F172A] dark:text-slate-100 sm:text-xl">
                     {tc(practitionerProfile.name)}
                   </h2>
 
                   <div className="space-y-0.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#0047AB]">
-                      <ShieldCheck className="h-3 w-3 shrink-0 text-[#2563EB]" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-bold text-[#0047AB] dark:text-[#60A5FA]">
+                      <ShieldCheck className="h-3 w-3 shrink-0 text-[#2563EB] dark:text-blue-400" />
                       <span>{tc(practitionerProfile.badgeTitle)}</span>
                     </span>
                     {lang !== 'en' && (
-                      <p className="text-[11px] font-medium text-[#64748B]">
+                      <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400">
                         {practitionerProfile.enSubtitle}
                       </p>
                     )}
                   </div>
 
-                  <p className="pt-0.5 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                  <p className="pt-0.5 text-xs leading-relaxed text-[#475569] dark:text-slate-300 sm:text-[13px]">
                     {tc(practitionerProfile.bio)}
                   </p>
                 </div>
               </div>
 
               {/* 右侧：官方证书缩略预览 + 微信咨询按钮 */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-3 sm:shrink-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0 sm:pl-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] dark:border-slate-800/80 pt-3 sm:shrink-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0 sm:pl-3">
                 {practitionerProfile.certificateUrl && (
                   <button
                     type="button"
                     onClick={() => setCertModalOpen(true)}
-                    className="group relative flex cursor-pointer items-center gap-2.5 rounded-2xl border border-[#DBEAFE] bg-[#F8FAFC] p-1.5 pr-3 transition hover:border-[#0047AB] hover:bg-[#EFF6FF]"
+                    className="group relative flex cursor-pointer items-center gap-2.5 rounded-2xl border border-[#DBEAFE] dark:border-blue-900/60 bg-[#F8FAFC] dark:bg-slate-800/80 p-1.5 pr-3 transition hover:border-[#0047AB] dark:hover:border-blue-500 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60"
                   >
-                    <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E2E8F0] bg-white shadow-2xs">
+                    <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] shadow-2xs">
                       <img
                         src={practitionerProfile.certificateUrl}
                         alt={t('certificateModalTitle')}
@@ -252,11 +252,11 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                       </div>
                     </div>
                     <div className="text-left">
-                      <div className="flex items-center gap-1 text-[11px] font-bold text-[#0047AB]">
-                        <Award className="h-3 w-3 text-[#2563EB]" />
+                      <div className="flex items-center gap-1 text-[11px] font-bold text-[#0047AB] dark:text-[#60A5FA]">
+                        <Award className="h-3 w-3 text-[#2563EB] dark:text-blue-400" />
                         <span>{t('btnViewCertificate')}</span>
                       </div>
-                      <div className="text-[10px] text-[#64748B]">{t('certificateTapHint')}</div>
+                      <div className="text-[10px] text-[#64748B] dark:text-slate-400">{t('certificateTapHint')}</div>
                     </div>
                   </button>
                 )}
@@ -264,7 +264,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 <button
                   type="button"
                   onClick={onOpenContact}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#0047AB] ring-1 ring-[#BFDBFE] transition hover:bg-[#0047AB] hover:text-white hover:ring-[#0047AB]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-4 py-2 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA] ring-1 ring-[#BFDBFE] dark:ring-blue-800/60 transition hover:bg-[#0047AB] hover:text-white hover:ring-[#0047AB]"
                 >
                   <span>{t('btnAddWechatConsult')}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -276,16 +276,16 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           {/* 1.6 核心调理范围：我们可以帮您改善哪些身体问题？（2x2 四宫格） */}
           <section className="space-y-4">
             <div className="space-y-1.5 px-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <Target className="h-3.5 w-3.5" />
                 <span>{tc(treatmentScopeHeader.badge)}</span>
               </div>
-              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                 {tc(treatmentScopeHeader.title)}
               </h2>
-              <p className="text-sm leading-relaxed text-[#475569]">
+              <p className="text-sm leading-relaxed text-[#475569] dark:text-slate-300">
                 {tc(treatmentScopeHeader.introPrefix)}
-                <strong className="font-bold text-[#0F172A]">
+                <strong className="font-bold text-[#0F172A] dark:text-slate-100">
                   {tc(treatmentScopeHeader.introHighlight)}
                 </strong>
                 {tc(treatmentScopeHeader.introSuffix)}
@@ -298,29 +298,29 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 return (
                   <article
                     key={card.id}
-                    className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition hover:border-[#BFDBFE] hover:shadow-sm"
+                    className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs transition hover:border-[#BFDBFE] dark:hover:border-blue-800 hover:shadow-sm"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0047AB]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]">
                           <IconComp className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0047AB]">
+                            <span className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0047AB] dark:text-[#60A5FA]">
                               {card.number}
                             </span>
-                            <span className="text-[11px] font-semibold text-[#2563EB]">
+                            <span className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400">
                               {tc(card.subBadge)}
                             </span>
                           </div>
-                          <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                          <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                             {tc(card.title)}
                           </h3>
                         </div>
                       </div>
 
-                      <p className="text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                      <p className="text-xs leading-relaxed text-[#475569] dark:text-slate-300 sm:text-[13px]">
                         {tc(card.summary)}
                       </p>
 
@@ -328,7 +328,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                         {card.tags.map((tag, idx) => (
                           <span
                             key={idx}
-                            className="rounded-full border border-[#DBEAFE]/80 bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#1E293B]"
+                            className="rounded-full border border-[#DBEAFE]/80 dark:border-blue-900/60 dark:border-blue-900/60 bg-[#F8FAFC] dark:bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-[#1E293B] dark:text-slate-200"
                           >
                             {tc(tag)}
                           </span>
@@ -341,13 +341,13 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
             </div>
 
             {/* 底部贴心引导小字 + 视频案例快捷跳转 */}
-            <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 px-4 py-3 text-xs leading-relaxed text-[#334155] sm:flex-row sm:items-center">
+            <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#DBEAFE] dark:border-blue-900/60 bg-[#EFF6FF]/60 dark:bg-blue-950/40 dark:bg-blue-950/40 px-4 py-3 text-xs leading-relaxed text-[#334155] dark:text-slate-300 sm:flex-row sm:items-center">
               <p>
                 {t('whatWeTreatFootPrefix')}
                 <button
                   type="button"
                   onClick={onOpenContact}
-                  className="mx-0.5 inline cursor-pointer font-bold text-[#0047AB] underline decoration-[#93C5FD] underline-offset-2 transition hover:text-[#1D4ED8]"
+                  className="mx-0.5 inline cursor-pointer font-bold text-[#0047AB] dark:text-[#60A5FA] underline decoration-[#93C5FD] underline-offset-2 transition hover:text-[#1D4ED8]"
                 >
                   「{t('btnAddWechatConsult')}」
                 </button>
@@ -356,7 +356,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               <button
                 type="button"
                 onClick={() => onNavigate('videos')}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0047AB] shadow-2xs ring-1 ring-[#BFDBFE] transition hover:bg-[#0047AB] hover:text-white hover:ring-[#0047AB]"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white dark:bg-[#111827] px-3.5 py-1.5 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA] shadow-2xs ring-1 ring-[#BFDBFE] dark:ring-blue-800/60 transition hover:bg-[#0047AB] hover:text-white hover:ring-[#0047AB]"
               >
                 <Film className="h-3.5 w-3.5" />
                 <span>{t('whatWeTreatVideosCta')}</span>
@@ -368,14 +368,14 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           {/* 1.8 对比科普：为什么我们和「传统正骨」不一样？ */}
           <section className="space-y-4">
             <div className="space-y-1.5 px-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <Scale className="h-3.5 w-3.5" />
                 <span>{t('comparisonBadge')}</span>
               </div>
-              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                 {tc(abcComparisonHeader.title)}
               </h2>
-              <p className="text-sm leading-relaxed text-[#475569]">
+              <p className="text-sm leading-relaxed text-[#475569] dark:text-slate-300">
                 {tc(abcComparisonHeader.subtitle)}
               </p>
             </div>
@@ -384,36 +384,36 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               {abcComparisonItems.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5"
+                  className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-4 shadow-xs sm:p-5"
                 >
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-[#0047AB] px-2.5 py-0.5 text-[11px] font-bold text-white">
                       {t('comparisonDiffPrefix')} {item.number}
                     </span>
-                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                       {tc(item.title)}
                     </h3>
                   </div>
 
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {/* 传统正骨 */}
-                    <div className="rounded-2xl bg-[#F8FAFC] p-3.5 ring-1 ring-[#E2E8F0]">
-                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#64748B]">
+                    <div className="rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 p-3.5 ring-1 ring-[#E2E8F0] dark:ring-slate-700/80">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#64748B] dark:text-slate-400">
                         <XCircle className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
                         <span>{t('comparisonLabelTraditional')}</span>
                       </div>
-                      <p className="text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                      <p className="text-xs leading-relaxed text-[#475569] dark:text-slate-300 sm:text-[13px]">
                         {tc(item.traditional)}
                       </p>
                     </div>
 
                     {/* ABC™ 结构矫正 */}
-                    <div className="rounded-2xl bg-[#EFF6FF]/80 p-3.5 ring-1 ring-[#BFDBFE]">
-                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#0047AB]">
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                    <div className="rounded-2xl bg-[#EFF6FF]/80 dark:bg-blue-950/50 dark:bg-blue-950/50 p-3.5 ring-1 ring-[#BFDBFE] dark:ring-blue-800/60">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA]">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-blue-400" />
                         <span>{t('comparisonLabelAbc')}</span>
                       </div>
-                      <p className="text-xs leading-relaxed text-[#1E293B] sm:text-[13px]">
+                      <p className="text-xs leading-relaxed text-[#1E293B] dark:text-slate-200 sm:text-[13px]">
                         {tc(item.abcApproach)}
                       </p>
                     </div>
@@ -426,11 +426,11 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           {/* 2. 核心原理：ABC 身体矫正的五大基本公理（上三下二对称等高网格） */}
           <section className="space-y-4">
             <div className="space-y-1 px-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{t('axiomsBadge')}</span>
               </div>
-              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                 {tc(abcFiveLawsTitle)}
               </h2>
             </div>
@@ -442,20 +442,20 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 return (
                   <article
                     key={law.id}
-                    className="flex h-full flex-col rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition hover:border-[#93C5FD]"
+                    className="flex h-full flex-col rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs transition hover:border-[#93C5FD] dark:hover:border-blue-700"
                   >
                     <div className="mb-3 flex items-center justify-between gap-2">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0047AB]">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]">
                         <Icon className="h-4 w-4" />
                       </div>
-                      <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-bold text-[#0047AB]">
+                      <span className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA]">
                         {t('axiomPrefix')} {law.number}
                       </span>
                     </div>
-                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                       {tc(law.title)}
                     </h3>
-                    <p className="mt-2 flex-1 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                    <p className="mt-2 flex-1 text-xs leading-relaxed text-[#475569] dark:text-slate-300 sm:text-[13px]">
                       {tc(law.description)}
                     </p>
                   </article>
@@ -471,20 +471,20 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 return (
                   <article
                     key={law.id}
-                    className="flex h-full flex-col rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition hover:border-[#93C5FD]"
+                    className="flex h-full flex-col rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs transition hover:border-[#93C5FD] dark:hover:border-blue-700"
                   >
                     <div className="mb-3 flex items-center justify-between gap-2">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0047AB]">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]">
                         <Icon className="h-4 w-4" />
                       </div>
-                      <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-bold text-[#0047AB]">
+                      <span className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA]">
                         {t('axiomPrefix')} {law.number}
                       </span>
                     </div>
-                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                       {tc(law.title)}
                     </h3>
-                    <p className="mt-2 flex-1 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                    <p className="mt-2 flex-1 text-xs leading-relaxed text-[#475569] dark:text-slate-300 sm:text-[13px]">
                       {tc(law.description)}
                     </p>
                   </article>
@@ -501,7 +501,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           {/* 3. 为什么练肌肉、做拉伸很难持久改善体态？ */}
           <section className="space-y-4">
             <div className="px-1">
-              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                 {tc(postureTruthsHeader.title)}
               </h2>
             </div>
@@ -510,15 +510,15 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               {postureTruths.map((truth) => (
                 <article
                   key={truth.id}
-                  className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs"
+                  className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs"
                 >
-                  <span className="inline-block rounded-lg bg-[#EFF6FF] px-2.5 py-1 font-mono text-xs font-bold text-[#0047AB]">
+                  <span className="inline-block rounded-lg bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-1 font-mono text-xs font-bold text-[#0047AB] dark:text-[#60A5FA]">
                     {tc(truth.tag)}
                   </span>
-                  <h3 className="mt-2.5 text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                  <h3 className="mt-2.5 text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                     {tc(truth.title)}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#475569] dark:text-slate-300 sm:text-[13px]">
                     {tc(truth.description)}
                   </p>
                 </article>
@@ -529,34 +529,34 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           {/* 4. 损伤累积与康复“解旋（Unwinding）”现象 */}
           <section className="space-y-4">
             <div className="space-y-1 px-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <RefreshCcw className="h-3.5 w-3.5" />
                 <span>UNWINDING PROCESS</span>
               </div>
-              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                 {tc(unwindingContent.sectionTitle)}
               </h2>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               {/* 顺向：损伤如何层层累积 */}
-              <div className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-                <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+              <div className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs">
+                <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                   {tc(unwindingContent.accumulationTitle)}
                 </h3>
                 <div className="mt-4 space-y-2">
                   {unwindingContent.accumulationSteps.map((stepText, idx) => (
                     <div key={idx} className="space-y-2">
-                      <div className="flex items-start gap-2.5 rounded-2xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]">
+                      <div className="flex items-start gap-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 p-3 ring-1 ring-[#E2E8F0] dark:ring-slate-700/80">
                         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0047AB] text-[10px] font-bold text-white">
                           {idx + 1}
                         </span>
-                        <span className="text-xs leading-relaxed text-[#334155]">
+                        <span className="text-xs leading-relaxed text-[#334155] dark:text-slate-300">
                           {tc(stepText)}
                         </span>
                       </div>
                       {idx < unwindingContent.accumulationSteps.length - 1 && (
-                        <div className="flex justify-center text-[#2563EB]">
+                        <div className="flex justify-center text-[#2563EB] dark:text-blue-400">
                           <ArrowDown className="h-3.5 w-3.5" />
                         </div>
                       )}
@@ -566,41 +566,41 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               </div>
 
               {/* 逆向：什么是康复解旋（Unwinding） */}
-              <div className="flex flex-col justify-between rounded-3xl border border-[#BFDBFE] bg-gradient-to-br from-[#EFF6FF] to-white p-5 shadow-xs">
+              <div className="flex flex-col justify-between rounded-3xl border border-[#BFDBFE] dark:border-blue-800/60 bg-gradient-to-br from-[#EFF6FF] to-white p-5 shadow-xs">
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0047AB] px-3 py-1 text-[11px] font-bold text-white">
                     <RefreshCcw className="h-3 w-3" />
                     Unwinding
                   </div>
-                  <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                  <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                     {tc(unwindingContent.unwindingTitle)}
                   </h3>
-                  <p className="text-xs leading-relaxed text-[#334155] sm:text-[13px]">
+                  <p className="text-xs leading-relaxed text-[#334155] dark:text-slate-300 sm:text-[13px]">
                     {tc(unwindingContent.unwindingBody)}
                   </p>
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-[#BFDBFE] bg-white p-3.5 text-xs leading-relaxed font-medium text-[#0047AB]">
+                <div className="mt-4 rounded-2xl border border-[#BFDBFE] dark:border-blue-800/60 bg-white dark:bg-[#111827] p-3.5 text-xs leading-relaxed font-medium text-[#0047AB] dark:text-[#60A5FA]">
                   {tc(unwindingContent.unwindingHighlight)}
                 </div>
               </div>
             </div>
 
             {/* 引导进入我的档案 */}
-            <div className="flex flex-col items-start justify-between gap-3 rounded-3xl border border-[#E2E8F0] bg-white p-4 sm:flex-row sm:items-center sm:p-5">
+            <div className="flex flex-col items-start justify-between gap-3 rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-4 sm:flex-row sm:items-center sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0047AB]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]">
                   <ClipboardList className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-[#0F172A]">{t('ctaMyArchive')}</div>
-                  <div className="text-xs text-[#64748B]">{t('realtimeHint')}</div>
+                  <div className="text-sm font-bold text-[#0F172A] dark:text-slate-100">{t('ctaMyArchive')}</div>
+                  <div className="text-xs text-[#64748B] dark:text-slate-400">{t('realtimeHint')}</div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('archive')}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#0047AB] transition hover:bg-[#DBEAFE]"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#EFF6FF] dark:bg-blue-950/60 px-4 py-2 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA] transition hover:bg-[#DBEAFE] dark:hover:bg-blue-900/60"
               >
                 {t('navArchive')}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -616,19 +616,19 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
       {activeTab === 'process' && (
         <div className="space-y-8">
           <section className="space-y-5">
-            <div className="flex flex-col justify-between gap-3 rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:flex-row sm:items-end sm:p-6">
+            <div className="flex flex-col justify-between gap-3 rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs sm:flex-row sm:items-end sm:p-6">
               <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#0047AB]">
-                  <HeartHandshake className="h-3.5 w-3.5 text-[#2563EB]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-1 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">
+                  <HeartHandshake className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                   {t('timelineBadge')}
                 </span>
-                <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+                <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                   {t('timelineTitle')}
                 </h1>
-                <p className="text-sm text-[#475569]">{t('timelineSubtitle')}</p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{t('timelineSubtitle')}</p>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#0047AB]">
-                <Clock className="h-3.5 w-3.5 text-[#2563EB]" />
+              <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#BFDBFE] dark:border-blue-800/60 bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-1.5 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">
+                <Clock className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                 {t('totalSessionTime')}
               </span>
             </div>
@@ -650,7 +650,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                       className={`absolute top-5 -left-5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-2 text-[10px] font-bold transition sm:-left-7 sm:h-7 sm:w-7 ${
                         isSelected
                           ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-sm'
-                          : 'border-[#60A5FA] bg-white text-[#0047AB]'
+                          : 'border-[#60A5FA] bg-white dark:bg-[#111827] text-[#0047AB] dark:text-[#60A5FA]'
                       }`}
                     >
                       {step.stepNumber}
@@ -658,41 +658,41 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
 
                     <div
                       onClick={() => setActiveStepId(step.id)}
-                      className={`cursor-pointer rounded-3xl border bg-white p-4 shadow-2xs transition sm:p-5 ${
+                      className={`cursor-pointer rounded-3xl border bg-white dark:bg-[#111827] p-4 shadow-2xs transition sm:p-5 ${
                         isSelected
                           ? 'border-[#2563EB]/50 shadow-sm ring-2 ring-[#2563EB]/10'
-                          : 'border-[#E2E8F0] hover:border-[#93C5FD]'
+                          : 'border-[#E2E8F0] dark:border-slate-800 hover:border-[#93C5FD] dark:hover:border-blue-700'
                       }`}
                     >
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex-1 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                            <h2 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                               {step.stepNumber}. {tc(step.title)}
                             </h2>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-1 text-xs font-semibold text-[#0047AB]">
-                              <Clock className="h-3 w-3 text-[#2563EB]" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-1 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">
+                              <Clock className="h-3 w-3 text-[#2563EB] dark:text-blue-400" />
                               {t('labelDuration')}: {tc(step.duration)}
                             </span>
                           </div>
 
                           <div className="grid gap-2.5 sm:grid-cols-2">
-                            <div className="rounded-2xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]/70">
-                              <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#0047AB]">
-                                <Eye className="h-3.5 w-3.5 text-[#2563EB]" />
+                            <div className="rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 p-3 ring-1 ring-[#E2E8F0]/70">
+                              <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA]">
+                                <Eye className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                                 {t('labelWhatHappens')}
                               </div>
-                              <p className="text-xs leading-relaxed text-[#334155]">
+                              <p className="text-xs leading-relaxed text-[#334155] dark:text-slate-300">
                                 {tc(step.whatHappens)}
                               </p>
                             </div>
 
                             <div className="rounded-2xl bg-[#EFF6FF]/70 p-3 ring-1 ring-[#BFDBFE]/70">
-                              <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#0047AB]">
-                                <HeartHandshake className="h-3.5 w-3.5 text-[#2563EB]" />
+                              <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA]">
+                                <HeartHandshake className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                                 {t('labelBodyFeeling')}
                               </div>
-                              <p className="text-xs leading-relaxed text-[#1E293B]">
+                              <p className="text-xs leading-relaxed text-[#1E293B] dark:text-slate-200">
                                 {tc(step.bodyFeeling)}
                               </p>
                             </div>
@@ -721,32 +721,32 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           {/* 建议调整频率指南（6 种情况对照卡片） */}
           <section className="space-y-4">
             <div className="space-y-1 px-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <CalendarClock className="h-3.5 w-3.5" />
                 <span>FREQUENCY GUIDE</span>
               </div>
-              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                 {tc(frequencyGuideHeader.title)}
               </h2>
-              <p className="text-sm text-[#475569]">{tc(frequencyGuideHeader.subtitle)}</p>
+              <p className="text-sm text-[#475569] dark:text-slate-300">{tc(frequencyGuideHeader.subtitle)}</p>
             </div>
 
             <div className="grid gap-3.5 sm:grid-cols-2">
               {frequencyScenarios.map((item) => (
                 <article
                   key={item.id}
-                  className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-2xs sm:p-5"
+                  className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-4 shadow-2xs sm:p-5"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                      <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                         {tc(item.scenario)}
                       </h3>
-                      <span className="rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-bold text-[#0047AB]">
+                      <span className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-1 text-[11px] font-bold text-[#0047AB] dark:text-[#60A5FA]">
                         {tc(item.frequencyBadge)}
                       </span>
                     </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#475569] dark:text-slate-300 sm:text-[13px]">
                       {tc(item.detail)}
                     </p>
                   </div>
@@ -762,23 +762,23 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
        * ================================================================== */}
       {activeTab === 'faq' && (
         <section className="space-y-5">
-          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
+          <div className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs sm:p-6">
             <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#0047AB]">
-                <HelpCircle className="h-3.5 w-3.5 text-[#2563EB]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-1 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">
+                <HelpCircle className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                 {t('qaBadge')}
               </span>
-              <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+              <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                 {t('qaTitle')}
               </h1>
-              <p className="text-sm text-[#475569]">{t('qaSubtitle')}</p>
+              <p className="text-sm text-[#475569] dark:text-slate-300">{t('qaSubtitle')}</p>
             </div>
 
             {/* 四大横向二级子分类标签切换 */}
             <div
               role="tablist"
               aria-label="FAQ categories"
-              className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto rounded-2xl bg-[#F1F5F9] p-1.5 md:grid md:grid-cols-4"
+              className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto rounded-2xl bg-[#F1F5F9] dark:bg-slate-800 p-1.5 md:grid md:grid-cols-4"
             >
               {(
                 [
@@ -799,7 +799,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                     className={`shrink-0 cursor-pointer rounded-xl px-3.5 py-2.5 text-xs font-bold whitespace-nowrap transition md:px-2 md:text-[13px] ${
                       selected
                         ? 'bg-[#0047AB] text-white shadow-xs'
-                        : 'text-[#475569] hover:text-[#0047AB]'
+                        : 'text-[#475569] dark:text-slate-300 hover:text-[#0047AB] dark:hover:text-blue-400'
                     }`}
                   >
                     {t(labelKey)}
@@ -833,8 +833,8 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                       onClick={() => setPostureSubTab(subKey)}
                       className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
                         active
-                          ? 'bg-[#EFF6FF] text-[#0047AB] ring-1.5 ring-[#0047AB]'
-                          : 'bg-[#F8FAFC] text-[#475569] ring-1 ring-[#E2E8F0] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                          ? 'bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA] ring-1.5 ring-[#0047AB]'
+                          : 'bg-[#F8FAFC] dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 ring-1 ring-[#E2E8F0] dark:ring-slate-700/80 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                       }`}
                     >
                       {t(labelKey)}
@@ -844,7 +844,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               </div>
             )}
 
-            <p className="mt-3 text-xs text-[#64748B]">
+            <p className="mt-3 text-xs text-[#64748B] dark:text-slate-400">
               {faqSubTab === 'posture'
                 ? t('subTabPostureDesc')
                 : faqSubTab === 'symptoms'
@@ -862,7 +862,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               return (
                 <div
                   key={qa.id}
-                  className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs transition"
+                  className="overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] shadow-2xs transition"
                 >
                   <button
                     type="button"
@@ -872,23 +872,23 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                   >
                     <div className="space-y-1">
                       {qa.highlightTip && (
-                        <span className="inline-block rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0047AB]">
+                        <span className="inline-block rounded-md bg-[#EFF6FF] dark:bg-blue-950/60 px-2 py-0.5 text-[10px] font-semibold text-[#0047AB] dark:text-[#60A5FA]">
                           {tc(qa.highlightTip)}
                         </span>
                       )}
-                      <div className="text-[16px] leading-snug font-bold text-[#0F172A] sm:text-[17px]">
+                      <div className="text-[16px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-[17px]">
                         {tc(qa.question)}
                       </div>
                     </div>
                     <ChevronDown
-                      className={`h-5 w-5 shrink-0 text-[#64748B] transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#0047AB]' : ''
+                      className={`h-5 w-5 shrink-0 text-[#64748B] dark:text-slate-400 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#0047AB] dark:text-[#60A5FA]' : ''
                       }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div className="border-t border-[#F1F5F9] bg-[#F8FAFC] px-4 py-4 text-xs leading-relaxed whitespace-pre-line text-[#334155] sm:px-5 sm:text-sm">
+                    <div className="border-t border-[#F1F5F9] dark:border-slate-800/80 bg-[#F8FAFC] dark:bg-slate-800/80 px-4 py-4 text-xs leading-relaxed whitespace-pre-line text-[#334155] dark:text-slate-300 sm:px-5 sm:text-sm">
                       {tc(qa.answer)}
                     </div>
                   )}
@@ -904,24 +904,24 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
        * ================================================================== */}
       {activeTab === 'cases' && (
         <section className="space-y-5">
-          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#0047AB]">
-              <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
+          <div className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs sm:p-6">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-1 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">
+              <Sparkles className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
               {t('casesBadge')}
             </span>
-            <h1 className="mt-1.5 text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+            <h1 className="mt-1.5 text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
               {t('casesTitle')}
             </h1>
-            <p className="mt-1 text-sm text-[#475569]">{t('casesSubtitle')}</p>
+            <p className="mt-1 text-sm text-[#475569] dark:text-slate-300">{t('casesSubtitle')}</p>
           </div>
 
           {rehabCases.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[#BFDBFE] bg-white px-6 py-12 text-center shadow-2xs">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0047AB]">
+            <div className="rounded-3xl border border-dashed border-[#BFDBFE] dark:border-blue-800/60 bg-white dark:bg-[#111827] px-6 py-12 text-center shadow-2xs">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]">
                 <ClipboardList className="h-6 w-6" />
               </div>
-              <h2 className="text-base font-bold text-[#0F172A]">{t('casesEmptyTitle')}</h2>
-              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#64748B] sm:text-sm">
+              <h2 className="text-base font-bold text-[#0F172A] dark:text-slate-100">{t('casesEmptyTitle')}</h2>
+              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#64748B] dark:text-slate-400 sm:text-sm">
                 {t('casesEmptyDesc')}
               </p>
             </div>
@@ -930,7 +930,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               {rehabCases.map((item, idx) => (
                 <article
                   key={item.id}
-                  className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs"
+                  className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs"
                 >
                   <div className="space-y-3">
                     {item.imageUrl && (
@@ -942,15 +942,15 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                     )}
 
                     <div className="flex items-start justify-between gap-2">
-                      <span className="rounded-lg bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0047AB]">
+                      <span className="rounded-lg bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0047AB] dark:text-[#60A5FA]">
                         CASE 0{idx + 1}
                       </span>
-                      <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
+                      <span className="rounded-full bg-[#F1F5F9] dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#334155] dark:text-slate-300">
                         {tc(item.cycle)}
                       </span>
                     </div>
 
-                    <h2 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                    <h2 className="text-[17px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                       {tc(item.title)}
                     </h2>
 
@@ -958,15 +958,15 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                       {item.tags.map((tag, tagIdx) => (
                         <span
                           key={tagIdx}
-                          className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-medium text-[#0047AB]"
+                          className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-medium text-[#0047AB] dark:text-[#60A5FA]"
                         >
                           #{tc(tag)}
                         </span>
                       ))}
                     </div>
 
-                    <div className="rounded-2xl bg-[#F8FAFC] p-3.5 text-xs leading-relaxed text-[#334155] ring-1 ring-[#E2E8F0] sm:text-[13px]">
-                      <span className="mb-1 block font-bold text-[#0047AB]">
+                    <div className="rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 p-3.5 text-xs leading-relaxed text-[#334155] dark:text-slate-300 ring-1 ring-[#E2E8F0] dark:ring-slate-700/80 sm:text-[13px]">
+                      <span className="mb-1 block font-bold text-[#0047AB] dark:text-[#60A5FA]">
                         {t('labelCaseDetail')}
                       </span>
                       {tc(item.detail)}
@@ -987,7 +987,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
             <button
               type="button"
               onClick={onOpenContact}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-[#0047AB] shadow-xs transition hover:bg-[#EFF6FF]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-[#0047AB] shadow-xs transition hover:bg-[#EFF6FF] dark:bg-white dark:text-[#0047AB] dark:hover:bg-blue-50"
             >
               {t('floatingConsult')}
               <ArrowRight className="h-4 w-4" />
@@ -1005,26 +1005,26 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           aria-modal="true"
         >
           <div
-            className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white p-4 shadow-2xl sm:p-5"
+            className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white dark:bg-[#111827] p-4 shadow-2xl sm:p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-[#0047AB]" />
-                <h3 className="text-sm font-bold text-[#0F172A] sm:text-base">
+                <Award className="h-5 w-5 text-[#0047AB] dark:text-[#60A5FA]" />
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-slate-100 sm:text-base">
                   {t('certificateModalTitle')}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setCertModalOpen(false)}
-                className="cursor-pointer rounded-full p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                className="cursor-pointer rounded-full p-1.5 text-[#64748B] dark:text-slate-400 transition hover:bg-[#F1F5F9] dark:hover:bg-slate-800 hover:text-[#0F172A] dark:hover:text-slate-100"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/80">
               <img
                 src={practitionerProfile.certificateUrl}
                 alt={t('certificateModalTitle')}
@@ -1036,7 +1036,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
       )}
 
       {/* 页脚与隐藏管理后台入口 */}
-      <footer className="space-y-2.5 border-t border-[#E2E8F0] pt-5 text-center text-xs text-[#64748B]">
+      <footer className="space-y-2.5 border-t border-[#E2E8F0] dark:border-slate-800 pt-5 text-center text-xs text-[#64748B] dark:text-slate-400">
         <p className="mx-auto max-w-2xl leading-relaxed">{t('footerNote')}</p>
         <div className="flex items-center justify-center gap-4">
           <span>
@@ -1045,7 +1045,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           <button
             type="button"
             onClick={() => onNavigate('admin')}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-[#64748B] transition hover:bg-white hover:text-[#0047AB]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-[#64748B] dark:text-slate-400 transition hover:bg-white dark:hover:bg-slate-800 dark:bg-[#111827] hover:text-[#0047AB] dark:hover:text-blue-400"
           >
             <Lock className="h-3 w-3" />
             {t('navAdmin')}

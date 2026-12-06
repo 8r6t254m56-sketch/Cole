@@ -58,23 +58,23 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
       aria-modal="true"
     >
       <div
-        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white dark:bg-[#111827] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3.5 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0047AB]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]">
               <MessageCircle className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[#0F172A]">{t('modalContactTitle')}</h3>
-              <p className="text-xs text-[#475569]">{t('modalContactSubtitle')}</p>
+              <h3 className="text-lg font-bold text-[#0F172A] dark:text-slate-100">{t('modalContactTitle')}</h3>
+              <p className="text-xs text-[#475569] dark:text-slate-300">{t('modalContactSubtitle')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-full p-2 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            className="cursor-pointer rounded-full p-2 text-[#64748B] dark:text-slate-400 transition hover:bg-[#F1F5F9] dark:hover:bg-slate-800 hover:text-[#0F172A] dark:hover:text-slate-100"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -82,8 +82,8 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
         </div>
 
         {/* 主理康复师身份认证提示 */}
-        <div className="mb-3 flex items-center gap-2 rounded-2xl bg-[#EFF6FF] px-3.5 py-2.5 text-xs font-semibold text-[#0047AB] ring-1 ring-[#BFDBFE]/80">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-[#2563EB]" />
+        <div className="mb-3 flex items-center gap-2 rounded-2xl bg-[#EFF6FF] dark:bg-blue-950/60 px-3.5 py-2.5 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA] ring-1 ring-[#BFDBFE]/80 dark:ring-blue-800/60">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-blue-400" />
           <span className="leading-snug">{tc(practitionerProfile.modalIdentity)}</span>
         </div>
 
@@ -91,7 +91,7 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
         <div
           role="tablist"
           aria-label="Contact channels"
-          className="mb-3.5 grid grid-cols-3 gap-1.5 rounded-2xl bg-[#F1F5F9] p-1"
+          className="mb-3.5 grid grid-cols-3 gap-1.5 rounded-2xl bg-[#F1F5F9] dark:bg-slate-800 p-1"
         >
           {(
             [
@@ -111,7 +111,7 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
                 className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition ${
                   active
                     ? 'bg-[#0047AB] text-white shadow-2xs'
-                    : 'text-[#475569] hover:text-[#0047AB]'
+                    : 'text-[#475569] dark:text-slate-300 hover:text-[#0047AB] dark:hover:text-blue-400'
                 }`}
               >
                 {t(labelKey)}
@@ -125,23 +125,24 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
          * ============================================================== */}
         {channel === 'wechat' && (
           <>
-            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-center">
-              <div className="mx-auto mb-3 inline-block rounded-2xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0]">
+            <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/80 p-4 text-center">
+              {/* 二维码外围强制保留纯白衬底，确保深色模式下手机长按与电脑扫码 100% 秒识别 */}
+              <div className="mx-auto mb-3 inline-block rounded-xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0] dark:ring-slate-700">
                 <img
                   src={contactConfig.wechatQrPath}
                   alt="WeChat QR Code"
                   className="h-44 w-44 rounded-lg object-contain select-none sm:h-48 sm:w-48"
                 />
               </div>
-              <p className="text-xs font-semibold text-[#0047AB]">{t('qrHintWechat')}</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-[#475569]">
+              <p className="text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">{t('qrHintWechat')}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#475569] dark:text-slate-300">
                 {t('qrHintExternal')}
               </p>
               <div className="mt-3 flex justify-center">
                 <a
                   href={contactConfig.wechatQrPath}
                   download="ABC-WeChat-QR.png"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0047AB] transition hover:bg-[#EFF6FF]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] dark:border-blue-800/60 bg-white dark:bg-[#111827] px-3.5 py-1.5 text-xs font-medium text-[#0047AB] dark:text-[#60A5FA] transition hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60"
                 >
                   <Download className="h-3.5 w-3.5" />
                   {t('btnSaveQr')}
@@ -149,13 +150,13 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
               </div>
             </div>
 
-            <div className="mt-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-3.5">
+            <div className="mt-3.5 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-medium text-[#64748B]">
+                  <span className="text-[11px] font-medium text-[#64748B] dark:text-slate-400">
                     {t('labelWechatId')}
                   </span>
-                  <p className="font-mono text-base font-bold tracking-wide text-[#0F172A]">
+                  <p className="font-mono text-base font-bold tracking-wide text-[#0F172A] dark:text-slate-100">
                     {contactConfig.wechatId}
                   </p>
                 </div>
@@ -165,7 +166,7 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                     copiedKey === 'wechat'
                       ? 'bg-[#0047AB] text-white'
-                      : 'bg-[#EFF6FF] text-[#0047AB] hover:bg-[#DBEAFE]'
+                      : 'bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA] hover:bg-[#DBEAFE] dark:hover:bg-blue-900/60'
                   }`}
                 >
                   {copiedKey === 'wechat' ? (
@@ -185,9 +186,9 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
          * ============================================================== */}
         {channel === 'whatsapp' && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-center">
+            <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/80 p-4 text-center">
               {contactConfig.whatsappQrPath && (
-                <div className="mx-auto mb-3 inline-block rounded-2xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0]">
+                <div className="mx-auto mb-3 inline-block rounded-xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0] dark:ring-slate-700">
                   <img
                     src={contactConfig.whatsappQrPath}
                     alt="WhatsApp QR Code"
@@ -195,13 +196,13 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
                   />
                 </div>
               )}
-              <p className="text-xs font-semibold text-[#0047AB]">{t('qrHintWhatsapp')}</p>
+              <p className="text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">{t('qrHintWhatsapp')}</p>
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {contactConfig.whatsappQrPath && (
                   <a
                     href={contactConfig.whatsappQrPath}
                     download="ABC-WhatsApp-QR.png"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0047AB] transition hover:bg-[#EFF6FF]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] dark:border-blue-800/60 bg-white dark:bg-[#111827] px-3.5 py-1.5 text-xs font-medium text-[#0047AB] dark:text-[#60A5FA] transition hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60"
                   >
                     <Download className="h-3.5 w-3.5" />
                     {t('btnSaveQr')}
@@ -230,9 +231,9 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
          * ============================================================== */}
         {channel === 'instagram' && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-center">
+            <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/80 p-4 text-center">
               {contactConfig.instagramQrPath && (
-                <div className="mx-auto mb-3 inline-block rounded-2xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0]">
+                <div className="mx-auto mb-3 inline-block rounded-xl bg-white p-3 shadow-xs ring-1 ring-[#E2E8F0] dark:ring-slate-700">
                   <img
                     src={contactConfig.instagramQrPath}
                     alt="Instagram QR Code"
@@ -240,13 +241,13 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
                   />
                 </div>
               )}
-              <p className="text-xs font-semibold text-[#0047AB]">{t('qrHintInstagram')}</p>
+              <p className="text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">{t('qrHintInstagram')}</p>
               <div className="mt-3 flex justify-center">
                 {contactConfig.instagramQrPath && (
                   <a
                     href={contactConfig.instagramQrPath}
                     download="ABC-Instagram-QR.png"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0047AB] transition hover:bg-[#EFF6FF]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] dark:border-blue-800/60 bg-white dark:bg-[#111827] px-3.5 py-1.5 text-xs font-medium text-[#0047AB] dark:text-[#60A5FA] transition hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60"
                   >
                     <Download className="h-3.5 w-3.5" />
                     {t('btnSaveQr')}
@@ -255,11 +256,11 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5">
+            <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-medium text-[#64748B]">Instagram</span>
-                  <p className="font-mono text-base font-bold tracking-wide text-[#0F172A]">
+                  <span className="text-[11px] font-medium text-[#64748B] dark:text-slate-400">Instagram</span>
+                  <p className="font-mono text-base font-bold tracking-wide text-[#0F172A] dark:text-slate-100">
                     {contactConfig.instagramHandle}
                   </p>
                 </div>
@@ -271,7 +272,7 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                     copiedKey === 'instagram'
                       ? 'bg-[#0047AB] text-white'
-                      : 'bg-[#EFF6FF] text-[#0047AB] hover:bg-[#DBEAFE]'
+                      : 'bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA] hover:bg-[#DBEAFE] dark:hover:bg-blue-900/60'
                   }`}
                 >
                   {copiedKey === 'instagram' ? (
@@ -299,18 +300,18 @@ export function WeChatContactModal({ open, onClose }: WeChatContactModalProps) {
         )}
 
         {/* 营业时间与地点说明 */}
-        <div className="mt-3.5 space-y-1.5 px-1 text-xs text-[#475569]">
+        <div className="mt-3.5 space-y-1.5 px-1 text-xs text-[#475569] dark:text-slate-300">
           <div className="flex items-start gap-2">
-            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-blue-400" />
             <span>
-              <strong className="font-medium text-[#0F172A]">{t('labelHours')}：</strong>
+              <strong className="font-medium text-[#0F172A] dark:text-slate-100">{t('labelHours')}：</strong>
               {tc(contactConfig.businessHours)}
             </span>
           </div>
           <div className="flex items-start gap-2">
-            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-blue-400" />
             <span>
-              <strong className="font-medium text-[#0F172A]">{t('labelLocation')}：</strong>
+              <strong className="font-medium text-[#0F172A] dark:text-slate-100">{t('labelLocation')}：</strong>
               {tc(contactConfig.studioAddress)}
             </span>
           </div>

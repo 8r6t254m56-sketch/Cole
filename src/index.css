@@ -1,11 +1,17 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
     -webkit-tap-highlight-color: transparent;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang TC", "Hiragino Sans GB",
       "Microsoft YaHei", "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
@@ -13,7 +19,29 @@
     color: #0f172a;
     overflow-x: hidden;
     min-height: 100dvh;
+    transition: background-color 180ms ease, color 180ms ease;
   }
+
+  html.dark body {
+    background-color: #0b1120;
+    color: #f1f5f9;
+  }
+}
+
+/* 桌面端深色模式细腻滚动条（避免 Windows/Mac 右侧出现刺眼白条） */
+html.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 .safe-top-header {

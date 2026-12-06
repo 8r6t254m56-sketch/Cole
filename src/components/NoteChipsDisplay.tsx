@@ -26,7 +26,7 @@ export function NoteChipsDisplay({ notes, compact = false }: NoteChipsDisplayPro
           {tags.map((item, idx) => (
             <span
               key={`${item.text}-${idx}`}
-              className={`inline-flex items-center rounded-full bg-[#EFF6FF] font-medium text-[#0047AB] ring-1 ring-[#DBEAFE] ${
+              className={`inline-flex items-center rounded-full bg-[#EFF6FF] font-medium text-[#0047AB] ring-1 ring-[#DBEAFE] dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-800/60 ${
                 compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs'
               }`}
             >
@@ -36,7 +36,7 @@ export function NoteChipsDisplay({ notes, compact = false }: NoteChipsDisplayPro
         </div>
       )}
       {freeTexts.length > 0 && (
-        <p className="text-xs leading-relaxed text-[#475569]">
+        <p className="text-xs leading-relaxed text-[#475569] dark:text-slate-300">
           {freeTexts.map((f) => f.text).join('、')}
         </p>
       )}

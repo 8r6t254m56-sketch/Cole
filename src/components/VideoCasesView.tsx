@@ -84,17 +84,17 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 pt-5 pb-32 sm:px-6 sm:pt-7 sm:pb-28">
       {/* 顶部说明条 + 官方 B 站主页总入口 + 搜索框 + 8 大分类胶囊 */}
-      <section className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
+      <section className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#0047AB]">
-              <Film className="h-3.5 w-3.5 text-[#2563EB]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-1 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">
+              <Film className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
               {t('videoCasesBadge')} · {ALL_VIDEOS.length} {t('videoCountUnit')}
             </span>
-            <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+            <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
               {t('videoCasesTitle')}
             </h1>
-            <p className="text-sm leading-relaxed text-[#475569]">{t('videoCasesSubtitle')}</p>
+            <p className="text-sm leading-relaxed text-[#475569] dark:text-slate-300">{t('videoCasesSubtitle')}</p>
           </div>
 
           <a
@@ -111,7 +111,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
         {/* 即时症状搜索框（支持简/繁自动互搜） */}
         <div className="relative mt-5">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B] dark:text-slate-400"
             aria-hidden="true"
           />
           <input
@@ -119,14 +119,14 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={t('videoSearchPlaceholder')}
-            className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] py-3 pr-10 pl-10 text-sm text-[#0F172A] placeholder-[#94A3B8] transition focus:border-[#0047AB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+            className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 py-3 pr-10 pl-10 text-sm text-[#0F172A] dark:text-slate-100 placeholder-[#94A3B8] dark:placeholder-slate-500 transition focus:border-[#0047AB] dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 dark:bg-[#111827] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => handleSearchChange('')}
               aria-label={t('videoClearSearch')}
-              className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 text-[#64748B] transition hover:bg-[#E2E8F0] hover:text-[#0F172A]"
+              className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 text-[#64748B] dark:text-slate-400 transition hover:bg-[#E2E8F0] dark:hover:bg-slate-700 hover:text-[#0F172A] dark:hover:text-slate-100"
             >
               <X className="h-4 w-4" />
             </button>
@@ -152,7 +152,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                 className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition ${
                   active
                     ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-sm ring-2 ring-[#2563EB]/20'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#93C5FD] hover:bg-[#EFF6FF]/60'
+                    : 'border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/80 text-[#0F172A] dark:text-slate-100 hover:border-[#93C5FD] dark:hover:border-blue-700 hover:bg-[#EFF6FF]/60 dark:hover:bg-blue-950/60 dark:hover:bg-blue-950/60'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
@@ -161,7 +161,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                   </span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#EFF6FF] text-[#0047AB]'
+                      active ? 'bg-white/20 text-white' : 'bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]'
                     }`}
                   >
                     {count}
@@ -169,7 +169,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                 </div>
                 <div
                   className={`mt-2 text-xs leading-snug font-bold sm:text-[13px] ${
-                    active ? 'text-white' : 'text-[#0F172A]'
+                    active ? 'text-white' : 'text-[#0F172A] dark:text-slate-100'
                   }`}
                 >
                   {tc(cat.title)}
@@ -184,32 +184,32 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
       <section className="space-y-4">
         <div className="flex flex-col justify-between gap-1 px-1 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-[19px] leading-snug font-bold text-[#0F172A] sm:text-xl">
+            <h2 className="text-[19px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-xl">
               <span className="mr-1.5" aria-hidden="true">
                 {activeCategory.emoji}
               </span>
               {tc(activeCategory.title)}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
+            <p className="mt-1 text-xs leading-relaxed text-[#475569] dark:text-slate-300 sm:text-sm">
               {tc(activeCategory.subtitle)}
             </p>
           </div>
-          <p className="shrink-0 text-xs font-medium text-[#64748B]">
+          <p className="shrink-0 text-xs font-medium text-[#64748B] dark:text-slate-400">
             {t('videoShowingPrefix')}{' '}
-            <span className="font-bold text-[#0047AB]">{displayedVideos.length}</span>{' '}
+            <span className="font-bold text-[#0047AB] dark:text-[#60A5FA]">{displayedVideos.length}</span>{' '}
             {t('videoShowingMiddle')}{' '}
-            <span className="font-bold text-[#0F172A]">{filteredVideos.length}</span>{' '}
+            <span className="font-bold text-[#0F172A] dark:text-slate-100">{filteredVideos.length}</span>{' '}
             {t('videoShowingSuffix')}
           </p>
         </div>
 
         {displayedVideos.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#CBD5E1] bg-white px-6 py-12 text-center">
-            <p className="text-sm font-medium text-[#475569]">{t('videoSearchEmpty')}</p>
+          <div className="rounded-3xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-6 py-12 text-center">
+            <p className="text-sm font-medium text-[#475569] dark:text-slate-300">{t('videoSearchEmpty')}</p>
             <button
               type="button"
               onClick={() => handleSearchChange('')}
-              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#0047AB] transition hover:bg-[#DBEAFE]"
+              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-4 py-2 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA] transition hover:bg-[#DBEAFE] dark:hover:bg-blue-900/60"
             >
               {t('videoClearSearch')}
             </button>
@@ -232,10 +232,10 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                     href={video.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xs transition hover:border-[#0047AB] hover:shadow-md"
+                    className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] shadow-xs transition hover:border-[#0047AB] dark:hover:border-blue-500 hover:shadow-md"
                   >
                     {/* 16:9 B 站真实封面缩略图区 */}
-                    <div className="relative aspect-video w-full overflow-hidden bg-[#EFF6FF]">
+                    <div className="relative aspect-video w-full overflow-hidden bg-[#EFF6FF] dark:bg-blue-950/60">
                       {showImg ? (
                         <img
                           src={imgSrc}
@@ -258,7 +258,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
 
                       {/* 正中央半透明磨砂圆形播放按钮 */}
                       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-[#0047AB] shadow-md backdrop-blur-xs transition duration-200 group-hover:scale-110 group-hover:bg-[#0047AB] group-hover:text-white">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 dark:bg-slate-900/85 dark:bg-slate-900/85 text-[#0047AB] dark:text-[#60A5FA] shadow-md backdrop-blur-xs transition duration-200 group-hover:scale-110 group-hover:bg-[#0047AB] group-hover:text-white">
                           <Play className="ml-0.5 h-5 w-5 fill-current" />
                         </div>
                       </div>
@@ -281,7 +281,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
 
                     {/* 卡片文字与分类小标签区 */}
                     <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
-                      <h3 className="line-clamp-2 text-[15px] leading-snug font-bold text-[#0F172A] transition group-hover:text-[#0047AB] sm:text-base">
+                      <h3 className="line-clamp-2 text-[15px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 transition group-hover:text-[#0047AB] dark:group-hover:text-blue-400 dark:hover:text-blue-400 sm:text-base">
                         {displayTitle}
                       </h3>
 
@@ -290,14 +290,14 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                           {video.categories.slice(0, 2).map((catId) => (
                             <span
                               key={catId}
-                              className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB]"
+                              className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB] dark:text-[#60A5FA]"
                             >
                               #{tc(VIDEO_CATEGORY_MAP[catId].shortLabel)}
                             </span>
                           ))}
                         </div>
 
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] group-hover:underline">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 group-hover:underline">
                           <span>{t('watchOnBilibili')}</span>
                           <ExternalLink className="h-3 w-3" />
                         </span>
@@ -314,7 +314,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[#0047AB] bg-white px-6 py-3 text-sm font-bold text-[#0047AB] shadow-xs transition hover:bg-[#0047AB] hover:text-white"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[#0047AB] bg-white dark:bg-[#111827] px-6 py-3 text-sm font-bold text-[#0047AB] dark:text-[#60A5FA] shadow-xs transition hover:bg-[#0047AB] hover:text-white"
                 >
                   <span>
                     {t('videoLoadMorePrefix')} {remainingCount} {t('videoLoadMoreSuffix')}
@@ -335,7 +335,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
         <button
           type="button"
           onClick={onOpenContact}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-[#0047AB] shadow-xs transition hover:bg-[#EFF6FF]"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-[#0047AB] shadow-xs transition hover:bg-[#EFF6FF] dark:bg-white dark:text-[#0047AB] dark:hover:bg-blue-50"
         >
           {t('floatingConsult')}
           <ArrowRight className="h-4 w-4" />
@@ -343,7 +343,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
       </div>
 
       {/* 页脚与隐藏管理后台入口 */}
-      <footer className="space-y-2.5 border-t border-[#E2E8F0] pt-5 text-center text-xs text-[#64748B]">
+      <footer className="space-y-2.5 border-t border-[#E2E8F0] dark:border-slate-800 pt-5 text-center text-xs text-[#64748B] dark:text-slate-400">
         <p className="mx-auto max-w-2xl leading-relaxed">{t('footerNote')}</p>
         <div className="flex items-center justify-center gap-4">
           <span>
@@ -352,7 +352,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
           <button
             type="button"
             onClick={() => onNavigate('admin')}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-[#64748B] transition hover:bg-white hover:text-[#0047AB]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-[#64748B] dark:text-slate-400 transition hover:bg-white dark:hover:bg-slate-800 dark:bg-[#111827] hover:text-[#0047AB] dark:hover:text-blue-400"
           >
             <Lock className="h-3 w-3" />
             {t('navAdmin')}

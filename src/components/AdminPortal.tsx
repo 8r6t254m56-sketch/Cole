@@ -365,21 +365,21 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   if (!unlocked) {
     return (
       <div className="mx-auto max-w-md px-4 pt-10 pb-24">
-        <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+        <div className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-6 shadow-xs">
           <div className="mb-5 space-y-2 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0047AB]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]">
               <Lock className="h-6 w-6" />
             </div>
-            <span className="inline-block rounded-full bg-[#EFF6FF] px-3 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
+            <span className="inline-block rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
               {t('adminBadge')}
             </span>
-            <h1 className="text-xl font-bold text-[#0F172A]">{t('adminTitle')}</h1>
-            <p className="text-xs leading-relaxed text-[#475569]">{t('adminSubtitle')}</p>
+            <h1 className="text-xl font-bold text-[#0F172A] dark:text-slate-100">{t('adminTitle')}</h1>
+            <p className="text-xs leading-relaxed text-[#475569] dark:text-slate-300">{t('adminSubtitle')}</p>
           </div>
 
           <form onSubmit={handleUnlock} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                 {t('adminPasswordLabel')}
               </label>
               <input
@@ -388,12 +388,12 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
                 placeholder={t('adminPasswordPlaceholder')}
-                className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] outline-none focus:border-[#0047AB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/15"
+                className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 px-4 py-3 text-sm text-[#0F172A] dark:text-slate-100 outline-none focus:border-[#0047AB] dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 dark:bg-[#111827] focus:ring-2 focus:ring-[#2563EB]/15"
               />
             </div>
 
             {authError && (
-              <div className="rounded-2xl bg-[#FEF2F2] px-3.5 py-2 text-xs text-[#B91C1C]">
+              <div className="rounded-2xl bg-[#FEF2F2] dark:bg-red-950/50 px-3.5 py-2 text-xs text-[#B91C1C] dark:text-red-400">
                 {authError}
               </div>
             )}
@@ -409,7 +409,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           <button
             type="button"
             onClick={onBackToSite}
-            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#0047AB]"
+            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 hover:text-[#0047AB] dark:hover:text-blue-400"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('backToSite')}
@@ -428,19 +428,19 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-4 shadow-xs sm:p-5">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                isCloud ? 'bg-[#EFF6FF] text-[#0047AB]' : 'bg-[#FEF3C7] text-[#92400E]'
+                isCloud ? 'bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA]' : 'bg-[#FEF3C7] text-[#92400E] dark:text-amber-300'
               }`}
             >
               {isCloud ? <Cloud className="h-3 w-3" /> : <Database className="h-3 w-3" />}
               {isCloud ? t('cloudBadge') : t('demoBadge')}
             </span>
           </div>
-          <h1 className="text-lg font-bold text-[#0F172A] sm:text-xl">{t('adminTitle')}</h1>
+          <h1 className="text-lg font-bold text-[#0F172A] dark:text-slate-100 sm:text-xl">{t('adminTitle')}</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -451,7 +451,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 resetDemoData();
                 void loadClients();
               }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F8FAFC]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-2.5 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-slate-800"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t('btnResetDemoData')}
@@ -460,7 +460,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           <button
             type="button"
             onClick={onBackToSite}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#0047AB] hover:bg-[#EFF6FF]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-3 py-1.5 text-xs font-medium text-[#0047AB] dark:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('backToSite')}
@@ -468,7 +468,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           <button
             type="button"
             onClick={handleLock}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#F1F5F9] px-3 py-1.5 text-xs font-medium text-[#334155] hover:bg-[#E2E8F0]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#F1F5F9] dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-[#334155] dark:text-slate-300 hover:bg-[#E2E8F0] dark:hover:bg-slate-700"
           >
             <LogOut className="h-3.5 w-3.5" />
             {t('btnLockAdmin')}
@@ -480,7 +480,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
         <button
           type="button"
           onClick={() => setShowAddClient(true)}
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#CBD5E1] bg-white px-4 py-3.5 text-sm font-bold text-[#0047AB] shadow-2xs transition hover:bg-[#EFF6FF]"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-4 py-3.5 text-sm font-bold text-[#0047AB] dark:text-[#60A5FA] shadow-2xs transition hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60"
         >
           <UserPlus className="h-4 w-4" />
           {t('btnAddClient')}
@@ -498,41 +498,41 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
       </div>
 
       <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 text-center shadow-2xs">
-          <div className="text-[11px] text-[#64748B]">{t('kpiTotalClients')}</div>
-          <div className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
+        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-3.5 text-center shadow-2xs">
+          <div className="text-[11px] text-[#64748B] dark:text-slate-400">{t('kpiTotalClients')}</div>
+          <div className="mt-0.5 text-xl font-extrabold text-[#0F172A] dark:text-slate-100">
             {kpiStats.totalClients}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 text-center shadow-2xs">
-          <div className="text-[11px] text-[#64748B]">{t('kpiTotalVisits')}</div>
-          <div className="mt-0.5 text-xl font-extrabold text-[#0047AB]">
+        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-3.5 text-center shadow-2xs">
+          <div className="text-[11px] text-[#64748B] dark:text-slate-400">{t('kpiTotalVisits')}</div>
+          <div className="mt-0.5 text-xl font-extrabold text-[#0047AB] dark:text-[#60A5FA]">
             {kpiStats.totalVisits}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 text-center shadow-2xs">
-          <div className="text-[11px] text-[#64748B]">{t('kpiPendingSessions')}</div>
-          <div className="mt-0.5 text-xl font-extrabold text-[#2563EB]">
+        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-3.5 text-center shadow-2xs">
+          <div className="text-[11px] text-[#64748B] dark:text-slate-400">{t('kpiPendingSessions')}</div>
+          <div className="mt-0.5 text-xl font-extrabold text-[#2563EB] dark:text-blue-400">
             {kpiStats.pendingSessions}
           </div>
         </div>
       </div>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+        <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#64748B] dark:text-slate-400" />
         <input
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t('searchPlaceholder')}
-          className="w-full rounded-2xl border border-[#CBD5E1] bg-white py-3 pr-4 pl-10 text-sm text-[#0F172A] outline-none transition focus:border-[#0047AB]"
+          className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] py-3 pr-4 pl-10 text-sm text-[#0F172A] dark:text-slate-100 outline-none transition focus:border-[#0047AB] dark:focus:border-blue-500"
         />
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-xs text-[#64748B]">Loading...</div>
+        <div className="py-12 text-center text-xs text-[#64748B] dark:text-slate-400">Loading...</div>
       ) : filteredClients.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[#CBD5E1] bg-white p-8 text-center text-xs text-[#64748B]">
+        <div className="rounded-3xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] p-8 text-center text-xs text-[#64748B] dark:text-slate-400">
           {t('noClientsFound')}
         </div>
       ) : (
@@ -540,27 +540,27 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           {filteredClients.map((client) => (
             <article
               key={client.id}
-              className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-2xs"
+              className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-4 shadow-2xs"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-[#0F172A]">
+                    <h2 className="text-base font-bold text-[#0F172A] dark:text-slate-100">
                       {convertText(client.name)}
                     </h2>
-                    <div className="mt-0.5 font-mono text-xs text-[#475569]">
+                    <div className="mt-0.5 font-mono text-xs text-[#475569] dark:text-slate-300">
                       {client.phone}{' '}
-                      <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#0047AB]">
+                      <span className="rounded bg-[#EFF6FF] dark:bg-blue-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-[#0047AB] dark:text-[#60A5FA]">
                         #{client.phoneLast4}
                       </span>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-[#EFF6FF] px-3 py-1.5 text-right">
+                  <div className="rounded-2xl bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-1.5 text-right">
                     <div className="text-[10px] font-medium text-[#1D4ED8]">
                       {t('statRemainingSessions')}
                     </div>
-                    <div className="text-base font-extrabold text-[#0047AB]">
+                    <div className="text-base font-extrabold text-[#0047AB] dark:text-[#60A5FA]">
                       {client.remainingSessions} {t('unitSessions')}
                     </div>
                   </div>
@@ -568,7 +568,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
                 {/* 首次 / 最新身体崩塌侧双徽章 */}
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB] dark:text-[#60A5FA]">
                     <span>{t('badgeInitialBreakdown')}：</span>
                     <strong>{formatSideShort(client.initialBreakdownSide)}</strong>
                   </span>
@@ -577,8 +577,8 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                       client.currentBreakdownSide &&
                       client.initialBreakdownSide &&
                       client.currentBreakdownSide !== client.initialBreakdownSide
-                        ? 'bg-[#FEF3C7] text-[#92400E]'
-                        : 'bg-[#F1F5F9] text-[#334155]'
+                        ? 'bg-[#FEF3C7] text-[#92400E] dark:text-amber-300'
+                        : 'bg-[#F1F5F9] dark:bg-slate-800 text-[#334155] dark:text-slate-300'
                     }`}
                   >
                     <span>{t('badgeLatestBreakdown')}：</span>
@@ -586,22 +586,22 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   </span>
                 </div>
 
-                <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-2xl bg-[#F8FAFC] p-2.5 text-center text-xs">
+                <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 p-2.5 text-center text-xs">
                   <div>
-                    <div className="text-[10px] text-[#64748B]">{t('statTotalVisits')}</div>
-                    <div className="font-bold text-[#0F172A]">
+                    <div className="text-[10px] text-[#64748B] dark:text-slate-400">{t('statTotalVisits')}</div>
+                    <div className="font-bold text-[#0F172A] dark:text-slate-100">
                       {client.totalVisits} {t('unitVisits')}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#64748B]">{t('statTotalSpent')}</div>
-                    <div className="font-bold text-[#0F172A]">
+                    <div className="text-[10px] text-[#64748B] dark:text-slate-400">{t('statTotalSpent')}</div>
+                    <div className="font-bold text-[#0F172A] dark:text-slate-100">
                       {formatCurrency(client.totalSpent, client.currency)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#64748B]">{t('labelLastVisit')}</div>
-                    <div className="font-semibold text-[#475569]">
+                    <div className="text-[10px] text-[#64748B] dark:text-slate-400">{t('labelLastVisit')}</div>
+                    <div className="font-semibold text-[#475569] dark:text-slate-300">
                       {client.lastVisitDate || t('neverVisited')}
                     </div>
                   </div>
@@ -614,7 +614,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 )}
               </div>
 
-              <div className="mt-3.5 flex items-center gap-2 border-t border-[#F1F5F9] pt-3">
+              <div className="mt-3.5 flex items-center gap-2 border-t border-[#F1F5F9] dark:border-slate-800/80 pt-3">
                 <button
                   type="button"
                   onClick={() => openQuickRecordFor(client.id)}
@@ -626,7 +626,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 <button
                   type="button"
                   onClick={() => void openClientDetails(client.id)}
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-xs font-semibold text-[#1E293B] transition hover:bg-[#F8FAFC]"
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-3 py-2.5 text-xs font-semibold text-[#1E293B] dark:text-slate-200 transition hover:bg-[#F8FAFC] dark:hover:bg-slate-800"
                 >
                   <History className="h-3.5 w-3.5" />
                   {t('btnViewDetails')}
@@ -636,7 +636,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   onClick={() => openEditClientModal(client)}
                   title={t('btnEditClient')}
                   aria-label={t('btnEditClient')}
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-2.5 text-[#0047AB] transition hover:bg-[#DBEAFE]"
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#DBEAFE] dark:border-blue-900/60 bg-[#EFF6FF] dark:bg-blue-950/60 p-2.5 text-[#0047AB] dark:text-[#60A5FA] transition hover:bg-[#DBEAFE] dark:hover:bg-blue-900/60"
                 >
                   <Pencil className="h-4 w-4" />
                 </button>
@@ -645,7 +645,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   onClick={() => void handleDeleteClient(client.id)}
                   title={t('btnDeleteClient')}
                   aria-label={t('btnDeleteClient')}
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-[#B91C1C] transition hover:bg-[#FEE2E2]"
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#FECACA] dark:border-red-900/60 bg-[#FEF2F2] dark:bg-red-950/50 p-2.5 text-[#B91C1C] dark:text-red-400 transition hover:bg-[#FEE2E2] dark:hover:bg-red-950/70"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -662,16 +662,16 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           onClick={() => setShowAddClient(false)}
         >
           <div
-            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white dark:bg-[#111827] shadow-2xl sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* 弹窗顶部固定标题栏 */}
-            <div className="flex shrink-0 items-center justify-between border-b border-[#F1F5F9] px-5 py-4 sm:px-6">
-              <h2 className="text-lg font-bold text-[#0F172A]">{t('addClientTitle')}</h2>
+            <div className="flex shrink-0 items-center justify-between border-b border-[#F1F5F9] dark:border-slate-800/80 px-5 py-4 sm:px-6">
+              <h2 className="text-lg font-bold text-[#0F172A] dark:text-slate-100">{t('addClientTitle')}</h2>
               <button
                 type="button"
                 onClick={() => setShowAddClient(false)}
-                className="cursor-pointer rounded-full p-1.5 text-[#64748B] hover:bg-[#F1F5F9]"
+                className="cursor-pointer rounded-full p-1.5 text-[#64748B] dark:text-slate-400 hover:bg-[#F1F5F9] dark:hover:bg-slate-800"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -681,7 +681,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
               {/* 可滚动内容区 */}
               <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4 sm:px-6">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldFullName')}
                   </label>
                   <input
@@ -689,12 +689,12 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     required
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldPhoneFull')}
                   </label>
                   <input
@@ -704,14 +704,14 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     value={newPhone}
                     onChange={(e) => setNewPhone(e.target.value)}
                     placeholder="13800138000"
-                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 font-mono text-sm outline-none focus:border-[#0047AB]"
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                   />
                 </div>
 
                 {/* 本次消费类型：单次体验 vs 购买疗程套餐 */}
-                <div className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+                <div className="space-y-3 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/80 p-3.5">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                       {t('fieldInitialPurchaseMode')}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -724,7 +724,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                         className={`cursor-pointer rounded-2xl border px-3 py-2.5 text-xs font-bold transition ${
                           newPurchaseMode === 'single'
                             ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
-                            : 'border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                            : 'border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                         }`}
                       >
                         {t('purchaseModeSingle')}
@@ -738,7 +738,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                         className={`cursor-pointer rounded-2xl border px-3 py-2.5 text-xs font-bold transition ${
                           newPurchaseMode === 'package'
                             ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
-                            : 'border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                            : 'border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                         }`}
                       >
                         {t('purchaseModePackage')}
@@ -748,7 +748,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
                   {/* 支付币种选择：人民币 vs 港币 */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                       {t('fieldCurrency')}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -766,8 +766,8 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                             onClick={() => setNewCurrency(code)}
                             className={`cursor-pointer rounded-2xl border px-3 py-2 text-xs font-bold transition ${
                               active
-                                ? 'border-[#0047AB] bg-[#EFF6FF] text-[#0047AB] ring-1 ring-[#0047AB]'
-                                : 'border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                                ? 'border-[#0047AB] bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA] ring-1 ring-[#0047AB]'
+                                : 'border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                             }`}
                           >
                             {t(labelKey)}
@@ -779,7 +779,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
                   {newPurchaseMode === 'single' ? (
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-semibold text-[#0F172A]">
+                      <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                         {t('fieldInitialAmount')}
                       </label>
                       <input
@@ -789,9 +789,9 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                         inputMode="decimal"
                         value={newInitAmount}
                         onChange={(e) => setNewInitAmount(e.target.value)}
-                        className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                        className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                       />
-                      <p className="text-[11px] font-medium text-[#0047AB]">
+                      <p className="text-[11px] font-medium text-[#0047AB] dark:text-[#60A5FA]">
                         ✦ {t('singlePurchaseHint')}
                       </p>
                     </div>
@@ -799,7 +799,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     <div className="space-y-2.5">
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                          <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                             {t('fieldInitialSessions')}
                           </label>
                           <input
@@ -808,11 +808,11 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                             inputMode="numeric"
                             value={newInitSessions}
                             onChange={(e) => setNewInitSessions(e.target.value)}
-                            className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                            className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                          <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                             {t('fieldInitialAmount')}
                           </label>
                           <input
@@ -822,12 +822,12 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                             inputMode="decimal"
                             value={newInitAmount}
                             onChange={(e) => setNewInitAmount(e.target.value)}
-                            className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                            className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                           />
                         </div>
                       </div>
 
-                      <label className="flex cursor-pointer items-start gap-2 rounded-xl bg-white px-3 py-2 text-xs text-[#334155] ring-1 ring-[#E2E8F0]">
+                      <label className="flex cursor-pointer items-start gap-2 rounded-xl bg-white dark:bg-[#111827] px-3 py-2 text-xs text-[#334155] dark:text-slate-300 ring-1 ring-[#E2E8F0] dark:ring-slate-700/80">
                         <input
                           type="checkbox"
                           checked={newDeductFirstToday}
@@ -842,7 +842,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
                 {/* 首次身体崩塌侧单选按钮组 */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldInitialBreakdownSide')}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -862,7 +862,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                           className={`cursor-pointer rounded-2xl border px-2 py-2.5 text-xs font-semibold transition ${
                             active
                               ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
-                              : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                              : 'border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                           }`}
                         >
                           {t(labelKey)}
@@ -873,7 +873,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldBodyNotes')}
                   </label>
                   <textarea
@@ -881,21 +881,21 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     value={newNotes}
                     onChange={(e) => setNewNotes(e.target.value)}
                     placeholder={t('placeholderBodyNotes')}
-                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                   />
 
                   <SymptomTagSelector notes={newNotes} onChangeNotes={setNewNotes} />
                 </div>
 
                 {formError && (
-                  <div className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+                  <div className="rounded-xl bg-[#FEF2F2] dark:bg-red-950/50 px-3 py-2 text-xs text-[#B91C1C] dark:text-red-400">
                     {formError}
                   </div>
                 )}
               </div>
 
               {/* 底部固定保存按钮 */}
-              <div className="shrink-0 border-t border-[#F1F5F9] bg-white px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+              <div className="shrink-0 border-t border-[#F1F5F9] dark:border-slate-800/80 bg-white dark:bg-[#111827] px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
                 <button
                   type="submit"
                   disabled={submitting}
@@ -916,15 +916,15 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           onClick={() => setShowQuickRecordModal(false)}
         >
           <div
-            className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
+            className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white dark:bg-[#111827] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#0F172A]">{t('quickRecordTitle')}</h2>
+              <h2 className="text-lg font-bold text-[#0F172A] dark:text-slate-100">{t('quickRecordTitle')}</h2>
               <button
                 type="button"
                 onClick={() => setShowQuickRecordModal(false)}
-                className="cursor-pointer rounded-full p-1.5 text-[#64748B] hover:bg-[#F1F5F9]"
+                className="cursor-pointer rounded-full p-1.5 text-[#64748B] dark:text-slate-400 hover:bg-[#F1F5F9] dark:hover:bg-slate-800"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -932,7 +932,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
             <form onSubmit={handleSaveQuickRecord} className="space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                   {t('selectClientLabel')}
                 </label>
                 <select
@@ -944,7 +944,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     setRecordCurrency(c?.currency ?? 'CNY');
                     setRecordSide(c?.currentBreakdownSide ?? c?.initialBreakdownSide ?? null);
                   }}
-                  className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] outline-none focus:border-[#0047AB]"
+                  className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-3.5 py-2.5 text-sm font-medium text-[#0F172A] dark:text-slate-100 outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                 >
                   {clients.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -956,7 +956,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                   {t('visitDateLabel')}
                 </label>
                 <input
@@ -964,17 +964,17 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   required
                   value={recordDate}
                   onChange={(e) => setRecordDate(e.target.value)}
-                  className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                  className="w-full rounded-2xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#0047AB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-blue-500 dark:[color-scheme:dark]"
                 />
               </div>
 
               {/* 本次身体崩塌侧单选（自动预选上次，支持解旋一键切换） */}
               <div>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1">
-                  <label className="text-xs font-semibold text-[#0F172A]">
+                  <label className="text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldVisitBreakdownSide')}
                   </label>
-                  <span className="text-[10px] text-[#64748B]">{t('autoPreselectedHint')}</span>
+                  <span className="text-[10px] text-[#64748B] dark:text-slate-400">{t('autoPreselectedHint')}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {(
@@ -993,7 +993,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                         className={`cursor-pointer rounded-2xl border px-2 py-2.5 text-xs font-semibold transition ${
                           active
                             ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
-                            : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                            : 'border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                         }`}
                       >
                         {t(labelKey)}
@@ -1004,7 +1004,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                <label className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                   {t('actionTypeLabel')}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -1024,7 +1024,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                         className={`cursor-pointer rounded-2xl border px-2 py-2.5 text-xs font-semibold transition ${
                           active
                             ? 'border-[#0047AB] bg-[#0047AB] text-white'
-                            : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF]'
+                            : 'border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60'
                         }`}
                       >
                         {t(labelKey)}
@@ -1036,7 +1036,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('sessionsChangeLabel')}
                   </label>
                   <input
@@ -1044,11 +1044,11 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     disabled={recordAction === 'single'}
                     value={recordAction === 'single' ? '0' : recordDelta}
                     onChange={(e) => setRecordDelta(e.target.value)}
-                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] disabled:bg-[#F1F5F9]"
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500 disabled:bg-[#F1F5F9] dark:bg-slate-800"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('amountLabel')} ({recordCurrency === 'HKD' ? 'HK$' : '¥'})
                   </label>
                   <input
@@ -1058,14 +1058,14 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     inputMode="decimal"
                     value={recordAmount}
                     onChange={(e) => setRecordAmount(e.target.value)}
-                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                   />
                 </div>
               </div>
 
               {/* 本次支付币种选择：人民币 vs 港币 */}
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                <label className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                   {t('fieldCurrency')}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -1083,8 +1083,8 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                         onClick={() => setRecordCurrency(code)}
                         className={`cursor-pointer rounded-2xl border px-3 py-2 text-xs font-bold transition ${
                           active
-                            ? 'border-[#0047AB] bg-[#EFF6FF] text-[#0047AB] ring-1 ring-[#0047AB]'
-                            : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                            ? 'border-[#0047AB] bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA] ring-1 ring-[#0047AB]'
+                            : 'border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                         }`}
                       >
                         {t(labelKey)}
@@ -1095,7 +1095,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                   {t('notesLabel')}
                 </label>
                 <textarea
@@ -1103,10 +1103,10 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   value={recordNotes}
                   onChange={(e) => setRecordNotes(e.target.value)}
                   placeholder={t('notesPlaceholder')}
-                  className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2 text-sm outline-none focus:border-[#0047AB]"
+                  className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                 />
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-[#64748B]">{t('quickTagsLabel')}</span>
+                  <span className="text-[11px] text-[#64748B] dark:text-slate-400">{t('quickTagsLabel')}</span>
                   {VISIT_QUICK_NOTE_TAGS.map((tag) => {
                     const displayTag = getTagLabel(tag, lang);
                     const selected = isTagSelectedInNotes(recordNotes, tag);
@@ -1120,7 +1120,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                         className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                           selected
                             ? 'bg-[#0047AB] text-white shadow-2xs'
-                            : 'bg-[#EFF6FF] text-[#0047AB] hover:bg-[#DBEAFE]'
+                            : 'bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA] hover:bg-[#DBEAFE] dark:hover:bg-blue-900/60'
                         }`}
                       >
                         {selected ? '✓ ' : '+ '}
@@ -1133,8 +1133,8 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
               {projectedStats && (
                 <div className="rounded-2xl bg-[#EFF6FF]/70 px-3.5 py-2.5 text-xs">
-                  <div className="font-semibold text-[#0047AB]">{t('previewAfterSave')}</div>
-                  <div className="mt-1 flex flex-wrap gap-3 text-[#0F172A]">
+                  <div className="font-semibold text-[#0047AB] dark:text-[#60A5FA]">{t('previewAfterSave')}</div>
+                  <div className="mt-1 flex flex-wrap gap-3 text-[#0F172A] dark:text-slate-100">
                     <span>
                       {t('statTotalVisits')}: <strong>{projectedStats.visits}</strong>
                     </span>
@@ -1170,40 +1170,40 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           onClick={() => setDetailProfile(null)}
         >
           <div
-            className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
+            className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white dark:bg-[#111827] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-lg font-bold text-[#0F172A]">
+                <h2 className="text-lg font-bold text-[#0F172A] dark:text-slate-100">
                   {convertText(detailProfile.client.name)}
                 </h2>
-                <p className="font-mono text-xs text-[#64748B]">
+                <p className="font-mono text-xs text-[#64748B] dark:text-slate-400">
                   {detailProfile.client.phone} (#{detailProfile.client.phoneLast4})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDetailProfile(null)}
-                className="cursor-pointer rounded-full p-1.5 text-[#64748B] hover:bg-[#F1F5F9]"
+                className="cursor-pointer rounded-full p-1.5 text-[#64748B] dark:text-slate-400 hover:bg-[#F1F5F9] dark:hover:bg-slate-800"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 px-3.5 py-2.5 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-semibold text-[#0047AB]">
+                <span className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 font-semibold text-[#0047AB] dark:text-[#60A5FA]">
                   {t('badgeInitialBreakdown')}：{formatSideShort(detailProfile.client.initialBreakdownSide)}
                 </span>
-                <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-[#1E293B] ring-1 ring-[#E2E8F0]">
+                <span className="rounded-full bg-white dark:bg-[#111827] px-2.5 py-0.5 font-semibold text-[#1E293B] dark:text-slate-200 ring-1 ring-[#E2E8F0] dark:ring-slate-700/80">
                   {t('badgeLatestBreakdown')}：{formatSideShort(detailProfile.client.currentBreakdownSide)}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => openEditClientModal(detailProfile.client)}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#0047AB] hover:underline"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA] hover:underline"
               >
                 <Pencil className="h-3 w-3" />
                 {t('btnEditClient')}
@@ -1212,7 +1212,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
             <div className="mb-4 space-y-2.5">
               {detailProfile.visits.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#64748B]">{t('historyEmpty')}</p>
+                <p className="py-6 text-center text-xs text-[#64748B] dark:text-slate-400">{t('historyEmpty')}</p>
               ) : (
                 (() => {
                   const chronoTreatmentIds = [...detailProfile.visits]
@@ -1226,7 +1226,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     return (
                       <div
                         key={v.id}
-                        className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs"
+                        className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/80 p-3 text-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1237,20 +1237,20 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                                 {t('visitOrdinalSuffix')}
                               </span>
                             )}
-                            <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A]">
-                              <Calendar className="h-3.5 w-3.5 text-[#2563EB]" />
+                            <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A] dark:text-slate-100">
+                              <Calendar className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                               {v.visitDate}
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
                             {v.sessionsDelta !== 0 && (
-                              <span className="font-bold text-[#0047AB]">
+                              <span className="font-bold text-[#0047AB] dark:text-[#60A5FA]">
                                 {v.sessionsDelta > 0 ? `+${v.sessionsDelta}` : v.sessionsDelta}{' '}
                                 {t('unitSessions')}
                               </span>
                             )}
                             {v.amount > 0 && (
-                              <span className="font-bold text-[#0F172A]">
+                              <span className="font-bold text-[#0F172A] dark:text-slate-100">
                                 {formatCurrency(v.amount, v.currency)}
                               </span>
                             )}
@@ -1258,7 +1258,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                               type="button"
                               onClick={() => void handleDeleteVisit(detailProfile.client.id, v.id)}
                               title={t('btnDeleteRecord')}
-                              className="cursor-pointer rounded-lg p-1 text-[#B91C1C] hover:bg-[#FEF2F2]"
+                              className="cursor-pointer rounded-lg p-1 text-[#B91C1C] dark:text-red-400 hover:bg-[#FEF2F2] dark:bg-red-950/50"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1267,13 +1267,13 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
 
                         {/* 单条记录快捷切换崩塌侧（左 / 右） */}
                         <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#E2E8F0]/70 pt-2">
-                          <span className="text-[11px] font-medium text-[#475569]">
+                          <span className="text-[11px] font-medium text-[#475569] dark:text-slate-300">
                             {t('labelVisitBreakdown')}：
-                            <strong className="text-[#0047AB]">
+                            <strong className="text-[#0047AB] dark:text-[#60A5FA]">
                               {formatSideShort(v.breakdownSide)}
                             </strong>
                           </span>
-                          <div className="inline-flex items-center gap-1 rounded-full bg-white p-0.5 ring-1 ring-[#CBD5E1]">
+                          <div className="inline-flex items-center gap-1 rounded-full bg-white dark:bg-[#111827] p-0.5 ring-1 ring-[#CBD5E1] dark:ring-slate-700">
                             <button
                               type="button"
                               onClick={() =>
@@ -1286,7 +1286,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                               className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
                                 v.breakdownSide === 'left'
                                   ? 'bg-[#0047AB] text-white'
-                                  : 'text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                                  : 'text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                               }`}
                             >
                               {t('sideLeftShort')}
@@ -1303,7 +1303,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                               className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
                                 v.breakdownSide === 'right'
                                   ? 'bg-[#0047AB] text-white'
-                                  : 'text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                                  : 'text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                               }`}
                             >
                               {t('sideRightShort')}
@@ -1323,11 +1323,11 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#F1F5F9] pt-3">
+            <div className="flex items-center justify-between border-t border-[#F1F5F9] dark:border-slate-800/80 pt-3">
               <button
                 type="button"
                 onClick={() => void handleDeleteClient(detailProfile.client.id)}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#B91C1C] hover:underline"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#B91C1C] dark:text-red-400 hover:underline"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 {t('btnDeleteClient')}
@@ -1352,15 +1352,15 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           onClick={() => setEditingClient(null)}
         >
           <div
-            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white dark:bg-[#111827] shadow-2xl sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-[#F1F5F9] px-5 py-4 sm:px-6">
-              <h2 className="text-lg font-bold text-[#0F172A]">{t('editClientTitle')}</h2>
+            <div className="flex shrink-0 items-center justify-between border-b border-[#F1F5F9] dark:border-slate-800/80 px-5 py-4 sm:px-6">
+              <h2 className="text-lg font-bold text-[#0F172A] dark:text-slate-100">{t('editClientTitle')}</h2>
               <button
                 type="button"
                 onClick={() => setEditingClient(null)}
-                className="cursor-pointer rounded-full p-1.5 text-[#64748B] hover:bg-[#F1F5F9]"
+                className="cursor-pointer rounded-full p-1.5 text-[#64748B] dark:text-slate-400 hover:bg-[#F1F5F9] dark:hover:bg-slate-800"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1369,7 +1369,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
             <form onSubmit={handleSaveEditClient} className="flex min-h-0 flex-1 flex-col">
               <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4 sm:px-6">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldFullName')}
                   </label>
                   <input
@@ -1377,12 +1377,12 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     required
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldPhoneFull')}
                   </label>
                   <input
@@ -1391,12 +1391,12 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     required
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
-                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 font-mono text-sm outline-none focus:border-[#0047AB]"
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldInitialBreakdownSide')}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -1416,7 +1416,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                           className={`cursor-pointer rounded-2xl border px-2 py-2.5 text-xs font-semibold transition ${
                             active
                               ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-2xs'
-                              : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                              : 'border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-blue-950/60 hover:text-[#0047AB] dark:hover:text-blue-400'
                           }`}
                         >
                           {t(labelKey)}
@@ -1427,7 +1427,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#0F172A]">
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                     {t('fieldBodyNotes')}
                   </label>
                   <textarea
@@ -1435,20 +1435,20 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
                     placeholder={t('placeholderBodyNotes')}
-                    className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                   />
 
                   <SymptomTagSelector notes={editNotes} onChangeNotes={setEditNotes} />
                 </div>
 
                 {formError && (
-                  <div className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+                  <div className="rounded-xl bg-[#FEF2F2] dark:bg-red-950/50 px-3 py-2 text-xs text-[#B91C1C] dark:text-red-400">
                     {formError}
                   </div>
                 )}
               </div>
 
-              <div className="shrink-0 border-t border-[#F1F5F9] bg-white px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+              <div className="shrink-0 border-t border-[#F1F5F9] dark:border-slate-800/80 bg-white dark:bg-[#111827] px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
                 <button
                   type="submit"
                   disabled={submitting}

@@ -13,7 +13,7 @@ export function LanguageSwitcher() {
     <div
       role="group"
       aria-label="Language switcher"
-      className="inline-flex shrink-0 items-center rounded-full border border-[#CBD5E1] bg-white p-0.5 shadow-2xs"
+      className="inline-flex shrink-0 items-center rounded-full border border-[#CBD5E1] bg-white p-0.5 shadow-2xs dark:border-slate-700 dark:bg-slate-900"
     >
       {OPTIONS.map((opt) => {
         const active = lang === opt.code;
@@ -25,8 +25,8 @@ export function LanguageSwitcher() {
             aria-pressed={active}
             className={`min-w-[32px] cursor-pointer rounded-full px-2.5 py-1 text-xs font-semibold transition-all duration-150 ${
               active
-                ? 'bg-[#0047AB] text-white shadow-xs'
-                : 'text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+                ? 'bg-[#0047AB] text-white shadow-xs dark:bg-blue-600'
+                : 'text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-400'
             }`}
           >
             {opt.label}

@@ -55,8 +55,8 @@ export function SymptomTagSelector({ notes, onChangeNotes }: SymptomTagSelectorP
         onClick={() => onChangeNotes(toggleTrilingualTagInNotes(notes, tag, lang))}
         className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
           selected
-            ? 'bg-[#0047AB] text-white shadow-2xs'
-            : 'bg-white text-[#334155] ring-1 ring-[#CBD5E1] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
+            ? 'bg-[#0047AB] text-white shadow-2xs dark:bg-blue-600'
+            : 'bg-white text-[#334155] ring-1 ring-[#CBD5E1] hover:bg-[#EFF6FF] hover:text-[#0047AB] dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-blue-950/60 dark:hover:text-blue-300'
         }`}
       >
         {selected ? '✓ ' : '+ '}
@@ -66,23 +66,23 @@ export function SymptomTagSelector({ notes, onChangeNotes }: SymptomTagSelectorP
   };
 
   return (
-    <div className="mt-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+    <div className="mt-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-slate-700/80 dark:bg-slate-800/60">
       {/* 即时搜索症状标签小框 */}
       <div className="relative mb-2">
-        <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+        <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-slate-400" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('tagSearchPlaceholder')}
-          className="w-full rounded-xl border border-[#CBD5E1] bg-white py-1.5 pr-8 pl-8 text-xs text-[#0F172A] outline-none transition focus:border-[#0047AB]"
+          className="w-full rounded-xl border border-[#CBD5E1] bg-white py-1.5 pr-8 pl-8 text-xs text-[#0F172A] outline-none transition focus:border-[#0047AB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-blue-500"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
             aria-label="Clear search"
-            className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-full p-0.5 text-[#64748B] hover:bg-[#F1F5F9]"
+            className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-full p-0.5 text-[#64748B] hover:bg-[#F1F5F9] dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -101,8 +101,8 @@ export function SymptomTagSelector({ notes, onChangeNotes }: SymptomTagSelectorP
                 onClick={() => setActiveCat(cat.id)}
                 className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold whitespace-nowrap transition ${
                   active
-                    ? 'bg-[#0047AB] text-white shadow-2xs'
-                    : 'bg-white text-[#475569] ring-1 ring-[#E2E8F0] hover:text-[#0047AB]'
+                    ? 'bg-[#0047AB] text-white shadow-2xs dark:bg-blue-600'
+                    : 'bg-white text-[#475569] ring-1 ring-[#E2E8F0] hover:text-[#0047AB] dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800 dark:hover:text-blue-400'
                 }`}
               >
                 {getCategoryLabel(cat.label, lang)}
@@ -116,14 +116,14 @@ export function SymptomTagSelector({ notes, onChangeNotes }: SymptomTagSelectorP
       <div className="max-h-56 space-y-2.5 overflow-y-auto pr-1">
         {trimmedQuery ? (
           searchResults.length === 0 ? (
-            <p className="py-4 text-center text-xs text-[#64748B]">{t('tagSearchEmpty')}</p>
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-slate-400">{t('tagSearchEmpty')}</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">{searchResults.map(renderTagButton)}</div>
           )
         ) : (
           currentCategory?.subGroups.map((group) => (
             <div key={group.id}>
-              <div className="mb-1 text-[10px] font-semibold text-[#64748B]">
+              <div className="mb-1 text-[10px] font-semibold text-[#64748B] dark:text-slate-400">
                 {getCategoryLabel(group.label, lang)}
               </div>
               <div className="flex flex-wrap gap-1.5">{group.tags.map(renderTagButton)}</div>
@@ -133,7 +133,7 @@ export function SymptomTagSelector({ notes, onChangeNotes }: SymptomTagSelectorP
       </div>
 
       {selectedCount > 0 && (
-        <div className="mt-2 border-t border-[#E2E8F0] pt-1.5 text-right text-[10px] font-semibold text-[#0047AB]">
+        <div className="mt-2 border-t border-[#E2E8F0] pt-1.5 text-right text-[10px] font-semibold text-[#0047AB] dark:border-slate-700 dark:text-blue-400">
           {t('tagSelectedCountPrefix')} {selectedCount} {t('tagSelectedCountSuffix')}
         </div>
       )}

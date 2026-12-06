@@ -335,8 +335,8 @@ function SpineSvgFallback({
   });
 
   return (
-    <div className="relative flex h-[330px] w-full items-center justify-center overflow-hidden bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] sm:h-[360px] lg:h-[550px]">
-      <span className="absolute top-3 left-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-[#0047AB] shadow-xs">
+    <div className="relative flex h-[330px] w-full items-center justify-center overflow-hidden bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] sm:h-[360px] lg:h-[550px] dark:from-[#0F172A] dark:via-[#172554] dark:to-[#1E3A8A]">
+      <span className="absolute top-3 left-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-[#0047AB] shadow-xs dark:bg-slate-900/85 dark:text-blue-300">
         {tc(spineSandboxHeader.fallbackBadge)}
       </span>
       <svg viewBox="0 0 320 320" className="h-full w-full max-w-[340px]">
@@ -1334,23 +1334,23 @@ export default function Spine3DSandbox() {
     <section className="space-y-4">
       {/* 模块头部 */}
       <div className="space-y-1.5 px-1">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB]">
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
           <Sparkles className="h-3.5 w-3.5" />
           <span>{tc(spineSandboxHeader.badge)}</span>
         </div>
-        <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+        <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl dark:text-slate-100">
           {tc(spineSandboxHeader.title)}
         </h2>
-        <p className="text-sm leading-relaxed text-[#475569]">
+        <p className="text-sm leading-relaxed text-[#475569] dark:text-slate-300">
           {tc(spineSandboxHeader.subtitle)}
         </p>
       </div>
 
       {/* 一屏同框主卡片：桌面端「左 7 列 3D 解剖视窗 + 右 5 列交互与实时解说」，整体等高 550px */}
-      <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs sm:p-4">
+      <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs sm:p-4 dark:border-slate-800 dark:bg-[#111827]">
         <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
-          {/* 左侧：7 列 3D 医学解剖视窗 */}
-          <div className="relative overflow-hidden rounded-2xl border border-[#93C5FD]/70 bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] lg:col-span-7">
+          {/* 左侧：7 列 3D 医学解剖视窗（深色模式自动切换深邃医疗夜空蓝渐变） */}
+          <div className="relative overflow-hidden rounded-2xl border border-[#93C5FD]/70 bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] lg:col-span-7 dark:border-blue-900/70 dark:from-[#0F172A] dark:via-[#172554] dark:to-[#1E3A8A]">
             {/* 顶部悬浮：左上角标注开关 + 右上角 4 视角快捷胶囊 */}
             <div className="absolute top-3 right-3 left-3 z-20 flex flex-wrap items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5">
@@ -1365,8 +1365,8 @@ export default function Spine3DSandbox() {
                     )}
                     className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs backdrop-blur-md transition ${
                       showLabels
-                        ? 'bg-white/90 text-[#0047AB] ring-1 ring-[#BFDBFE] hover:bg-white'
-                        : 'bg-white/60 text-[#475569] ring-1 ring-white/50 hover:bg-white/85'
+                        ? 'bg-white/90 text-[#0047AB] ring-1 ring-[#BFDBFE] hover:bg-white dark:bg-slate-900/85 dark:text-blue-300 dark:ring-slate-700 dark:hover:bg-slate-800'
+                        : 'bg-white/60 text-[#475569] ring-1 ring-white/50 hover:bg-white/85 dark:bg-slate-900/55 dark:text-slate-400 dark:ring-slate-700/60 dark:hover:bg-slate-800'
                     }`}
                   >
                     <Tag className="h-3 w-3" />
@@ -1392,8 +1392,8 @@ export default function Spine3DSandbox() {
                       title={tc(v.label)}
                       className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs backdrop-blur-md transition ${
                         active
-                          ? 'bg-[#0047AB] text-white ring-1 ring-white/50'
-                          : 'bg-white/85 text-[#1E293B] ring-1 ring-[#BFDBFE] hover:bg-white hover:text-[#0047AB]'
+                          ? 'bg-[#0047AB] text-white ring-1 ring-white/50 dark:bg-blue-600 dark:ring-blue-400/50'
+                          : 'bg-white/85 text-[#1E293B] ring-1 ring-[#BFDBFE] hover:bg-white hover:text-[#0047AB] dark:bg-slate-900/80 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800 dark:hover:text-blue-300'
                       }`}
                     >
                       {v.id === 'free' ? (
@@ -1509,11 +1509,11 @@ export default function Spine3DSandbox() {
                     />
                   </svg>
 
-                  {/* 边缘停靠的精简半透明磨砂标签胶囊 */}
+                  {/* 边缘停靠的精简半透明磨砂标签胶囊（深色模式自动转为深色磨砂胶囊） */}
                   <div
                     ref={calloutForwardRef}
                     style={{ opacity: 0 }}
-                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#991B1B] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#991B1B] shadow-xs backdrop-blur-sm transition-opacity duration-200 dark:border-slate-700 dark:bg-slate-900/85 dark:text-red-300"
                   >
                     {tc(spineCallouts.forwardShift)}
                   </div>
@@ -1521,7 +1521,7 @@ export default function Spine3DSandbox() {
                   <div
                     ref={calloutClavicleRef}
                     style={{ opacity: 0 }}
-                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#92400E] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#92400E] shadow-xs backdrop-blur-sm transition-opacity duration-200 dark:border-slate-700 dark:bg-slate-900/85 dark:text-amber-300"
                   >
                     {tc(spineCallouts.clavicleInward)}
                   </div>
@@ -1529,7 +1529,7 @@ export default function Spine3DSandbox() {
                   <div
                     ref={calloutRibcageRef}
                     style={{ opacity: 0 }}
-                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#9A3412] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#9A3412] shadow-xs backdrop-blur-sm transition-opacity duration-200 dark:border-slate-700 dark:bg-slate-900/85 dark:text-orange-300"
                   >
                     {tc(spineCallouts.ribcageCollapse)}
                   </div>
@@ -1537,7 +1537,7 @@ export default function Spine3DSandbox() {
                   <div
                     ref={calloutLumbarRef}
                     style={{ opacity: 0 }}
-                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#991B1B] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#991B1B] shadow-xs backdrop-blur-sm transition-opacity duration-200 dark:border-slate-700 dark:bg-slate-900/85 dark:text-red-300"
                   >
                     {tc(spineCallouts.lumbarShear)}
                   </div>
@@ -1545,7 +1545,7 @@ export default function Spine3DSandbox() {
                   <div
                     ref={calloutResetRef}
                     style={{ opacity: 0 }}
-                    className="absolute -translate-y-1/2 rounded-full border border-[#BFDBFE] bg-white/90 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#0047AB] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                    className="absolute -translate-y-1/2 rounded-full border border-[#BFDBFE] bg-white/90 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#0047AB] shadow-xs backdrop-blur-sm transition-opacity duration-200 dark:border-blue-700/70 dark:bg-slate-900/90 dark:text-blue-300"
                   >
                     {tc(spineCallouts.meningealStretch)}
                   </div>
@@ -1558,8 +1558,8 @@ export default function Spine3DSandbox() {
             {/* 底部左右提示、阶段 4 重播按钮与右下角简化原理小字声明 */}
             <div className="pointer-events-none absolute right-3 bottom-2.5 left-3 z-20 flex flex-wrap items-center justify-between gap-2">
               {webglOk ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold text-[#1E293B] shadow-xs backdrop-blur-md">
-                  <MoveHorizontal className="h-3 w-3 text-[#0047AB]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold text-[#1E293B] shadow-xs backdrop-blur-md dark:bg-slate-900/80 dark:text-slate-200 dark:ring-1 dark:ring-slate-700">
+                  <MoveHorizontal className="h-3 w-3 text-[#0047AB] dark:text-blue-400" />
                   {tc(spineSandboxHeader.dragHint)}
                 </span>
               ) : (
@@ -1571,13 +1571,13 @@ export default function Spine3DSandbox() {
                   <button
                     type="button"
                     onClick={handleReplayReset}
-                    className="pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#0047AB] px-3 py-1 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/40 transition hover:bg-[#1D4ED8]"
+                    className="pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#0047AB] px-3 py-1 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/40 transition hover:bg-[#1D4ED8] dark:bg-blue-600 dark:hover:bg-blue-500"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>{tc(spineSandboxHeader.replayResetBtn)}</span>
                   </button>
                 )}
-                <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-medium text-[#334155] backdrop-blur-xs">
+                <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-medium text-[#334155] backdrop-blur-xs dark:bg-slate-900/75 dark:text-slate-300 dark:ring-1 dark:ring-slate-700/70">
                   {tc(spineSandboxHeader.demoDisclaimer)}
                 </span>
               </div>
@@ -1587,13 +1587,13 @@ export default function Spine3DSandbox() {
           {/* 右侧：5 列交互控制与实时解说面板（桌面端与左侧 550px 等高对齐） */}
           <div className="flex flex-col justify-between gap-3 lg:col-span-5 lg:h-[550px]">
             {/* 1. 顶部滑块：错位与代偿程度（0% — 100%） */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-3">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-3 dark:border-slate-800 dark:bg-slate-800/70">
               <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
-                <span className="inline-flex items-center gap-1.5 text-[#0F172A]">
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#0047AB]" />
+                <span className="inline-flex items-center gap-1.5 text-[#0F172A] dark:text-slate-100">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#0047AB] dark:text-blue-400" />
                   {tc(spineSandboxHeader.sliderLabel)}
                 </span>
-                <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0047AB]">
+                <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0047AB] dark:bg-blue-950/70 dark:text-blue-300">
                   {activeStage === 4 ? 'ABC™ Reset' : `${sliderValue}%`}
                 </span>
               </div>
@@ -1604,9 +1604,9 @@ export default function Spine3DSandbox() {
                 value={sliderValue}
                 onChange={(e) => handleSliderChange(Number(e.target.value))}
                 aria-label={tc(spineSandboxHeader.sliderLabel)}
-                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-[#DBEAFE] accent-[#0047AB]"
+                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-[#DBEAFE] accent-[#0047AB] dark:bg-slate-700 dark:accent-blue-500"
               />
-              <div className="mt-1 flex justify-between text-[10px] font-medium text-[#64748B]">
+              <div className="mt-1 flex justify-between text-[10px] font-medium text-[#64748B] dark:text-slate-400">
                 <span>0%</span>
                 <span>50%</span>
                 <span>100%</span>
@@ -1630,13 +1630,13 @@ export default function Spine3DSandbox() {
                     onClick={() => handleSelectStage(stage.id)}
                     className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition ${
                       active
-                        ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-sm ring-2 ring-[#2563EB]/20'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#93C5FD] hover:bg-[#EFF6FF]/60'
+                        ? 'border-[#0047AB] bg-[#0047AB] text-white shadow-sm ring-2 ring-[#2563EB]/20 dark:border-blue-500 dark:bg-blue-600 dark:ring-blue-500/30'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#93C5FD] hover:bg-[#EFF6FF]/60 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:border-blue-700 dark:hover:bg-slate-800'
                     }`}
                   >
                     <span
                       className={`font-mono text-[11px] font-bold ${
-                        active ? 'text-[#BFDBFE]' : 'text-[#2563EB]'
+                        active ? 'text-[#BFDBFE]' : 'text-[#2563EB] dark:text-blue-400'
                       }`}
                     >
                       {stage.shortNum}
@@ -1650,17 +1650,17 @@ export default function Spine3DSandbox() {
             </div>
 
             {/* 3. 底部实时解说高亮框（紧贴阶段按钮下方，一屏直看无需滚动） */}
-            <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 p-3.5 sm:p-4">
+            <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 p-3.5 sm:p-4 dark:border-blue-900/60 dark:bg-blue-950/35">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full bg-[#0047AB] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-[#0047AB] px-2.5 py-0.5 text-[10px] font-bold text-white dark:bg-blue-600">
                     {tc(currentStageInfo.badge)}
                   </span>
                 </div>
-                <h3 className="text-[15px] leading-snug font-bold text-[#0F172A] sm:text-base">
+                <h3 className="text-[15px] leading-snug font-bold text-[#0F172A] sm:text-base dark:text-slate-100">
                   {tc(currentStageInfo.title)}
                 </h3>
-                <p className="text-xs leading-relaxed text-[#334155]">
+                <p className="text-xs leading-relaxed text-[#334155] dark:text-slate-300">
                   {tc(currentStageInfo.description)}
                 </p>
 
@@ -1669,7 +1669,7 @@ export default function Spine3DSandbox() {
                   {currentStageInfo.symptoms.map((sym, idx) => (
                     <span
                       key={idx}
-                      className="rounded-full border border-[#BFDBFE] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB]"
+                      className="rounded-full border border-[#BFDBFE] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0047AB] dark:border-blue-800/70 dark:bg-slate-900 dark:text-blue-300"
                     >
                       {tc(sym)}
                     </span>
@@ -1677,7 +1677,7 @@ export default function Spine3DSandbox() {
                 </div>
               </div>
 
-              <p className="mt-3 rounded-xl bg-white/90 px-3 py-2 text-xs leading-relaxed font-semibold text-[#0047AB] ring-1 ring-[#DBEAFE]">
+              <p className="mt-3 rounded-xl bg-white/90 px-3 py-2 text-xs leading-relaxed font-semibold text-[#0047AB] ring-1 ring-[#DBEAFE] dark:bg-slate-900/80 dark:text-blue-300 dark:ring-blue-900/60">
                 ✦ {tc(currentStageInfo.highlightNote)}
               </p>
             </div>

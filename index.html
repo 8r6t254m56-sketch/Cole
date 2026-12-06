@@ -8,7 +8,31 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="format-detection" content="telephone=no, email=no" />
-    <meta name="theme-color" content="#0047AB" />
+    <meta name="theme-color" content="#F8FAFC" />
+
+    <!-- 首屏防闪白脚本（FOUC 防护）：在页面渲染前即检测系统深浅色与用户偏好 -->
+    <script>
+      (function () {
+        try {
+          var pref = window.localStorage.getItem('abc_studio_theme');
+          var sysDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = pref === 'dark' || (pref !== 'light' && sysDark);
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.style.colorScheme = 'dark';
+          } else {
+            root.classList.remove('dark');
+            root.style.colorScheme = 'light';
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', isDark ? '#0B1120' : '#F8FAFC');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <title>ABC™ 身体结构矫正 | Cole 谭</title>
     <meta
@@ -25,7 +49,7 @@
     />
     <meta property="og:image" content="/images/brand-logo.png" />
   </head>
-  <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#0047AB]/15 selection:text-[#0047AB]">
+  <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#0047AB]/15 selection:text-[#0047AB] dark:bg-[#0B1120] dark:text-slate-100 dark:selection:bg-blue-500/30 dark:selection:text-blue-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -7,6 +7,7 @@ import { PublicShowcase } from './components/PublicShowcase';
 import { VideoCasesView } from './components/VideoCasesView';
 import { WeChatContactModal } from './components/WeChatContactModal';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
+import { ThemeProvider } from './theme/ThemeContext';
 
 function getViewFromPath(pathname: string): AppView {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -56,7 +57,7 @@ function AppShell() {
     currentView === 'cases';
 
   return (
-    <div className="min-h-dvh bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-dvh bg-[#F8FAFC] text-[#0F172A] transition-colors duration-150 dark:bg-[#0B1120] dark:text-slate-100">
       <Navbar
         currentView={currentView}
         onNavigate={navigate}
@@ -100,9 +101,11 @@ function AppShell() {
 
 export function App() {
   return (
-    <I18nProvider>
-      <AppShell />
-    </I18nProvider>
+    <ThemeProvider>
+      <I18nProvider>
+        <AppShell />
+      </I18nProvider>
+    </ThemeProvider>
   );
 }
 
