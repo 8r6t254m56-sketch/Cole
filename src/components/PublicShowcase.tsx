@@ -93,7 +93,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 </span>
 
                 <div className="space-y-1.5">
-                  <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+                  <h1 className="text-[26px] leading-tight font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
                     {tc(studioProfile.heroTitle)}
                   </h1>
                   <p className="text-sm font-bold text-[#0047AB] sm:text-base">
@@ -174,7 +174,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
 
                 {/* 姓名、官方认证徽章与精炼简介 */}
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  <h2 className="text-base font-bold text-[#0F172A] sm:text-lg">
+                  <h2 className="text-lg font-bold text-[#0F172A] sm:text-xl">
                     {tc(practitionerProfile.name)}
                   </h2>
 
@@ -243,7 +243,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{t('axiomsBadge')}</span>
               </div>
-              <h2 className="text-xl font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
                 {tc(abcFiveLawsTitle)}
               </h2>
             </div>
@@ -265,7 +265,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                         {t('axiomPrefix')} {law.number}
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-[#0F172A] sm:text-base">
+                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
                       {tc(law.title)}
                     </h3>
                     <p className="mt-2 flex-1 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
@@ -294,7 +294,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                         {t('axiomPrefix')} {law.number}
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-[#0F172A] sm:text-base">
+                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
                       {tc(law.title)}
                     </h3>
                     <p className="mt-2 flex-1 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
@@ -309,7 +309,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           {/* 3. 为什么练肌肉、做拉伸很难持久改善体态？ */}
           <section className="space-y-4">
             <div className="px-1">
-              <h2 className="text-xl font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
                 {tc(postureTruthsHeader.title)}
               </h2>
             </div>
@@ -323,7 +323,9 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                   <span className="inline-block rounded-lg bg-[#EFF6FF] px-2.5 py-1 font-mono text-xs font-bold text-[#0047AB]">
                     {tc(truth.tag)}
                   </span>
-                  <h3 className="mt-2.5 text-base font-bold text-[#0F172A]">{tc(truth.title)}</h3>
+                  <h3 className="mt-2.5 text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                    {tc(truth.title)}
+                  </h3>
                   <p className="mt-2 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
                     {tc(truth.description)}
                   </p>
@@ -339,7 +341,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 <RefreshCcw className="h-3.5 w-3.5" />
                 <span>UNWINDING PROCESS</span>
               </div>
-              <h2 className="text-xl font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
                 {tc(unwindingContent.sectionTitle)}
               </h2>
             </div>
@@ -347,7 +349,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
             <div className="grid gap-4 md:grid-cols-2">
               {/* 顺向：损伤如何层层累积 */}
               <div className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-                <h3 className="text-sm font-bold text-[#0F172A] sm:text-base">
+                <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
                   {tc(unwindingContent.accumulationTitle)}
                 </h3>
                 <div className="mt-4 space-y-2">
@@ -378,7 +380,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                     <RefreshCcw className="h-3 w-3" />
                     Unwinding
                   </div>
-                  <h3 className="text-base font-bold text-[#0F172A]">
+                  <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
                     {tc(unwindingContent.unwindingTitle)}
                   </h3>
                   <p className="text-xs leading-relaxed text-[#334155] sm:text-[13px]">
@@ -428,7 +430,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                   <HeartHandshake className="h-3.5 w-3.5 text-[#2563EB]" />
                   {t('timelineBadge')}
                 </span>
-                <h1 className="text-xl font-bold text-[#0F172A] sm:text-2xl">
+                <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
                   {t('timelineTitle')}
                 </h1>
                 <p className="text-sm text-[#475569]">{t('timelineSubtitle')}</p>
@@ -473,7 +475,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex-1 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-base font-bold text-[#0F172A] sm:text-lg">
+                            <h2 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
                               {step.stepNumber}. {tc(step.title)}
                             </h2>
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-1 text-xs font-semibold text-[#0047AB]">
@@ -531,7 +533,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 <CalendarClock className="h-3.5 w-3.5" />
                 <span>FREQUENCY GUIDE</span>
               </div>
-              <h2 className="text-xl font-bold text-[#0F172A] sm:text-2xl">
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
                 {tc(frequencyGuideHeader.title)}
               </h2>
               <p className="text-sm text-[#475569]">{tc(frequencyGuideHeader.subtitle)}</p>
@@ -545,7 +547,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[#0F172A] sm:text-base">
+                      <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
                         {tc(item.scenario)}
                       </h3>
                       <span className="rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-bold text-[#0047AB]">
@@ -574,7 +576,9 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                 <HelpCircle className="h-3.5 w-3.5 text-[#2563EB]" />
                 {t('qaBadge')}
               </span>
-              <h1 className="text-xl font-bold text-[#0F172A] sm:text-2xl">{t('qaTitle')}</h1>
+              <h1 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+                {t('qaTitle')}
+              </h1>
               <p className="text-sm text-[#475569]">{t('qaSubtitle')}</p>
             </div>
 
@@ -680,7 +684,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                           {tc(qa.highlightTip)}
                         </span>
                       )}
-                      <div className="text-sm font-bold text-[#0F172A] sm:text-[15px]">
+                      <div className="text-[16px] leading-snug font-bold text-[#0F172A] sm:text-[17px]">
                         {tc(qa.question)}
                       </div>
                     </div>
@@ -713,7 +717,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
               {t('casesBadge')}
             </span>
-            <h1 className="mt-1.5 text-xl font-bold text-[#0F172A] sm:text-2xl">
+            <h1 className="mt-1.5 text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
               {t('casesTitle')}
             </h1>
             <p className="mt-1 text-sm text-[#475569]">{t('casesSubtitle')}</p>
@@ -754,7 +758,9 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                       </span>
                     </div>
 
-                    <h2 className="text-base font-bold text-[#0F172A]">{tc(item.title)}</h2>
+                    <h2 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                      {tc(item.title)}
+                    </h2>
 
                     <div className="flex flex-wrap gap-1.5">
                       {item.tags.map((tag, tagIdx) => (
