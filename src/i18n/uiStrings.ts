@@ -14,6 +14,7 @@ export const uiStrings = {
   navProcess: { zh: '矫正流程', en: 'Process' },
   navFaq: { zh: '常见问题', en: 'FAQ' },
   navCases: { zh: '康复案例', en: 'Cases' },
+  navVideos: { zh: '视频案例', en: 'Video Cases' },
   navArchive: { zh: '我的档案', en: 'My Records' },
   navConsult: { zh: '预约咨询', en: 'Book / WeChat' },
   navBilibiliShort: { zh: 'ABC B站', en: 'ABC Bilibili' },
@@ -104,6 +105,17 @@ export const uiStrings = {
     en: 'We are currently compiling real client before-and-after records. Feel free to message us on WeChat anytime for 1-on-1 guidance on your specific posture goals.',
   },
   labelCaseDetail: { zh: '改善详情', en: 'Clinical Progress' },
+
+  // Video Cases Section
+  videoCasesBadge: { zh: '官方 B 站实拍合集', en: 'Official Bilibili Video Library' },
+  videoCasesTitle: { zh: 'ABC™ 真实改善视频合集', en: 'ABC™ Real Recovery Video Collections' },
+  videoCasesSubtitle: {
+    zh: '以下均为 ABC™ 身体结构矫正真实实拍改善记录，点击任意分类合集即可前往哔哩哔哩观看原片。',
+    en: 'Real documented ABC™ structural improvement videos—select any symptom collection below to watch directly on Bilibili.',
+  },
+  btnGoOfficialBilibili: { zh: '前往官方 B 站主页观看全部', en: 'Watch All on Official Bilibili' },
+  videoCountUnit: { zh: '个视频', en: 'videos' },
+  watchOnBilibili: { zh: '前往 B 站观看', en: 'Watch on Bilibili' },
 
   // Footer & Contact
   footerNote: {

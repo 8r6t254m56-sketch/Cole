@@ -4,6 +4,7 @@ import { AdminPortal } from './components/AdminPortal';
 import { ClientArchive } from './components/ClientArchive';
 import { Navbar, type AppView } from './components/Navbar';
 import { PublicShowcase } from './components/PublicShowcase';
+import { VideoCasesView } from './components/VideoCasesView';
 import { WeChatContactModal } from './components/WeChatContactModal';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 
@@ -14,6 +15,7 @@ function getViewFromPath(pathname: string): AppView {
   if (clean === '/process') return 'process';
   if (clean === '/faq') return 'faq';
   if (clean === '/cases') return 'cases';
+  if (clean === '/videos') return 'videos';
   return 'about';
 }
 
@@ -65,6 +67,12 @@ function AppShell() {
         {isPublicTab && (
           <PublicShowcase
             activeTab={currentView}
+            onNavigate={navigate}
+            onOpenContact={() => setContactOpen(true)}
+          />
+        )}
+        {currentView === 'videos' && (
+          <VideoCasesView
             onNavigate={navigate}
             onOpenContact={() => setContactOpen(true)}
           />

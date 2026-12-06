@@ -3,6 +3,7 @@ import {
   ClipboardList,
   Compass,
   ExternalLink,
+  Film,
   HelpCircle,
   Lock,
   MessageCircle,
@@ -13,7 +14,7 @@ import { useI18n } from '../i18n/I18nContext';
 import type { UiStringKey } from '../i18n/uiStrings';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
-export type AppView = 'about' | 'process' | 'faq' | 'cases' | 'archive' | 'admin';
+export type AppView = 'about' | 'process' | 'faq' | 'cases' | 'videos' | 'archive' | 'admin';
 
 interface NavbarProps {
   currentView: AppView;
@@ -30,6 +31,7 @@ const MAIN_TABS: Array<{
   { view: 'process', labelKey: 'navProcess', icon: Compass },
   { view: 'faq', labelKey: 'navFaq', icon: HelpCircle },
   { view: 'cases', labelKey: 'navCases', icon: Award },
+  { view: 'videos', labelKey: 'navVideos', icon: Film },
   { view: 'archive', labelKey: 'navArchive', icon: ClipboardList },
 ];
 
