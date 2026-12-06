@@ -237,12 +237,15 @@ export function HomeScrollspyToc() {
       </aside>
 
       {/* ====================================================================
-       * 3. 手机端（< md）：顶部轻巧横向可滑动章节快速跳转条（绝不遮挡正文）
+       * 3. 手机端（< md）：顶部轻巧横向可滑动章节快速跳转条（留足上下内距，绝不裁切边框）
        * ================================================================== */}
-      <div className="sticky top-[104px] z-20 -mx-4 border-b border-[#E2E8F0]/80 bg-[#F8FAFC]/90 px-3 py-2 backdrop-blur-md md:hidden dark:border-slate-800/80 dark:bg-[#0B1120]/90">
+      <div
+        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 107px)' }}
+        className="sticky z-20 -mx-4 border-b border-[#E2E8F0]/80 bg-[#F8FAFC]/95 px-3 py-1.5 backdrop-blur-md md:hidden dark:border-slate-800/80 dark:bg-[#0B1120]/95"
+      >
         <div
           ref={mobileBarRef}
-          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+          className="no-scrollbar flex items-center gap-2 overflow-x-auto px-1 py-1.5"
           role="navigation"
           aria-label="Quick section jump"
         >
@@ -254,10 +257,10 @@ export function HomeScrollspyToc() {
                 data-toc-id={item.id}
                 type="button"
                 onClick={() => handleJump(item.id)}
-                className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition ${
+                className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
                   active
                     ? 'bg-[#0047AB] text-white shadow-2xs dark:bg-blue-600'
-                    : 'bg-white text-[#475569] ring-1 ring-[#E2E8F0] hover:text-[#0047AB] dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700/80'
+                    : 'border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#0047AB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
                 {tc(item.label)}

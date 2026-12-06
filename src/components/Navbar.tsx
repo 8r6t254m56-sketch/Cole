@@ -128,7 +128,7 @@ export function Navbar({ currentView, onNavigate, onOpenContact }: NavbarProps) 
         <div className="border-t border-[#F1F5F9] bg-[#F8FAFC]/80 dark:border-slate-800/80 dark:bg-[#0B1120]/70">
           <nav
             aria-label="Primary sections"
-            className="no-scrollbar mx-auto flex max-w-5xl items-center gap-1.5 overflow-x-auto px-3 py-2 sm:justify-center sm:gap-2 sm:px-6"
+            className="no-scrollbar mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto px-3 py-2.5 sm:justify-center sm:gap-2 sm:px-6"
           >
             {MAIN_TABS.map((tab) => {
               const Icon = tab.icon;
