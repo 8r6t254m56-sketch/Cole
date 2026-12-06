@@ -411,8 +411,8 @@ export default function Spine3DSandbox() {
       roughness: 0.22,
       metalness: 0.1,
     });
-    const shaftLen = 1.35;
-    const headLen = 0.28;
+    const shaftLen = 1.95;
+    const headLen = 0.3;
     const shaftMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(0.024, 0.024, shaftLen, 12),
       arrowMat,

@@ -195,8 +195,8 @@ export const spineCallouts = {
     en: 'Meningeal Stretch',
   },
   precisionReset: {
-    zh: '源头精准复位',
-    en: 'Root Reset',
+    zh: '向后上方矫正椎骨',
+    en: 'Posterior-Superior Reset',
   },
   chestOpened: {
     zh: '胸廓舒展打开',
