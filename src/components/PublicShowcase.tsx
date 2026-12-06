@@ -566,7 +566,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               </div>
 
               {/* 逆向：什么是康复解旋（Unwinding） */}
-              <div className="flex flex-col justify-between rounded-3xl border border-[#BFDBFE] dark:border-blue-800/60 bg-gradient-to-br from-[#EFF6FF] to-white p-5 shadow-xs">
+              <div className="flex flex-col justify-between rounded-3xl border border-[#BFDBFE] bg-gradient-to-br from-[#EFF6FF] to-white p-5 shadow-xs dark:border-blue-800/60 dark:from-blue-950/55 dark:to-[#111827]">
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0047AB] px-3 py-1 text-[11px] font-bold text-white">
                     <RefreshCcw className="h-3 w-3" />
@@ -687,7 +687,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                               </p>
                             </div>
 
-                            <div className="rounded-2xl bg-[#EFF6FF]/70 p-3 ring-1 ring-[#BFDBFE]/70">
+                            <div className="rounded-2xl bg-[#EFF6FF]/70 p-3 ring-1 ring-[#BFDBFE]/70 dark:bg-blue-950/45 dark:ring-blue-800/60">
                               <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#0047AB] dark:text-[#60A5FA]">
                                 <HeartHandshake className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
                                 {t('labelBodyFeeling')}

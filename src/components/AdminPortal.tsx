@@ -1132,7 +1132,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
               </div>
 
               {projectedStats && (
-                <div className="rounded-2xl bg-[#EFF6FF]/70 px-3.5 py-2.5 text-xs">
+                <div className="rounded-2xl bg-[#EFF6FF]/70 px-3.5 py-2.5 text-xs dark:bg-blue-950/45">
                   <div className="font-semibold text-[#0047AB] dark:text-[#60A5FA]">{t('previewAfterSave')}</div>
                   <div className="mt-1 flex flex-wrap gap-3 text-[#0F172A] dark:text-slate-100">
                     <span>
