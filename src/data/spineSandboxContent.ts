@@ -45,6 +45,7 @@ export const spineSandboxHeader = {
   backLabel: { zh: '后方（棘突）', en: 'Back (Spine)' },
   toggleLabelsOn: { zh: '隐藏标注', en: 'Hide Labels' },
   toggleLabelsOff: { zh: '显示标注', en: 'Show Labels' },
+  toggleBodyShell: { zh: '体表轮廓', en: 'Body Shell' },
   demoDisclaimer: {
     zh: '* 本模型为力学原理简化示意',
     en: '* Simplified biomechanical demo',
