@@ -52,6 +52,10 @@ export const uiStrings = {
   btnViewCertificate: { zh: '查看官方证书', en: 'View Certificate' },
   certificateModalTitle: { zh: 'ABCC 三级矫正师官方认证证书', en: 'Official ABCC Level III Practitioner Certificate' },
   certificateTapHint: { zh: '点击查看大图', en: 'Tap to zoom' },
+  comparisonBadge: { zh: '核心差异对比', en: 'Key Differences' },
+  comparisonDiffPrefix: { zh: '区别', en: 'Difference' },
+  comparisonLabelTraditional: { zh: '传统正骨', en: 'Traditional Bone-Setting' },
+  comparisonLabelAbc: { zh: 'ABC™ 结构矫正', en: 'ABC™ Structural Correction' },
   axiomsBadge: { zh: '五大基本公理', en: '5 Fundamental Axioms' },
   axiomPrefix: { zh: '公理', en: 'Axiom' },
 

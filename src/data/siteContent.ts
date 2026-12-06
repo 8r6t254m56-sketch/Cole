@@ -39,6 +39,14 @@ export interface AbcLawCard {
   description: BilingualText;
 }
 
+export interface ComparisonItem {
+  id: string;
+  number: string;
+  title: BilingualText;
+  traditional: BilingualText;
+  abcApproach: BilingualText;
+}
+
 export interface PostureTruthCard {
   id: string;
   tag: BilingualText;
@@ -197,6 +205,71 @@ export const practitionerProfile: PractitionerProfile = {
     en: 'Lead Practitioner: Cole Tan (ABC™ Certified Level 3 Practitioner)',
   },
 };
+
+/* ============================================================================
+ * 1.8 对比科普：为什么我们和「传统正骨」不一样？
+ * ========================================================================== */
+export const abcComparisonHeader = {
+  title: {
+    zh: '为什么我们和「传统正骨」不一样？',
+    en: 'Why Is ABC™ Different from Traditional Bone-Setting?',
+  },
+  subtitle: {
+    zh: '很多人一听到“骨骼矫正”，就会联想到用力扭脖子、掰腰的传统正骨。事实上，ABC™ 身体结构矫正与传统正骨在底层逻辑上截然不同：',
+    en: 'Many people hear “structural correction” and picture forceful neck twisting or back cracking. In reality, ABC™ operates on a fundamentally different biomechanical logic:',
+  },
+};
+
+export const abcComparisonItems: ComparisonItem[] = [
+  {
+    id: 'diff-1',
+    number: '01',
+    title: {
+      zh: '矫正目标不同 —— 绝不强推“保护性代偿”，只调“源头错位”',
+      en: 'Different Target — Never Force Compensations, Only Reset Root Shifts',
+    },
+    traditional: {
+      zh: '往往“哪里歪推哪里、哪里痛按哪里”。看到骨头凸出或歪斜就用力推回原位。但就像一条被双手拧紧的毛巾，中间鼓起弯曲的地方其实只是身体为了维持平衡而产生的“保护性代偿”——强行把凸起压回去，不仅没有松开两头的手，还会把扭曲转移到其他部位，导致很快反弹甚至加重损伤。',
+      en: 'Often pushes wherever a bone looks tilted or feels sore. Like pressing down the middle bulge of a tightly twisted towel without letting go of the ends, forcing protective compensations merely shifts twisting elsewhere—causing rapid rebound or deeper strain.',
+    },
+    abcApproach: {
+      zh: '我们只精准复位身体“无法自我修复的源头错位”（例如正后方没有肌肉附着、身体自己拉不回来的“向前错位”椎骨），绝不破坏身体必需的代偿保护。当源头错位被复位、结构恢复稳定后，其余的代偿扭曲身体会自己松开。',
+      en: 'We precisely reset only the root misalignments your body cannot self-correct (such as forward-shifted vertebrae with no rear muscles to pull them back)—never breaking needed compensations. Once the root stabilizes, the body naturally unwinds the rest.',
+    },
+  },
+  {
+    id: 'diff-2',
+    number: '02',
+    title: {
+      zh: '手法感受不同 —— 不靠蛮力硬掰，温和精准更安全',
+      en: 'Different Technique — Gentle, Precise & Safe Without Forceful Cracking',
+    },
+    traditional: {
+      zh: '常依赖较大的外力去旋转、硬掰僵硬的关节，刻意追求“咔咔”响声，容易让客户高度紧张，发力不当甚至可能带来额外风险。',
+      en: 'Frequently relies on heavy twisting force to crack stiff joints in pursuit of loud popping sounds—making clients tense and carrying unnecessary risk if misapplied.',
+    },
+    abcApproach: {
+      zh: '遵循严谨的工程学与生物力学原理。我们会先进行精准轻柔的硬脊膜拉伸，松解包裹脊髓与神经的深层张力，再顺应骨骼力学方向轻巧复位。整个过程干脆、温和、安全可控，绝不使用蛮力硬掰，青少年与中老年人都能安心放松地接受调整。',
+      en: 'Guided by strict engineering and biomechanics, we first perform a gentle, precise meningeal stretch to release deep spinal cord tension, then reset bones cleanly along natural leverage lines. Crisp, calm, and safe for both teens and seniors.',
+    },
+  },
+  {
+    id: 'diff-3',
+    number: '03',
+    title: {
+      zh: '处理视角不同 —— 不做局部“头痛医头”，从头到脚整体重建',
+      en: 'Different Scope — Whole-Body 3D Rebuilding, Not Local Symptom Chasing',
+    },
+    traditional: {
+      zh: '多局限于单一平面或疼痛局部（腰痛只处理腰，脖子痛只扭颈椎），忽略了身体各部位之间的力学代偿连锁反应。',
+      en: 'Usually limited to the local painful area (only working the lower back for back pain or twisting the neck for neck pain), overlooking the full-body biomechanical chain.',
+    },
+    abcApproach: {
+      zh: '人体是一个协同运作的三维整体。每次调整我们都会从头到脚（头部、脊柱、骨盆、下肢至足部）进行系统筛查与整体复位，恢复骨骼天然的杠杆支撑力。做完后无需刻意用力挺胸，身体在自然放松状态下就能轻松站直，改善效果持续且可预测。',
+      en: 'Your body works as one 3D kinetic whole. Every session screens and resets from head to toe (cranium, spine, pelvis, legs, and feet) to restore natural skeletal leverage—so you stand tall effortlessly when completely relaxed, with predictable, lasting results.',
+    },
+  },
+];
 
 /* ============================================================================
  * 2. 板块一【关于 ABC】：ABC 身体矫正的五大基本法则

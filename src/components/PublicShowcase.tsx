@@ -16,15 +16,19 @@ import {
   Lock,
   MessageCircle,
   RefreshCcw,
+  Scale,
   ShieldCheck,
   Sparkles,
   Target,
   Wrench,
   X,
+  XCircle,
   ZoomIn,
 } from 'lucide-react';
 import { useState } from 'react';
 import {
+  abcComparisonHeader,
+  abcComparisonItems,
   abcFiveLaws,
   abcFiveLawsTitle,
   frequencyGuideHeader,
@@ -233,6 +237,64 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
+            </div>
+          </section>
+
+          {/* 1.8 对比科普：为什么我们和「传统正骨」不一样？ */}
+          <section className="space-y-4">
+            <div className="space-y-1.5 px-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB]">
+                <Scale className="h-3.5 w-3.5" />
+                <span>{t('comparisonBadge')}</span>
+              </div>
+              <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] sm:text-2xl">
+                {tc(abcComparisonHeader.title)}
+              </h2>
+              <p className="text-sm leading-relaxed text-[#475569]">
+                {tc(abcComparisonHeader.subtitle)}
+              </p>
+            </div>
+
+            <div className="space-y-3.5">
+              {abcComparisonItems.map((item) => (
+                <article
+                  key={item.id}
+                  className="rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5"
+                >
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-[#0047AB] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      {t('comparisonDiffPrefix')} {item.number}
+                    </span>
+                    <h3 className="text-[17px] leading-snug font-bold text-[#0F172A] sm:text-lg">
+                      {tc(item.title)}
+                    </h3>
+                  </div>
+
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {/* 传统正骨 */}
+                    <div className="rounded-2xl bg-[#F8FAFC] p-3.5 ring-1 ring-[#E2E8F0]">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#64748B]">
+                        <XCircle className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+                        <span>{t('comparisonLabelTraditional')}</span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[#475569] sm:text-[13px]">
+                        {tc(item.traditional)}
+                      </p>
+                    </div>
+
+                    {/* ABC™ 结构矫正 */}
+                    <div className="rounded-2xl bg-[#EFF6FF]/80 p-3.5 ring-1 ring-[#BFDBFE]">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#0047AB]">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                        <span>{t('comparisonLabelAbc')}</span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[#1E293B] sm:text-[13px]">
+                        {tc(item.abcApproach)}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           </section>
 
