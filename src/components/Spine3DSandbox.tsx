@@ -437,8 +437,8 @@ export default function Spine3DSandbox() {
       roughness: 0.25,
       metalness: 0.08,
     });
-    const slipShaftLen = 1.45;
-    const slipHeadLen = 0.28;
+    const slipShaftLen = 0.95;
+    const slipHeadLen = 0.25;
     const slipShaftMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(0.024, 0.024, slipShaftLen, 12),
       slipArrowMat,
