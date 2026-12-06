@@ -401,18 +401,37 @@ export default function Spine3DSandbox() {
     const colCobalt = new THREE.Color(0x2563eb);
     const colSky = new THREE.Color(0x38bdf8);
 
-    // 阶段 4 精准复位斜后上方立体箭头（方向：斜向后上方，先将向前错位的 T6 椎骨推回原位）
+    // 阶段 4 精准复位斜后上方加粗立体箭头（从胸骨正前方外侧斜向后上方直指 T6，depthTest=false 确保正面/侧面皆清晰穿透可见）
     const resetArrowDir = new THREE.Vector3(0, 0.42, -0.91).normalize();
-    const resetArrow = new THREE.ArrowHelper(
-      resetArrowDir,
-      new THREE.Vector3(0, 0, 0),
-      1.35,
-      0x2563eb,
-      0.36,
-      0.24,
+    const resetArrowGroup = new THREE.Group();
+    const arrowMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0047ab,
+      emissiveIntensity: 0.95,
+      roughness: 0.2,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.94,
+      depthTest: false,
+    });
+    const shaftLen = 2.05;
+    const headLen = 0.56;
+    const shaftMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.068, 0.068, shaftLen, 16),
+      arrowMat,
     );
-    resetArrow.visible = false;
-    scene.add(resetArrow);
+    shaftMesh.position.y = shaftLen * 0.5;
+    shaftMesh.renderOrder = 999;
+
+    const headMesh = new THREE.Mesh(new THREE.ConeGeometry(0.21, headLen, 20), arrowMat);
+    headMesh.position.y = shaftLen + headLen * 0.5;
+    headMesh.renderOrder = 999;
+
+    resetArrowGroup.add(shaftMesh, headMesh);
+    // 将默认 +Y 朝向旋转对齐至斜后上方 resetArrowDir
+    resetArrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), resetArrowDir);
+    resetArrowGroup.visible = false;
+    scene.add(resetArrowGroup);
 
     // 使用本地 /draco/ 解码器加载真实高精度 Z-Anatomy .glb 解剖骨骼模型
     const dracoLoader = new DRACOLoader();
@@ -747,13 +766,13 @@ export default function Spine3DSandbox() {
         }
       }
 
-      // 更新阶段 4 斜后上方精准复位立体箭头（起于 T6 前下方，斜向后上方直指 T6 椎骨）
+      // 更新阶段 4 斜后上方加粗立体箭头（起点清晰伸出胸骨外侧，尖端随推送微动直指 T6 椎骨）
       const showResetArrow = sim.isResetMode && resetArrowStrength > 0.04;
-      resetArrow.visible = showResetArrow;
+      resetArrowGroup.visible = showResetArrow;
       if (showResetArrow && getMeshWorldCenter(anchorMeshes.t6, tmpWorld)) {
-        // 沿箭头反方向退后一段距离作为起点，使箭头尖端正好顶向 T6 前下方并轻微推送
-        const pushBack = 1.65 - resetArrowStrength * 0.25;
-        resetArrow.position
+        const totalLen = shaftLen + headLen;
+        const pushBack = totalLen + 0.35 - resetArrowStrength * 0.32;
+        resetArrowGroup.position
           .copy(tmpWorld)
           .addScaledVector(resetArrowDir, -pushBack);
       }
@@ -869,6 +888,9 @@ export default function Spine3DSandbox() {
       controls.removeEventListener('end', onControlEnd);
       controls.dispose();
       dracoLoader.dispose();
+      shaftMesh.geometry.dispose();
+      headMesh.geometry.dispose();
+      arrowMat.dispose();
       for (const b of boneEntries) {
         b.mesh.geometry.dispose();
         b.mat.dispose();
