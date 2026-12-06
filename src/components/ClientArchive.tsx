@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { clinicService } from '../services/clinicService';
 import { useI18n } from '../i18n/I18nContext';
 import type { ActionType, ClientWithVisits } from '../types/clinic';
+import { NoteChipsDisplay } from './NoteChipsDisplay';
 
 const CLIENT_SESSION_KEY = 'abc_client_archive_session_id';
 
@@ -286,9 +287,9 @@ export function ClientArchive() {
         </div>
 
         {client.notes && (
-          <div className="mt-4 rounded-2xl bg-[#EFF6FF]/60 px-3.5 py-2.5 text-xs leading-relaxed text-[#1E293B]">
-            <span className="font-semibold text-[#0047AB]">{t('labelBodyFocus')}：</span>
-            {convertText(client.notes)}
+          <div className="mt-4 space-y-2 rounded-2xl bg-[#F8FAFC] px-3.5 py-3 ring-1 ring-[#E2E8F0]">
+            <div className="text-xs font-semibold text-[#0047AB]">{t('labelBodyFocus')}：</div>
+            <NoteChipsDisplay notes={client.notes} />
           </div>
         )}
 
@@ -351,11 +352,11 @@ export function ClientArchive() {
                   </div>
 
                   {v.notes && (
-                    <div className="mt-2.5 rounded-xl bg-[#F8FAFC] px-3 py-2 text-xs leading-relaxed text-[#334155]">
-                      <span className="font-semibold text-[#0047AB]">
+                    <div className="mt-2.5 space-y-1.5 rounded-xl bg-[#F8FAFC] px-3 py-2.5">
+                      <div className="text-xs font-semibold text-[#0047AB]">
                         {t('labelTherapistReminder')}：
-                      </span>
-                      {convertText(v.notes)}
+                      </div>
+                      <NoteChipsDisplay notes={v.notes} compact />
                     </div>
                   )}
                 </article>

@@ -1,175 +1,443 @@
+import type { Language } from '../i18n/I18nContext';
+
 /**
  * ============================================================================
- * 管理员后台 · 客户建档与到访快捷标签配置库
+ * 管理员后台 & 客户端共享 · 120+ 临床症状与医嘱三语标签字典
  * ============================================================================
- * 可随时在此增删常用症状、体态与医嘱标签，后台弹窗会自动同步展示。
+ * - 无论管理员在简 / 繁 / EN 任一界面点选保存，客户端均按当前所选语言自动渲染对应译文。
+ * - 可随时在此扩充新词条，前后台自动生效。
  */
 
+export interface TrilingualTag {
+  id: string;
+  zhCN: string;
+  zhTW: string;
+  en: string;
+}
+
 export interface TagSubGroup {
-  groupLabel: string;
-  tags: string[];
+  id: string;
+  label: { zhCN: string; zhTW: string; en: string };
+  tags: TrilingualTag[];
 }
 
 export interface ClientTagCategory {
-  id: 'posture' | 'scoliosis' | 'pain' | 'function';
-  label: string;
+  id: 'back' | 'head_neck' | 'lumbar_pelvis' | 'limbs_nerves' | 'posture_scoliosis' | 'breath_sleep';
+  label: { zhCN: string; zhTW: string; en: string };
   subGroups: TagSubGroup[];
 }
 
-/** 新增/编辑客户档案时的 4 大分类快捷标签库 */
+const t = (id: string, zhCN: string, zhTW: string, en: string): TrilingualTag => ({
+  id,
+  zhCN,
+  zhTW,
+  en,
+});
+
 export const CLIENT_NOTE_TAG_CATEGORIES: ClientTagCategory[] = [
+  /* ==========================================================================
+   * 分类 1：背部与脊柱痛（默认展开）
+   * ======================================================================== */
   {
-    id: 'posture',
-    label: '体态失衡',
+    id: 'back',
+    label: { zhCN: '背部与脊柱痛', zhTW: '背部與脊柱痛', en: 'Back & Spine Pain' },
     subGroups: [
       {
-        groupLabel: '头颈肩',
+        id: 'back-upper',
+        label: { zhCN: '上背与胸椎上段', zhTW: '上背與胸椎上段', en: 'Upper Back & Upper Thoracic' },
         tags: [
-          '头前倾（探颈）',
-          '颈部歪斜',
-          '圆肩',
-          '驼背',
-          '富贵包',
-          '高低肩（左高）',
-          '高低肩（右高）',
-          '翼状肩胛',
+          t('b1', '上胸椎段酸痛', '上胸椎段痠痛', 'Upper Thoracic Soreness'),
+          t('b2', '大椎包处僵痛', '大椎包處僵痛', 'C7/T1 Dowager Hump Stiffness'),
+          t('b3', '肩胛骨内侧痛（膏肓痛）', '肩胛骨內側痛（膏肓痛）', 'Medial Scapular Pain'),
+          t('b4', '双侧肩胛骨缝酸胀', '雙側肩胛骨縫痠脹', 'Bilateral Interscapular Ache'),
+          t('b5', '单侧肩胛内侧刺痛', '單側肩胛內側刺痛', 'Unilateral Inner Scapula Sharp Pain'),
+          t('b6', '上背部沉重紧绷', '上背部沉重緊繃', 'Upper Back Heaviness & Tightness'),
         ],
       },
       {
-        groupLabel: '躯干与骨盆',
+        id: 'back-mid',
+        label: { zhCN: '中背与胸肋部', zhTW: '中背與胸肋部', en: 'Mid-Back & Ribcage' },
         tags: [
-          '身体中线歪斜',
-          '胸腔压迫/塌陷',
-          '肋骨外翻',
-          '骨盆前倾',
-          '骨盆后倾',
-          '骨盆侧倾/旋转',
-          '假胯宽',
+          t('b7', '中背部酸痛', '中背部痠痛', 'Mid-Back Soreness'),
+          t('b8', '中胸椎段僵硬疼痛', '中胸椎段僵硬疼痛', 'Mid-Thoracic Stiffness & Pain'),
+          t('b9', '脊柱正中按压痛', '脊柱正中按壓痛', 'Midline Spinal Tenderness'),
+          t('b10', '肋间神经痛/岔气感', '肋間神經痛/岔氣感', 'Intercostal Neuralgia / Side Stitch'),
+          t('b11', '前胸/胸骨处隐痛', '前胸/胸骨處隱痛', 'Anterior Chest / Sternum Ache'),
+          t('b12', '深呼吸时背痛/胸痛', '深呼吸時背痛/胸痛', 'Back/Chest Pain on Deep Breath'),
+          t('b13', '转身/扩胸时背部卡痛', '轉身/擴胸時背部卡痛', 'Back Catching on Twist/Chest Open'),
         ],
       },
       {
-        groupLabel: '下肢与足部',
+        id: 'back-lower',
+        label: { zhCN: '下背与胸腰段', zhTW: '下背與胸腰段', en: 'Lower Back & Thoracolumbar' },
         tags: [
-          '长短腿',
-          'X型腿',
-          'O型腿',
-          '膝超伸',
-          '扁平足/足弓塌陷',
-          '高足弓',
-          '足跟内翻/外翻',
-          '左右鞋底磨损不均',
+          t('b14', '下背部酸痛', '下背部痠痛', 'Lower Back Soreness'),
+          t('b15', '胸腰结合段（T12/L1）酸痛', '胸腰結合段（T12/L1）痠痛', 'Thoracolumbar Junction (T12/L1) Ache'),
+          t('b16', '久站下背酸胀', '久站下背痠脹', 'Lower Back Ache After Standing'),
+          t('b17', '平躺时背部悬空酸痛', '平躺時背部懸空痠痛', 'Back Arch Gap Pain Lying Flat'),
+          t('b18', '脊柱整体僵硬', '脊柱整體僵硬', 'Overall Spinal Stiffness'),
         ],
       },
     ],
   },
+
+  /* ==========================================================================
+   * 分类 2：头颈肩颌不适
+   * ======================================================================== */
   {
-    id: 'scoliosis',
-    label: '脊柱侧弯专项',
+    id: 'head_neck',
+    label: { zhCN: '头颈肩颌不适', zhTW: '頭頸肩頜不適', en: 'Head, Neck, Shoulder & Jaw' },
     subGroups: [
       {
-        groupLabel: '形态分型',
+        id: 'hn-head',
+        label: { zhCN: '头部与颌面五官', zhTW: '頭部與頜面五官', en: 'Head & TMJ' },
         tags: [
-          'C型脊柱侧弯',
-          'S型脊柱侧弯',
-          '胸椎段侧弯',
-          '腰椎段侧弯',
-          '胸腰联合段侧弯',
+          t('h1', '偏头痛', '偏頭痛', 'Migraine'),
+          t('h2', '紧张性头痛', '緊張性頭痛', 'Tension Headache'),
+          t('h3', '后脑勺/枕下肌群胀痛', '後腦勺/枕下肌群脹痛', 'Suboccipital / Back-of-Head Ache'),
+          t('h4', '头晕/头昏沉感', '頭暈/頭昏沉感', 'Dizziness / Heavy-Headedness'),
+          t('h5', '耳鸣/耳闷感', '耳鳴/耳悶感', 'Tinnitus / Ear Fullness'),
+          t('h6', '视物易疲劳/眼眶胀', '視物易疲勞/眼眶脹', 'Eye Strain / Orbital Pressure'),
+          t('h7', '颞下颌关节弹响/疼痛（TMJ）', '顳下頜關節彈響/疼痛（TMJ）', 'TMJ Clicking / Jaw Pain'),
+          t('h8', '咬合不齐/大小脸', '咬合不齊/大小臉', 'Bite Asymmetry / Facial Asymmetry'),
         ],
       },
       {
-        groupLabel: '程度与体征',
+        id: 'hn-neck',
+        label: { zhCN: '颈椎段', zhTW: '頸椎段', en: 'Cervical Spine' },
         tags: [
-          '功能性/姿势性侧弯',
-          '结构性侧弯',
-          '轻度侧弯',
-          '中重度侧弯',
-          '弯腰背部高低不平（剃刀背）',
-          '躯干三维旋转扭曲',
-          '青少年发育期侧弯',
-          '成人陈旧性侧弯',
+          t('h9', '慢性颈痛', '慢性頸痛', 'Chronic Neck Pain'),
+          t('h10', '急性落枕', '急性落枕', 'Acute Stiff Neck'),
+          t('h11', '低头颈痛加重', '低頭頸痛加重', 'Neck Pain Worse Looking Down'),
+          t('h12', '仰头/转头受限卡痛', '仰頭/轉頭受限卡痛', 'Restricted / Pinching Neck Rotation'),
+          t('h13', '颈椎曲度变直/反弓', '頸椎曲度變直/反弓', 'Loss of Cervical Curve / Reversal'),
+          t('h14', '颈椎间盘突出', '頸椎間盤突出', 'Cervical Disc Herniation'),
+          t('h15', '颈源性头晕', '頸源性頭暈', 'Cervicogenic Dizziness'),
+        ],
+      },
+      {
+        id: 'hn-shoulder',
+        label: { zhCN: '肩部', zhTW: '肩部', en: 'Shoulder' },
+        tags: [
+          t('h16', '双肩僵硬沉重', '雙肩僵硬沉重', 'Stiff & Heavy Shoulders'),
+          t('h17', '斜方肌酸胀紧张', '斜方肌痠脹緊張', 'Tight / Sore Upper Trapezius'),
+          t('h18', '肩关节举臂受限', '肩關節舉臂受限', 'Limited Shoulder Elevation'),
+          t('h19', '冻结肩/肩周炎', '五十肩/肩周炎', 'Frozen Shoulder'),
+          t('h20', '肩峰撞击/抬手痛', '肩峰撞擊/抬手痛', 'Shoulder Impingement Pain'),
+          t('h21', '肩关节弹响', '肩關節彈響', 'Shoulder Clicking / Popping'),
+          t('h22', '锁骨周边压痛', '鎖骨周邊壓痛', 'Clavicle Area Tenderness'),
         ],
       },
     ],
   },
+
+  /* ==========================================================================
+   * 分类 3：腰臀骨盆痛
+   * ======================================================================== */
   {
-    id: 'pain',
-    label: '疼痛与神经问题',
+    id: 'lumbar_pelvis',
+    label: { zhCN: '腰臀骨盆痛', zhTW: '腰臀骨盆痛', en: 'Low Back, Glute & Pelvis' },
     subGroups: [
       {
-        groupLabel: '头颈肩背',
+        id: 'lp-lumbar',
+        label: { zhCN: '腰椎与椎间盘', zhTW: '腰椎與椎間盤', en: 'Lumbar Spine & Discs' },
         tags: [
-          '慢性颈痛',
-          '频繁落枕',
-          '肩颈僵硬酸痛',
-          '偏头痛/头晕',
-          '上背部酸痛',
-          '肩周活动受限',
+          t('l1', '慢性腰痛', '慢性腰痛', 'Chronic Low Back Pain'),
+          t('l2', '急性闪腰/腰扭伤', '急性閃腰/腰扭傷', 'Acute Lumbar Sprain / Strain'),
+          t('l3', '久坐腰痛加重', '久坐腰痛加重', 'Low Back Pain Worse Sitting'),
+          t('l4', '久站/走路腰痛', '久站/走路腰痛', 'Low Back Pain Standing / Walking'),
+          t('l5', '弯腰困难/直不起腰', '彎腰困難/直不起腰', 'Difficulty Bending / Straightening'),
+          t('l6', '晨起腰部僵硬疼痛', '晨起腰部僵硬疼痛', 'Morning Lumbar Stiffness & Pain'),
+          t('l7', '腰椎间盘突出', '腰椎間盤突出', 'Lumbar Disc Herniation'),
+          t('l8', 'L3/L4突出', 'L3/L4突出', 'L3/L4 Disc Herniation'),
+          t('l9', 'L4/L5突出', 'L4/L5突出', 'L4/L5 Disc Herniation'),
+          t('l10', 'L5/S1突出', 'L5/S1突出', 'L5/S1 Disc Herniation'),
+          t('l11', '腰椎凹陷（向前错位明显）', '腰椎凹陷（向前錯位明顯）', 'Anterior Lumbar Shift / Step-off'),
+          t('l12', '腰椎滑脱', '腰椎滑脫', 'Lumbar Spondylolisthesis'),
+          t('l13', '腰椎管狭窄', '腰椎管狹窄', 'Lumbar Spinal Stenosis'),
+          t('l14', '腰肌慢性劳损', '腰肌慢性勞損', 'Chronic Lumbar Muscle Strain'),
         ],
       },
       {
-        groupLabel: '腰臀与椎间盘',
+        id: 'lp-pelvis',
+        label: { zhCN: '骶髂、臀部与骨盆', zhTW: '骶髂、臀部與骨盆', en: 'SI Joint, Glute & Pelvis' },
         tags: [
-          '慢性腰痛',
-          '急性闪腰/扭伤',
-          '久坐腰痛加重',
-          '腰椎间盘突出',
-          'L4/L5突出',
-          'L5/S1突出',
-          '腰椎滑脱/凹陷',
-          '产后腰痛/骨盆痛',
-          '骶髂关节痛',
-        ],
-      },
-      {
-        groupLabel: '神经放射与四肢',
-        tags: [
-          '坐骨神经痛',
-          '臀部放射痛',
-          '下肢发麻/无力',
-          '手臂/手指发麻',
-          '膝关节痛',
-          '踝关节习惯性崴脚',
-          '足底筋膜痛',
+          t('l15', '骶髂关节痛（单侧/双侧）', '薦髂關節痛（單側/雙側）', 'SI Joint Pain (Uni/Bilateral)'),
+          t('l16', '尾骨痛（坐硬凳痛）', '尾骨痛（坐硬凳痛）', 'Tailbone / Coccyx Pain'),
+          t('l17', '臀部深层酸痛', '臀部深層痠痛', 'Deep Gluteal Ache'),
+          t('l18', '梨状肌综合征', '梨狀肌症候群', 'Piriformis Syndrome'),
+          t('l19', '腹股沟酸痛/卡压感', '腹股溝痠痛/卡壓感', 'Groin Ache / Hip Pinching'),
+          t('l20', '髋关节弹响/活动受限', '髖關節彈響/活動受限', 'Snapping / Restricted Hip'),
+          t('l21', '耻骨联合痛', '恥骨聯合痛', 'Pubic Symphysis Pain'),
+          t('l22', '产后腰痛/骨盆痛', '產後腰痛/骨盆痛', 'Postpartum Low Back / Pelvic Pain'),
         ],
       },
     ],
   },
+
+  /* ==========================================================================
+   * 分类 4：四肢关节与神经麻木
+   * ======================================================================== */
   {
-    id: 'function',
-    label: '睡眠与运动功能',
+    id: 'limbs_nerves',
+    label: { zhCN: '四肢关节与神经麻木', zhTW: '四肢關節與神經發麻', en: 'Limbs, Joints & Numbness' },
     subGroups: [
       {
-        groupLabel: '呼吸与睡眠',
+        id: 'ln-nerves',
+        label: { zhCN: '神经放射与麻木无力', zhTW: '神經放射與發麻無力', en: 'Radiculopathy & Numbness' },
         tags: [
-          '呼吸短浅/胸闷',
-          '无法自然平躺睡觉',
-          '入睡困难/频繁翻身',
-          '睡醒腰酸颈痛',
-          '睡醒手麻',
+          t('n1', '坐骨神经痛', '坐骨神經痛', 'Sciatica'),
+          t('n2', '左侧臀腿放射痛', '左側臀腿放射痛', 'Left Glute-to-Leg Radiating Pain'),
+          t('n3', '右侧臀腿放射痛', '右側臀腿放射痛', 'Right Glute-to-Leg Radiating Pain'),
+          t('n4', '大腿后侧/外侧牵拉痛', '大腿後側/外側牽拉痛', 'Posterior/Lateral Thigh Pulling Pain'),
+          t('n5', '小腿肚酸胀抽筋', '小腿肚痠脹抽筋', 'Calf Tightness & Cramping'),
+          t('n6', '下肢发麻/过电感', '下肢發麻/過電感', 'Leg Numbness / Tingling'),
+          t('n7', '脚背/脚趾发麻', '腳背/腳趾發麻', 'Dorsal Foot / Toe Numbness'),
+          t('n8', '下肢发力弱/踩棉花感', '下肢發力弱/踩棉花感', 'Leg Weakness / Unsteady Footing'),
+          t('n9', '手臂放射痛', '手臂放射痛', 'Arm Radiating Pain'),
+          t('n10', '手指发麻（拇指/食指/小指）', '手指發麻（拇指/食指/小指）', 'Finger Numbness / Tingling'),
+          t('n11', '夜间睡觉手麻醒', '夜間睡覺手麻醒', 'Nocturnal Hand Numbness'),
         ],
       },
       {
-        groupLabel: '日常与运动表现',
+        id: 'ln-upper',
+        label: { zhCN: '上肢关节', zhTW: '上肢關節', en: 'Upper Extremity Joints' },
         tags: [
-          '久坐易疲劳',
-          '弯腰/转身活动受限',
-          '陈旧性运动损伤',
-          '术后遗留不适',
-          '核心不稳/发力受限',
+          t('n12', '网球肘（肘外侧痛）', '網球肘（肘外側痛）', 'Tennis Elbow (Lateral Epicondylitis)'),
+          t('n13', '高尔夫球肘（肘内侧痛）', '高爾夫球肘（肘內側痛）', 'Golfer’s Elbow (Medial Epicondylitis)'),
+          t('n14', '手腕腱鞘炎/撑地痛', '手腕腱鞘炎/撐地痛', 'Wrist Tendinitis / Weight-Bearing Pain'),
+          t('n15', '手指关节僵痛', '手指關節僵痛', 'Finger Joint Stiffness & Pain'),
+        ],
+      },
+      {
+        id: 'ln-lower',
+        label: { zhCN: '下肢与足踝关节', zhTW: '下肢與足踝關節', en: 'Lower Extremity & Foot' },
+        tags: [
+          t('n16', '膝关节前侧痛（上下楼痛）', '膝關節前側痛（上下樓痛）', 'Anterior Knee Pain (Stairs)'),
+          t('n17', '膝关节内侧/外侧痛', '膝關節內側/外側痛', 'Medial / Lateral Knee Pain'),
+          t('n18', '蹲起膝盖弹响/卡顿', '蹲起膝蓋彈響/卡頓', 'Knee Clicking / Catching on Squat'),
+          t('n19', '半月板/韧带旧伤不适', '半月板/韌帶舊傷不適', 'Old Meniscus / Ligament Injury Ache'),
+          t('n20', '胫骨前肌痛', '脛骨前肌痛', 'Shin Splints / Anterior Tibialis Pain'),
+          t('n21', '跟腱炎/脚后跟痛', '阿基里斯腱炎/腳後跟痛', 'Achilles Tendinitis / Heel Pain'),
+          t('n22', '足底筋膜炎（晨起下地痛）', '足底筋膜炎（晨起下地痛）', 'Plantar Fasciitis (Morning Heel Pain)'),
+          t('n23', '踝关节习惯性崴脚/不稳', '踝關節習慣性扭傷/不穩', 'Chronic Ankle Instability / Sprains'),
+          t('n24', '大脚趾拇外翻痛', '大腳趾拇趾外翻痛', 'Hallux Valgus / Bunion Pain'),
+        ],
+      },
+    ],
+  },
+
+  /* ==========================================================================
+   * 分类 5：体态与侧弯专项
+   * ======================================================================== */
+  {
+    id: 'posture_scoliosis',
+    label: { zhCN: '体态与侧弯专项', zhTW: '體態與側彎專項', en: 'Posture & Scoliosis' },
+    subGroups: [
+      {
+        id: 'ps-upper',
+        label: { zhCN: '头颈肩胸体态', zhTW: '頭頸肩胸體態', en: 'Upper Body Posture' },
+        tags: [
+          t('p1', '头前倾（探颈）', '頭前傾（烏龜頸）', 'Forward Head Posture'),
+          t('p2', '头部习惯性歪斜', '頭部習慣性歪斜', 'Habitual Head Tilt'),
+          t('p3', '圆肩驼背', '圓肩駝背', 'Rounded Shoulders & Kyphosis'),
+          t('p4', '富贵包', '富貴包', 'Dowager’s Hump'),
+          t('p5', '高低肩（左高）', '高低肩（左高）', 'Uneven Shoulders (Left High)'),
+          t('p6', '高低肩（右高）', '高低肩（右高）', 'Uneven Shoulders (Right High)'),
+          t('p7', '翼状肩胛', '翼狀肩胛', 'Winged Scapula'),
+          t('p8', '胸腔塌陷/打不开', '胸腔塌陷/打不開', 'Collapsed Ribcage / Tight Chest'),
+          t('p9', '肋骨外翻', '肋骨外翻', 'Rib Flare'),
+          t('p10', '躯干左右旋转不对称', '軀幹左右旋轉不對稱', 'Torso Rotational Asymmetry'),
+        ],
+      },
+      {
+        id: 'ps-lower',
+        label: { zhCN: '腰盆腿足体态', zhTW: '腰盆腿足體態', en: 'Pelvis, Legs & Feet' },
+        tags: [
+          t('p11', '身体中线明显歪斜', '身體中線明顯歪斜', 'Visible Midline Shift'),
+          t('p12', '骨盆前倾', '骨盆前傾', 'Anterior Pelvic Tilt'),
+          t('p13', '骨盆后倾', '骨盆後傾', 'Posterior Pelvic Tilt'),
+          t('p14', '骨盆侧倾/旋转', '骨盆側傾/旋轉', 'Pelvic Obliquity / Rotation'),
+          t('p15', '假胯宽', '假胯寬', 'Lateral Hip Prominence'),
+          t('p16', '功能性长短腿', '功能性長短腿', 'Functional Leg Length Discrepancy'),
+          t('p17', '结构性长短腿', '結構性長短腿', 'Structural Leg Length Discrepancy'),
+          t('p18', 'X型腿', 'X型腿', 'Knock Knees (Genu Valgum)'),
+          t('p19', 'O型腿', 'O型腿', 'Bowlegs (Genu Varum)'),
+          t('p20', '膝超伸', '膝超伸', 'Knee Hyperextension'),
+          t('p21', '扁平足/足弓塌陷', '扁平足/足弓塌陷', 'Flat Feet / Fallen Arches'),
+          t('p22', '高足弓', '高足弓', 'High Arches'),
+          t('p23', '足跟内外翻', '足跟內外翻', 'Heel Inversion / Eversion'),
+          t('p24', '左右鞋底磨损严重不均', '左右鞋底磨損嚴重不均', 'Uneven Shoe Sole Wear'),
+        ],
+      },
+      {
+        id: 'ps-scoliosis',
+        label: { zhCN: '脊柱侧弯分型', zhTW: '脊柱側彎分型', en: 'Scoliosis Patterns' },
+        tags: [
+          t('p25', 'C型脊柱侧弯', 'C型脊柱側彎', 'C-Shaped Scoliosis'),
+          t('p26', 'S型脊柱侧弯', 'S型脊柱側彎', 'S-Shaped Scoliosis'),
+          t('p27', '胸椎段侧弯', '胸椎段側彎', 'Thoracic Scoliosis'),
+          t('p28', '腰椎段侧弯', '腰椎段側彎', 'Lumbar Scoliosis'),
+          t('p29', '胸腰联合段侧弯', '胸腰聯合段側彎', 'Thoracolumbar Scoliosis'),
+          t('p30', '弯腰剃刀背（背部高低隆起）', '彎腰剃刀背（背部高低隆起）', 'Rib Hump on Forward Bend'),
+          t('p31', '青少年发育期侧弯', '青少年發育期側彎', 'Adolescent Scoliosis'),
+          t('p32', '成人陈旧性侧弯', '成人陳舊性側彎', 'Adult Chronic Scoliosis'),
+        ],
+      },
+    ],
+  },
+
+  /* ==========================================================================
+   * 分类 6：呼吸睡眠与全身不适
+   * ======================================================================== */
+  {
+    id: 'breath_sleep',
+    label: { zhCN: '呼吸睡眠与全身不适', zhTW: '呼吸睡眠與全身不適', en: 'Breathing, Sleep & Systemic' },
+    subGroups: [
+      {
+        id: 'bs-breath',
+        label: { zhCN: '呼吸与心肺空间', zhTW: '呼吸與心肺空間', en: 'Breathing & Chest Space' },
+        tags: [
+          t('s1', '呼吸短浅/吸气吸不满', '呼吸短淺/吸氣吸不滿', 'Shallow Breathing / Air Hunger'),
+          t('s2', '常感胸闷气短/爱叹气', '常感胸悶氣短/愛嘆氣', 'Chest Tightness / Frequent Sighing'),
+          t('s3', '仰卧胸口压迫感', '仰臥胸口壓迫感', 'Chest Compression Lying Supine'),
+        ],
+      },
+      {
+        id: 'bs-sleep',
+        label: { zhCN: '睡眠问题', zhTW: '睡眠問題', en: 'Sleep Issues' },
+        tags: [
+          t('s4', '无法自然平躺睡觉', '無法自然平躺睡覺', 'Unable to Lie Flat Comfortably'),
+          t('s5', '入睡困难', '入睡困難', 'Difficulty Falling Asleep'),
+          t('s6', '夜间频繁翻身找姿势', '夜間頻繁翻身找姿勢', 'Frequent Tossing & Turning'),
+          t('s7', '睡醒腰酸背痛颈僵', '睡醒腰痠背痛頸僵', 'Waking Up Sore & Stiff'),
+          t('s8', '多梦易醒/睡眠浅', '多夢易醒/睡眠淺', 'Light / Fragmented Sleep'),
+        ],
+      },
+      {
+        id: 'bs-systemic',
+        label: { zhCN: '全身机能与其它', zhTW: '全身機能與其它', en: 'Systemic & History' },
+        tags: [
+          t('s9', '久坐极易疲劳犯困', '久坐極易疲勞犯睏', 'Rapid Fatigue Sitting'),
+          t('s10', '慢性全身乏力感', '慢性全身乏力感', 'Chronic Low Energy / Fatigue'),
+          t('s11', '结构性胃胀/消化不良', '結構性胃脹/消化不良', 'Structural Bloating / Indigestion'),
+          t('s12', '生理期痛经伴严重腰酸', '生理期經痛伴嚴重腰痠', 'Menstrual Cramps with Low Back Ache'),
+          t('s13', '陈旧性运动损伤后遗症', '陳舊性運動損傷後遺症', 'Old Sports Injury Sequelae'),
+          t('s14', '跌倒/外伤史', '跌倒/外傷史', 'History of Falls / Trauma'),
+          t('s15', '脊柱或骨科术后遗留不适', '脊柱或骨科術後遺留不適', 'Post-Surgical Residual Discomfort'),
         ],
       },
     ],
   },
 ];
 
-/** 快捷录入到访记录时的常用医嘱标签 */
-export const VISIT_QUICK_NOTE_TAGS: string[] = [
-  '呼吸明显变深',
-  '中线回正',
-  '胸腔打开',
-  '出现轻微解旋反应（属正常恢复）',
-  '叮嘱加用楔形坐垫',
-  '叮嘱禁跷二郎腿/软沙发',
-  '叮嘱浴巾法重测枕头高度',
-  '已协助检查鞋子/加足跟垫',
+/** 快捷录入到访记录时的常用医嘱三语标签 */
+export const VISIT_QUICK_NOTE_TAGS: TrilingualTag[] = [
+  t('v1', '呼吸明显变深', '呼吸明顯變深', 'Noticeably Deeper Breathing'),
+  t('v2', '中线回正', '中線回正', 'Midline Re-Centered'),
+  t('v3', '胸腔打开', '胸腔打開', 'Ribcage Opened Up'),
+  t('v4', '出现轻微解旋反应（属正常恢复）', '出現輕微解旋反應（屬正常恢復）', 'Mild Unwinding Response (Normal Recovery)'),
+  t('v5', '叮嘱加用楔形坐垫', '叮囑加用楔形坐墊', 'Advised Wedge Seat Cushion'),
+  t('v6', '叮嘱禁跷二郎腿/软沙发', '叮囑禁翹二郎腿/軟沙發', 'Avoid Leg-Crossing & Soft Sofas'),
+  t('v7', '叮嘱浴巾法重测枕头高度', '叮囑浴巾法重測枕頭高度', 'Re-Test Pillow Height with Towel'),
+  t('v8', '已协助检查鞋子/加足跟垫', '已協助檢查鞋子/加足跟墊', 'Checked Shoes / Added Heel Lift'),
 ];
+
+/** 兼容系统自动生成的初始记录与早期简短标签 */
+const SYSTEM_COMPAT_TAGS: TrilingualTag[] = [
+  t('sys1', '首次单次体验消费', '首次單次體驗消費', 'Initial Single Trial Session'),
+  t('sys2', '第 1 次结构矫正', '第 1 次結構矯正', '1st Structural Correction Session'),
+  t('sys3', '初始购课建档', '初始購課建檔', 'Initial Package Onboarding'),
+  t('sys4', '圆肩', '圓肩', 'Rounded Shoulders'),
+  t('sys5', '驼背', '駝背', 'Kyphosis / Hunchback'),
+  t('sys6', '颈部歪斜', '頸部歪斜', 'Neck Tilt'),
+  t('sys7', '身体中线歪斜', '身體中線歪斜', 'Midline Shift'),
+  t('sys8', '胸腔压迫/塌陷', '胸腔壓迫/塌陷', 'Collapsed Ribcage'),
+  t('sys9', '长短腿', '長短腿', 'Leg Length Discrepancy'),
+];
+
+export const ALL_KNOWN_TAGS: TrilingualTag[] = [
+  ...CLIENT_NOTE_TAG_CATEGORIES.flatMap((cat) => cat.subGroups.flatMap((g) => g.tags)),
+  ...VISIT_QUICK_NOTE_TAGS,
+  ...SYSTEM_COMPAT_TAGS,
+];
+
+function normKey(s: string): string {
+  return s.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+const TAG_LOOKUP_MAP = new Map<string, TrilingualTag>();
+for (const item of ALL_KNOWN_TAGS) {
+  TAG_LOOKUP_MAP.set(normKey(item.zhCN), item);
+  TAG_LOOKUP_MAP.set(normKey(item.zhTW), item);
+  TAG_LOOKUP_MAP.set(normKey(item.en), item);
+}
+
+export function getTagLabel(tag: TrilingualTag, lang: Language): string {
+  if (lang === 'en') return tag.en;
+  if (lang === 'zh-TW') return tag.zhTW;
+  return tag.zhCN;
+}
+
+export function getCategoryLabel(
+  label: { zhCN: string; zhTW: string; en: string },
+  lang: Language,
+): string {
+  if (lang === 'en') return label.en;
+  if (lang === 'zh-TW') return label.zhTW;
+  return label.zhCN;
+}
+
+export function matchKnownTag(token: string): TrilingualTag | undefined {
+  return TAG_LOOKUP_MAP.get(normKey(token));
+}
+
+export function splitNoteTokens(text: string): string[] {
+  return text
+    .split(/[、,，;；]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** 判断某标签（无论当初是用简/繁/英哪一种语言存的）是否已存在于备注中 */
+export function isTagSelectedInNotes(notes: string, tag: TrilingualTag): boolean {
+  const tokens = splitNoteTokens(notes);
+  return tokens.some((tok) => matchKnownTag(tok)?.id === tag.id);
+}
+
+/** 切换标签选中态（兼容跨语言去重与移除，不破坏手写自由文本） */
+export function toggleTrilingualTagInNotes(
+  notes: string,
+  tag: TrilingualTag,
+  lang: Language,
+): string {
+  const tokens = splitNoteTokens(notes);
+  const existingIdx = tokens.findIndex((tok) => matchKnownTag(tok)?.id === tag.id);
+  if (existingIdx >= 0) {
+    tokens.splice(existingIdx, 1);
+  } else {
+    tokens.push(getTagLabel(tag, lang));
+  }
+  return tokens.join('、');
+}
+
+export interface ParsedNoteChip {
+  text: string;
+  isTag: boolean;
+}
+
+/** 将客户或到访的 notes 文本拆分为「已翻译标准胶囊标签 + 手写自由文本」 */
+export function parseNotesForDisplay(
+  notes: string,
+  lang: Language,
+  fallbackConvert: (s: string) => string,
+): ParsedNoteChip[] {
+  const tokens = splitNoteTokens(notes);
+  return tokens.map((tok) => {
+    const matched = matchKnownTag(tok);
+    if (matched) {
+      return { text: getTagLabel(matched, lang), isTag: true };
+    }
+    return { text: fallbackConvert(tok), isTag: false };
+  });
+}

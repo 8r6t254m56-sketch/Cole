@@ -276,6 +276,10 @@ export const uiStrings = {
   visitOrdinalSuffix: { zh: '次', en: '' },
   toggleSideHint: { zh: '点击切换左/右', en: 'Tap to switch L/R' },
   autoPreselectedHint: { zh: '已自动预选上次崩塌侧，若解旋切换请轻点另一侧', en: 'Pre-filled with last session side; tap to flip if unwound' },
+  tagSearchPlaceholder: { zh: '搜索症状标签（如：胸椎、麻、膝 / neck）', en: 'Search symptom tags (e.g. thoracic, numb, knee)...' },
+  tagSearchEmpty: { zh: '未找到匹配标签，可直接在上方输入框手写补充', en: 'No matching tag—type directly in the notes box above' },
+  tagSelectedCountPrefix: { zh: '已选', en: 'Selected:' },
+  tagSelectedCountSuffix: { zh: '项症状标签', en: 'tag(s)' },
 } as const;
 
 export type UiStringKey = keyof typeof uiStrings;

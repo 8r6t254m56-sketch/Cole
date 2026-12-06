@@ -18,9 +18,10 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  CLIENT_NOTE_TAG_CATEGORIES,
+  getTagLabel,
+  isTagSelectedInNotes,
+  toggleTrilingualTagInNotes,
   VISIT_QUICK_NOTE_TAGS,
-  type ClientTagCategory,
 } from '../data/adminQuickTags';
 import { useI18n } from '../i18n/I18nContext';
 import {
@@ -36,38 +37,18 @@ import type {
   CurrencyCode,
   InitialPurchaseMode,
 } from '../types/clinic';
+import { NoteChipsDisplay } from './NoteChipsDisplay';
+import { SymptomTagSelector } from './SymptomTagSelector';
 
 const ADMIN_SESSION_KEY = 'abc_admin_unlocked_v1';
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD?.trim() || 'ts167018';
-
-function splitNoteTokens(text: string): string[] {
-  return text
-    .split(/[、,，;；]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function toggleTagInText(current: string, tag: string): string {
-  const tokens = splitNoteTokens(current);
-  const existsIdx = tokens.findIndex((item) => item === tag);
-  if (existsIdx >= 0) {
-    tokens.splice(existsIdx, 1);
-  } else {
-    tokens.push(tag);
-  }
-  return tokens.join('、');
-}
-
-function hasTagInText(current: string, tag: string): boolean {
-  return splitNoteTokens(current).includes(tag);
-}
 
 interface AdminPortalProps {
   onBackToSite: () => void;
 }
 
 export function AdminPortal({ onBackToSite }: AdminPortalProps) {
-  const { t, convertText, formatCurrency } = useI18n();
+  const { lang, t, convertText, formatCurrency } = useI18n();
   const isCloud = clinicService.isCloudMode();
 
   const [unlocked, setUnlocked] = useState<boolean>(() => {
@@ -97,7 +78,6 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   const [newDeductFirstToday, setNewDeductFirstToday] = useState(true);
   const [newInitSide, setNewInitSide] = useState<BreakdownSide>(null);
   const [newNotes, setNewNotes] = useState('');
-  const [activeTagCat, setActiveTagCat] = useState<ClientTagCategory['id']>('posture');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -106,7 +86,6 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   const [editPhone, setEditPhone] = useState('');
   const [editInitSide, setEditInitSide] = useState<BreakdownSide>(null);
   const [editNotes, setEditNotes] = useState('');
-  const [editTagCat, setEditTagCat] = useState<ClientTagCategory['id']>('posture');
 
   const [recordDate, setRecordDate] = useState(getTodayDateString());
   const [recordAction, setRecordAction] = useState<ActionType>('deduct');
@@ -193,7 +172,6 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
     setEditPhone(client.phone);
     setEditInitSide(client.initialBreakdownSide);
     setEditNotes(client.notes);
-    setEditTagCat('posture');
     setFormError('');
   };
 
@@ -630,9 +608,9 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 </div>
 
                 {client.notes && (
-                  <p className="mt-2.5 line-clamp-2 text-xs text-[#475569]">
-                    {convertText(client.notes)}
-                  </p>
+                  <div className="mt-2.5">
+                    <NoteChipsDisplay notes={client.notes} compact />
+                  </div>
                 )}
               </div>
 
@@ -906,65 +884,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
                   />
 
-                  {/* 分类快捷点选标签区 */}
-                  <div className="mt-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                    {/* 横向 4 大分类切换栏 */}
-                    <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-2">
-                      {CLIENT_NOTE_TAG_CATEGORIES.map((cat) => {
-                        const active = activeTagCat === cat.id;
-                        return (
-                          <button
-                            key={cat.id}
-                            type="button"
-                            onClick={() => setActiveTagCat(cat.id)}
-                            className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold whitespace-nowrap transition ${
-                              active
-                                ? 'bg-[#0047AB] text-white shadow-2xs'
-                                : 'bg-white text-[#475569] ring-1 ring-[#E2E8F0] hover:text-[#0047AB]'
-                            }`}
-                          >
-                            {convertText(cat.label)}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* 当前分类下的子分组与快捷胶囊标签 */}
-                    <div className="space-y-2.5 pt-1">
-                      {CLIENT_NOTE_TAG_CATEGORIES.find((c) => c.id === activeTagCat)?.subGroups.map(
-                        (group) => (
-                          <div key={group.groupLabel}>
-                            <div className="mb-1 text-[10px] font-semibold text-[#64748B]">
-                              {convertText(group.groupLabel)}
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {group.tags.map((rawTag) => {
-                                const displayTag = convertText(rawTag);
-                                const selected = hasTagInText(newNotes, displayTag);
-                                return (
-                                  <button
-                                    key={rawTag}
-                                    type="button"
-                                    onClick={() =>
-                                      setNewNotes((prev) => toggleTagInText(prev, displayTag))
-                                    }
-                                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
-                                      selected
-                                        ? 'bg-[#0047AB] text-white shadow-2xs'
-                                        : 'bg-white text-[#334155] ring-1 ring-[#CBD5E1] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
-                                    }`}
-                                  >
-                                    {selected ? '✓ ' : '+ '}
-                                    {displayTag}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ),
-                      )}
-                    </div>
-                  </div>
+                  <SymptomTagSelector notes={newNotes} onChangeNotes={setNewNotes} />
                 </div>
 
                 {formError && (
@@ -1187,15 +1107,15 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                 />
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] text-[#64748B]">{t('quickTagsLabel')}</span>
-                  {VISIT_QUICK_NOTE_TAGS.map((rawTag) => {
-                    const displayTag = convertText(rawTag);
-                    const selected = hasTagInText(recordNotes, displayTag);
+                  {VISIT_QUICK_NOTE_TAGS.map((tag) => {
+                    const displayTag = getTagLabel(tag, lang);
+                    const selected = isTagSelectedInNotes(recordNotes, tag);
                     return (
                       <button
-                        key={rawTag}
+                        key={tag.id}
                         type="button"
                         onClick={() =>
-                          setRecordNotes((prev) => toggleTagInText(prev, displayTag))
+                          setRecordNotes((prev) => toggleTrilingualTagInNotes(prev, tag, lang))
                         }
                         className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                           selected
@@ -1392,9 +1312,9 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                         </div>
 
                         {v.notes && (
-                          <p className="mt-1.5 leading-relaxed text-[#475569]">
-                            {convertText(v.notes)}
-                          </p>
+                          <div className="mt-2">
+                            <NoteChipsDisplay notes={v.notes} compact />
+                          </div>
                         )}
                       </div>
                     );
@@ -1518,62 +1438,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     className="w-full rounded-2xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB]"
                   />
 
-                  <div className="mt-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                    <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-2">
-                      {CLIENT_NOTE_TAG_CATEGORIES.map((cat) => {
-                        const active = editTagCat === cat.id;
-                        return (
-                          <button
-                            key={cat.id}
-                            type="button"
-                            onClick={() => setEditTagCat(cat.id)}
-                            className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold whitespace-nowrap transition ${
-                              active
-                                ? 'bg-[#0047AB] text-white shadow-2xs'
-                                : 'bg-white text-[#475569] ring-1 ring-[#E2E8F0] hover:text-[#0047AB]'
-                            }`}
-                          >
-                            {convertText(cat.label)}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="space-y-2.5 pt-1">
-                      {CLIENT_NOTE_TAG_CATEGORIES.find((c) => c.id === editTagCat)?.subGroups.map(
-                        (group) => (
-                          <div key={group.groupLabel}>
-                            <div className="mb-1 text-[10px] font-semibold text-[#64748B]">
-                              {convertText(group.groupLabel)}
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {group.tags.map((rawTag) => {
-                                const displayTag = convertText(rawTag);
-                                const selected = hasTagInText(editNotes, displayTag);
-                                return (
-                                  <button
-                                    key={rawTag}
-                                    type="button"
-                                    onClick={() =>
-                                      setEditNotes((prev) => toggleTagInText(prev, displayTag))
-                                    }
-                                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
-                                      selected
-                                        ? 'bg-[#0047AB] text-white shadow-2xs'
-                                        : 'bg-white text-[#334155] ring-1 ring-[#CBD5E1] hover:bg-[#EFF6FF] hover:text-[#0047AB]'
-                                    }`}
-                                  >
-                                    {selected ? '✓ ' : '+ '}
-                                    {displayTag}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ),
-                      )}
-                    </div>
-                  </div>
+                  <SymptomTagSelector notes={editNotes} onChangeNotes={setEditNotes} />
                 </div>
 
                 {formError && (
