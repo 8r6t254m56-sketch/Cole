@@ -10,7 +10,7 @@ export interface HomeTocItem {
 
 // 严格按主页【关于 ABC】自上而下的真实模块顺序排列，确保滑动指示条顺滑递增
 export const HOME_TOC_ITEMS: HomeTocItem[] = [
-  { id: 'hero', label: { zh: '品牌简介', en: 'Overview' } },
+  { id: 'hero', label: { zh: 'ABC 简介', en: 'About ABC' } },
   { id: 'practitioner', label: { zh: '康复师介绍', en: 'Practitioner' } },
   { id: 'scope', label: { zh: '调理范围', en: 'What We Treat' } },
   { id: 'vs-traditional', label: { zh: '与正骨区别', en: 'vs. Bone-Setting' } },
@@ -201,7 +201,7 @@ export function HomeScrollspyToc() {
             })}
           </button>
         ) : (
-          <div className="w-[164px] rounded-2xl border border-[#CBD5E1] bg-white/92 px-3 py-3 shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/90">
+          <div className="w-fit min-w-[124px] rounded-2xl border border-[#CBD5E1] bg-white/92 px-2.5 py-2.5 shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/90">
             <div className="mb-1.5 flex items-center justify-between px-1 text-[10px] font-bold tracking-wide text-[#64748B] dark:text-slate-400">
               <span className="inline-flex items-center gap-1">
                 <List className="h-3 w-3 text-[#0047AB] dark:text-blue-400" />
