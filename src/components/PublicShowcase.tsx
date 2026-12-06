@@ -28,7 +28,7 @@ import {
   Zap,
   ZoomIn,
 } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   abcComparisonHeader,
   abcComparisonItems,
@@ -52,6 +52,25 @@ import {
 import { useI18n } from '../i18n/I18nContext';
 import { HeroAlignmentIllustration, TimelineStepIllustration } from './MedicalIllustrations';
 import type { AppView } from './Navbar';
+
+const Spine3DSandbox = lazy(() => import('./Spine3DSandbox'));
+
+function SpineSandboxSkeleton() {
+  return (
+    <section className="space-y-4">
+      <div className="space-y-2 px-1">
+        <div className="h-3.5 w-44 animate-pulse rounded-full bg-[#DBEAFE]" />
+        <div className="h-7 w-64 animate-pulse rounded-xl bg-[#E2E8F0]" />
+      </div>
+      <div className="rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5">
+        <div className="flex h-[370px] w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#0B162C] via-[#0F2447] to-[#102A56] text-[#BFDBFE] sm:h-[430px]">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#38BDF8]/30 border-t-[#38BDF8]" />
+          <span className="text-xs font-semibold tracking-wide">3D Biomechanics Loading…</span>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -400,6 +419,11 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               ))}
             </div>
           </section>
+
+          {/* 1.9 3D 脊柱错位与全身代偿交互演示沙盘（React.lazy 懒加载，不影响微信首屏秒开） */}
+          <Suspense fallback={<SpineSandboxSkeleton />}>
+            <Spine3DSandbox />
+          </Suspense>
 
           {/* 2. 核心原理：ABC 身体矫正的五大基本公理（上三下二对称等高网格） */}
           <section className="space-y-4">
