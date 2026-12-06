@@ -1,7 +1,7 @@
 import type { BilingualText } from './siteContent';
 
 export type SpineStageId = 1 | 2 | 3 | 4;
-export type SpineCameraView = 'side' | 'back' | 'free';
+export type SpineCameraView = 'side' | 'front' | 'back' | 'free';
 
 export interface SpineStageInfo {
   id: SpineStageId;
@@ -11,44 +11,45 @@ export interface SpineStageInfo {
   title: BilingualText;
   description: BilingualText;
   highlightNote: BilingualText;
+  symptoms: BilingualText[];
   /** 点击阶段按钮时的默认滑块目标值（0..100） */
   targetProgress: number;
 }
 
 export const spineSandboxHeader = {
   badge: {
-    zh: '3D 生物力学交互沙盘 · INTERACTIVE BIOMECHANICS',
-    en: '3D INTERACTIVE BIOMECHANICS SANDBOX',
+    zh: '3D 医学解剖交互沙盘 · INTERACTIVE ANATOMY',
+    en: '3D MEDICAL ANATOMY SANDBOX',
   },
   title: {
     zh: '3D 脊柱错位与全身代偿演示',
-    en: '3D Spine Misalignment & Compensation Demo',
+    en: '3D Spine Misalignment & Ribcage Collapse Demo',
   },
   subtitle: {
-    zh: '拖动下方进度条或切换 4 个阶段，直观观察一块椎骨“向前错位”如何引发全身连锁塌陷，以及 ABC™ 如何从根源精准复位解旋：',
-    en: 'Drag the slider or tap the 4 stages below to see how a single forward bone shift triggers full-body collapse—and how ABC™ resets and unwinds it:',
+    zh: '点击右侧 4 个阶段或拖动滑块，同屏直观观察一块椎骨“向前错位”如何引发胸骨肋骨塌陷、锁骨内扣与腰椎受压，以及 ABC™ 如何精准复位打开胸腔：',
+    en: 'Tap the 4 stages or drag the slider on the right to see how a forward bone shift collapses the ribcage and clavicles—and how ABC™ resets and opens the chest:',
   },
   sliderLabel: {
     zh: '错位与代偿程度',
     en: 'Misalignment & Compensation',
   },
   dragHint: {
-    zh: '左右滑动可 360° 旋转模型',
-    en: 'Drag horizontally to rotate 360°',
+    zh: '左右滑动可 360° 旋转解剖模型',
+    en: 'Drag horizontally to orbit 360°',
   },
   replayResetBtn: {
-    zh: '重播复位解旋动画',
-    en: 'Replay Reset Animation',
+    zh: '重播复位解旋',
+    en: 'Replay Reset',
   },
-  frontLabel: { zh: '前方（胸腹）', en: 'Front (Anterior)' },
-  backLabel: { zh: '后方（棘突）', en: 'Back (Posterior)' },
+  frontLabel: { zh: '前方（胸骨）', en: 'Front (Sternum)' },
+  backLabel: { zh: '后方（棘突）', en: 'Back (Spine)' },
   loadingText: {
-    zh: '正在加载 3D 脊柱力学沙盘…',
-    en: 'Loading 3D Spine Biomechanics Sandbox…',
+    zh: '正在加载 3D 医学解剖沙盘…',
+    en: 'Loading 3D Medical Anatomy Sandbox…',
   },
   fallbackBadge: {
-    zh: '高清矢量力学模式',
-    en: 'HD Vector Biomechanics Mode',
+    zh: '高清矢量解剖模式',
+    en: 'HD Vector Anatomy Mode',
   },
 };
 
@@ -59,18 +60,23 @@ export const spineCameraViews: Array<{
 }> = [
   {
     id: 'side',
-    label: { zh: '侧面视角（看向前错位）', en: 'Side View (Forward Shift)' },
-    shortLabel: { zh: '侧面视角', en: 'Side' },
+    label: { zh: '侧面视角', en: 'Side View' },
+    shortLabel: { zh: '侧面', en: 'Side' },
+  },
+  {
+    id: 'front',
+    label: { zh: '正面 / 胸廓', en: 'Front / Ribs' },
+    shortLabel: { zh: '正面', en: 'Front' },
   },
   {
     id: 'back',
-    label: { zh: '背面视角（看高低肩与侧弯）', en: 'Back View (Scoliosis)' },
-    shortLabel: { zh: '背面视角', en: 'Back' },
+    label: { zh: '背面视角', en: 'Back View' },
+    shortLabel: { zh: '背面', en: 'Back' },
   },
   {
     id: 'free',
-    label: { zh: '3D 自由旋转', en: '3D Free Orbit' },
-    shortLabel: { zh: '3D 自由', en: '3D Orbit' },
+    label: { zh: '3D 自由旋转', en: '3D Orbit' },
+    shortLabel: { zh: '3D', en: '3D' },
   },
 ];
 
@@ -79,99 +85,115 @@ export const spineStages: SpineStageInfo[] = [
     id: 1,
     shortNum: '01',
     label: { zh: '正常力学状态', en: 'Optimal Alignment' },
-    badge: { zh: '健康杠杆 · 零代偿', en: 'Healthy Leverage · Zero Tension' },
+    badge: { zh: '健康杠杆 · 胸腔饱满', en: 'Healthy Leverage · Open Chest' },
     title: { zh: '01 正常力学状态', en: '01 Optimal Biomechanical Alignment' },
     description: {
-      zh: '脊柱呈现健康自然的生理曲度，骨骼杠杆垂直稳定；椎管内脊髓硬脊膜舒缓无拉扯，胸腔饱满打开，双肩与骨盆完全水平。',
-      en: 'The spine holds its natural curves with vertical skeletal leverage. The spinal cord & meninges stay relaxed, the ribcage is open, and shoulders and pelvis sit level.',
+      zh: '脊柱生理曲度自然，胸骨微微向上前抬，12 对肋骨舒展打开，双侧锁骨平整对称地把肩膀稳稳撑开，呼吸空间饱满。',
+      en: 'Natural spinal curves lift the sternum gently; all 12 pairs of ribs stay open and symmetrical clavicles brace the shoulders effortlessly.',
     },
     highlightNote: {
       zh: '依靠天然骨骼杠杆对抗重力——无需肌肉刻意用力挺胸，身体自然轻松挺拔。',
-      en: 'Natural skeletal leverage resists gravity—no forced chest-out effort required to stand tall.',
+      en: 'Natural skeletal leverage resists gravity—no forced chest-out effort needed.',
     },
+    symptoms: [
+      { zh: '呼吸深长顺畅', en: 'Deep Breathing' },
+      { zh: '双肩自然水平', en: 'Level Shoulders' },
+      { zh: '腰椎零剪切力', en: 'Zero Shear Stress' },
+    ],
     targetProgress: 0,
   },
   {
     id: 2,
     shortNum: '02',
     label: { zh: '椎骨向前错位', en: 'Forward Bone Shift' },
-    badge: { zh: '病根发生 · 无法自愈', en: 'Root Cause · Cannot Self-Fix' },
-    title: { zh: '02 椎骨向前错位（病根发生）', en: '02 Forward Vertebral Shift (Root Cause)' },
+    badge: { zh: '源头发生 · 无法自愈', en: 'Root Shift · Cannot Self-Fix' },
+    title: { zh: '02 椎骨向前错位（源头发生）', en: '02 Forward Vertebral Shift (Root Cause)' },
     description: {
-      zh: '意外跌撞或不良坐睡习惯导致中胸椎（如 T6/T7）向正前方滑移错位。由于解剖结构上正后方没有任何肌肉附着，身体无法自己把它向后拉回。',
-      en: 'Falls or poor sitting/sleeping habits push a vertebra (e.g., T6/T7) forward. Because no muscle pulls directly backward from behind, the body cannot reset it alone.',
+      zh: '跌撞或不良坐睡习惯使中上胸椎向正前方滑移错位。由于正后方没有任何肌肉能把它向后拉回，脊柱从此失去该节的力学支点。',
+      en: 'Impact or poor posture pushes an upper-mid thoracic vertebra forward. Because no posterior muscle can pull it back, the spine loses its mechanical fulcrum.',
     },
     highlightNote: {
-      zh: '这一节失去杠杆支撑点后，硬脊膜神经束立刻被拉紧，全身失衡的开关就此按下。',
-      en: 'Once this lever fails, meningeal tension spikes and the chain reaction of collapse begins.',
+      zh: '源头椎骨前移后，硬脊膜神经张力骤增，胸廓与双肩的连锁下沉就此触发。',
+      en: 'Once this lever slips forward, meningeal tension spikes and ribcage collapse begins.',
     },
+    symptoms: [
+      { zh: '后方无肌肉拉回', en: 'No Posterior Pull' },
+      { zh: '硬脊膜张力升高', en: 'Meningeal Tension' },
+      { zh: '结构支点失效', en: 'Lost Fulcrum' },
+    ],
     targetProgress: 42,
   },
   {
     id: 3,
     shortNum: '03',
-    label: { zh: '连锁崩塌代偿', en: 'Full-Body Collapse' },
-    badge: { zh: '痛症爆发 · 层层代偿', en: 'Pain & 3D Compensation' },
-    title: { zh: '03 连锁崩塌与全身代偿（痛症爆发）', en: '03 Chain Collapse & Whole-Body Compensation' },
+    label: { zh: '胸廓塌陷与代偿', en: 'Ribcage Collapse' },
+    badge: { zh: '连锁崩塌 · 痛症爆发', en: 'Chain Collapse · Pain Onset' },
+    title: { zh: '03 胸廓塌陷与全身连锁代偿', en: '03 Ribcage Collapse & 3D Compensation' },
     description: {
-      zh: '上半身前倾塌陷、胸腔受压导致呼吸变浅；小脑为维持平衡被迫旋转其余椎骨制造高低肩与脊柱侧弯；腰椎底部（L4/L5、L5/S1）被迫承受剧烈横向剪切力。',
-      en: 'The torso slumps forward and compresses breathing. To stay upright, the brain twists other segments (uneven shoulders & scoliosis) while L4/L5–L5/S1 suffer severe shear stress.',
+      zh: '整块胸骨与 12 对肋骨笼向内下方下垂挤压心肺；双侧锁骨与胸锁关节随之向内前卷缩，带动肩胛骨前引形成圆肩驼背与高低肩；底部腰椎 L4/L5/S1 承受剧烈横向剪切力。',
+      en: 'The sternum and 12-pair ribcage slump inward/downward, rolling the clavicles and scapulae into rounded shoulders and uneven symmetry while L4/L5/S1 absorb intense shear stress.',
     },
     highlightNote: {
-      zh: '你感受到的肩颈僵硬、高低肩、胸闷甚至反复腰突，往往都是为了迁就那块“向前错位的骨头”而堆叠的代偿结果。',
-      en: 'Neck stiffness, uneven shoulders, shallow breathing, and recurring lumbar disc pain are compensations stacked on that forward shift.',
+      zh: '肩颈紧绷、圆肩驼背、呼吸短浅与反复腰突，往往都是胸廓塌陷后的连锁代偿。',
+      en: 'Rounded shoulders, shallow breathing, and lumbar disc pain stem from this chain collapse.',
     },
+    symptoms: [
+      { zh: '胸闷呼吸短浅', en: 'Shallow Breath' },
+      { zh: '圆肩高低肩', en: 'Rounded / Uneven' },
+      { zh: '腰突剪切痛', en: 'Lumbar Shear Pain' },
+    ],
     targetProgress: 100,
   },
   {
     id: 4,
     shortNum: '04',
-    label: { zh: 'ABC™ 精准复位', en: 'ABC™ Reset & Unwind' },
-    badge: { zh: '硬脊膜拉伸 · 自然解旋', en: 'Meningeal Stretch · Unwinding' },
-    title: { zh: '04 ABC™ 精准复位与解旋', en: '04 ABC™ Precision Reset & Unwinding' },
+    label: { zh: 'ABC™ 精准复位', en: 'ABC™ Precision Reset' },
+    badge: { zh: '胸腔打开 · 自然解旋', en: 'Chest Opens · Unwinding' },
+    title: { zh: '04 ABC™ 精准复位与胸腔打开', en: '04 ABC™ Precision Reset & Chest Opening' },
     description: {
-      zh: '先通过轻柔的硬脊膜拉伸释放神经张力，再精准向后复位“身体无法自愈的源头错位”——胸腔瞬间重新打开，高低肩、螺旋侧弯与腰椎剪切力随之自动反向解开。',
-      en: 'Gentle meningeal stretching releases neural tension, followed by a precise posterior reset of the root shift—opening the ribcage as twists and lumbar shear unwind naturally.',
+      zh: '通过硬脊膜拉伸释放神经张力，再精准向后复位源头错位椎骨与胸廓力学——胸骨与 12 对肋骨瞬间重新向上舒展撑开，锁骨自然展开撑回双肩，高低肩与腰椎压力同步消除。',
+      en: 'Meningeal stretching plus precision posterior reset lifts the sternum and all 12 rib pairs back open—expanding the clavicles to restore upright shoulders and relieve lumbar shear.',
     },
     highlightNote: {
-      zh: 'ABC™ 绝不暴力硬掰代偿部位，源头稳了，全身扭曲自行松开，回归轻松挺拔。',
-      en: 'ABC™ never forces compensations. Stabilize the root misalignment, and the body unwinds itself.',
+      zh: 'ABC™ 绝不硬掰代偿部位，源头复位后胸廓自动撑开，全身扭曲一层层自然松开。',
+      en: 'ABC™ never forces compensations—reset the root shift and the entire ribcage lifts open.',
     },
+    symptoms: [
+      { zh: '胸廓自然撑开', en: 'Ribcage Lifted' },
+      { zh: '锁骨展开双肩', en: 'Shoulders Back' },
+      { zh: '腰椎压力解除', en: 'Lumbar Relieved' },
+    ],
     targetProgress: 0,
   },
 ];
 
 export const spineCallouts = {
-  noMusclePosterior: {
-    zh: '⚠️ 正后方无肌肉附着，无法自行拉回',
-    en: '⚠️ No posterior muscle to pull it back',
+  forwardShift: {
+    zh: '椎骨向前错位（后方无肌肉能拉回）',
+    en: 'Forward Vertebral Shift (No posterior pull)',
   },
-  forwardHead: {
-    zh: '头前倾 · 圆肩驼背',
-    en: 'Forward Head · Kyphosis',
+  ribcageCollapse: {
+    zh: '胸骨与肋骨笼下沉塌陷 → 压迫呼吸 / 圆肩',
+    en: 'Sternum & Ribcage Collapse → Shallow Breath',
   },
-  chestCompression: {
-    zh: '胸腔压迫 → 呼吸短浅/胸闷',
-    en: 'Ribcage Compressed → Shallow Breath',
-  },
-  compensatoryTwist: {
-    zh: '保护性代偿扭曲 → 高低肩/酸痛',
-    en: 'Protective Twist → Uneven Shoulders',
+  clavicleInward: {
+    zh: '胸锁关节内扣 → 高低肩 / 肩颈紧绷',
+    en: 'SC Joint Inward Roll → Uneven Shoulders',
   },
   lumbarShear: {
-    zh: '横向剪切力激增 → 腰痛/腰突/腿麻',
-    en: 'High Shear Force → Lumbar Disc Pain',
+    zh: '腰椎代偿受压 → 腰痛 / 腰突',
+    en: 'Lumbar Shear Overload → Back / Disc Pain',
   },
   meningealStretch: {
-    zh: '✨ 硬脊膜拉伸释放神经张力',
-    en: '✨ Meningeal Stretch Releases Tension',
+    zh: '硬脊膜拉伸 · 释放神经张力',
+    en: 'Meningeal Stretch · Tension Released',
   },
   precisionReset: {
-    zh: '⬅️ 精准向后复位源头错位',
-    en: '⬅️ Precision Reset of Root Shift',
+    zh: '精准向后复位源头椎骨',
+    en: 'Precision Reset of Root Vertebra',
   },
-  unwoundUpright: {
-    zh: '✅ 全身解旋 · 胸腔打开自然挺拔',
-    en: '✅ Unwound · Open Chest & Upright',
+  chestOpened: {
+    zh: '胸廓重新打开 · 锁骨自然撑开双肩',
+    en: 'Ribcage Open · Clavicles Brace Shoulders',
   },
 };

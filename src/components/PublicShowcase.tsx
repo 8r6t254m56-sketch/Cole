@@ -62,10 +62,13 @@ function SpineSandboxSkeleton() {
         <div className="h-3.5 w-44 animate-pulse rounded-full bg-[#DBEAFE]" />
         <div className="h-7 w-64 animate-pulse rounded-xl bg-[#E2E8F0]" />
       </div>
-      <div className="rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5">
-        <div className="flex h-[370px] w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#0B162C] via-[#0F2447] to-[#102A56] text-[#BFDBFE] sm:h-[430px]">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#38BDF8]/30 border-t-[#38BDF8]" />
-          <span className="text-xs font-semibold tracking-wide">3D Biomechanics Loading…</span>
+      <div className="rounded-3xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs sm:p-4">
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="flex h-[330px] w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] text-[#0047AB] sm:h-[360px] lg:col-span-7 lg:h-[550px]">
+            <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#0047AB]/25 border-t-[#0047AB]" />
+            <span className="text-xs font-bold tracking-wide">3D Anatomy Loading…</span>
+          </div>
+          <div className="hidden animate-pulse rounded-2xl bg-[#F8FAFC] lg:col-span-5 lg:block lg:h-[550px]" />
         </div>
       </div>
     </section>
@@ -111,7 +114,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
   });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 pt-5 pb-32 sm:px-6 sm:pt-7 sm:pb-28">
+    <div className="mx-auto max-w-5xl space-y-8 px-4 pt-5 pb-32 sm:px-6 sm:pt-7 sm:pb-28">
       {/* ====================================================================
        * 板块 1：【关于 ABC】（默认主页 — 4 大核心模块）
        * ================================================================== */}
