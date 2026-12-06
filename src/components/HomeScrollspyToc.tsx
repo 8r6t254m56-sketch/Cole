@@ -240,8 +240,8 @@ export function HomeScrollspyToc() {
        * 3. 手机端（< md）：顶部轻巧横向可滑动章节快速跳转条（留足上下内距，绝不裁切边框）
        * ================================================================== */}
       <div
-        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 107px)' }}
-        className="sticky z-20 -mx-4 border-b border-[#E2E8F0]/80 bg-[#F8FAFC]/95 px-3 py-1.5 backdrop-blur-md md:hidden dark:border-slate-800/80 dark:bg-[#0B1120]/95"
+        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 109px)' }}
+        className="sticky z-20 -mx-4 -mt-5 border-b border-[#E2E8F0]/80 bg-[#F8FAFC]/95 px-3 py-1.5 backdrop-blur-md md:hidden dark:border-slate-800/80 dark:bg-[#0B1120]/95"
       >
         <div
           ref={mobileBarRef}
