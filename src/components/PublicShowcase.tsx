@@ -81,7 +81,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
   });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 pt-5 pb-24 sm:px-6 sm:pt-7">
+    <div className="mx-auto max-w-4xl space-y-8 px-4 pt-5 pb-32 sm:px-6 sm:pt-7 sm:pb-28">
       {/* ====================================================================
        * 板块 1：【关于 ABC】（默认主页 — 4 大核心模块）
        * ================================================================== */}
