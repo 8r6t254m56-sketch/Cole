@@ -5,6 +5,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
+  Tag,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -402,15 +403,29 @@ export default function Spine3DSandbox() {
   const [activeStage, setActiveStage] = useState<SpineStageId>(3);
   const [sliderValue, setSliderValue] = useState<number>(100);
   const [cameraView, setCameraView] = useState<SpineCameraView>('free');
+  const [showLabels, setShowLabels] = useState<boolean>(true);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const mountRef = useRef<HTMLDivElement | null>(null);
 
-  // 医学白底引线悬浮标注 DOM Refs（60fps 直接操作 transform）
+  // 医学图谱外拉引线标注 DOM Refs（文字框严格停靠在左右边缘空白区，仅在骨骼点位画小圆点+细引线）
   const calloutForwardRef = useRef<HTMLDivElement | null>(null);
   const calloutRibcageRef = useRef<HTMLDivElement | null>(null);
   const calloutClavicleRef = useRef<HTMLDivElement | null>(null);
   const calloutLumbarRef = useRef<HTMLDivElement | null>(null);
   const calloutResetRef = useRef<HTMLDivElement | null>(null);
+
+  // SVG 引线与发光锚点 Refs（60fps 直接操作属性，零 React 重渲染）
+  const lineForwardRef = useRef<SVGPolylineElement | null>(null);
+  const dotForwardRef = useRef<SVGCircleElement | null>(null);
+  const lineClavicleRef = useRef<SVGPolylineElement | null>(null);
+  const dotClavicleRef = useRef<SVGCircleElement | null>(null);
+  const lineRibcageRef = useRef<SVGPolylineElement | null>(null);
+  const dotRibcageRef = useRef<SVGCircleElement | null>(null);
+  const lineLumbarRef = useRef<SVGPolylineElement | null>(null);
+  const dotLumbarRef = useRef<SVGCircleElement | null>(null);
+  const lineResetRef = useRef<SVGPolylineElement | null>(null);
+  const dotResetRef = useRef<SVGCircleElement | null>(null);
 
   const stretchLabel = tc(spineCallouts.meningealStretch);
   const resetLabel = tc(spineCallouts.precisionReset);
@@ -531,9 +546,11 @@ export default function Spine3DSandbox() {
     const onControlStart = () => {
       simRef.current.userInteracting = true;
       simRef.current.cameraLerpActive = false;
+      setIsDragging(true);
     };
     const onControlEnd = () => {
       simRef.current.userInteracting = false;
+      setIsDragging(false);
     };
     controls.addEventListener('start', onControlStart);
     controls.addEventListener('end', onControlEnd);
@@ -923,32 +940,62 @@ export default function Spine3DSandbox() {
     const tmpCamPos = new THREE.Vector3();
     const tmpCamTarget = new THREE.Vector3();
 
-    const positionCallout = (
+    // 医学图谱外拉引线：骨骼点位仅绘制小发光圆点，文字胶囊严格拉至最左/最右空白背景区，绝不遮挡骨骼
+    const updateLeaderCallout = (
       el: HTMLDivElement | null,
+      lineEl: SVGPolylineElement | null,
+      dotEl: SVGCircleElement | null,
       worldPos: THREE.Vector3,
       visible: boolean,
-      offsetX = 0,
-      offsetY = 0,
+      side: 'left' | 'right',
+      dockYFrac: number,
     ) => {
-      if (!el) return;
+      if (!el || !lineEl || !dotEl) return;
       if (!visible) {
         el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
+        lineEl.style.opacity = '0';
+        dotEl.style.opacity = '0';
         return;
       }
       tmpVec.copy(worldPos).project(camera);
       if (tmpVec.z > 1) {
         el.style.opacity = '0';
+        lineEl.style.opacity = '0';
+        dotEl.style.opacity = '0';
         return;
       }
       const w = container.clientWidth || width;
       const h = container.clientHeight || height;
-      const sx = (tmpVec.x * 0.5 + 0.5) * w + offsetX;
-      const sy = (-tmpVec.y * 0.5 + 0.5) * h + offsetY;
-      const clampedX = Math.max(96, Math.min(w - 96, sx));
-      const clampedY = Math.max(58, Math.min(h - 48, sy));
+      const ax = Math.max(24, Math.min(w - 24, (tmpVec.x * 0.5 + 0.5) * w));
+      const ay = Math.max(48, Math.min(h - 40, (-tmpVec.y * 0.5 + 0.5) * h));
+
+      const dockY = Math.max(66, Math.min(h - 54, h * dockYFrac));
+      const pillW = el.offsetWidth || 104;
+      const margin = 10;
+
+      // 引线终点连接到胶囊靠内侧的边缘中点
+      const endX = side === 'left' ? margin + pillW : w - margin - pillW;
+      const elbowX = side === 'left' ? Math.min(ax - 12, endX + 18) : Math.max(ax + 12, endX - 18);
+
+      dotEl.setAttribute('cx', ax.toFixed(1));
+      dotEl.setAttribute('cy', ay.toFixed(1));
+      dotEl.style.opacity = '1';
+
+      lineEl.setAttribute(
+        'points',
+        `${ax.toFixed(1)},${ay.toFixed(1)} ${elbowX.toFixed(1)},${dockY.toFixed(1)} ${endX.toFixed(1)},${dockY.toFixed(1)}`,
+      );
+      lineEl.style.opacity = '1';
+
       el.style.opacity = '1';
-      el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      el.style.top = `${dockY.toFixed(1)}px`;
+      if (side === 'left') {
+        el.style.left = `${margin}px`;
+        el.style.right = 'auto';
+      } else {
+        el.style.right = `${margin}px`;
+        el.style.left = 'auto';
+      }
     };
 
     const clock = new THREE.Clock();
@@ -997,33 +1044,34 @@ export default function Spine3DSandbox() {
 
       const cordPoints: THREE.Vector3[] = [];
 
-      // 1. 驱动 24 节椎骨联动变形
+      // 1. 驱动 24 节椎骨自然细腻的生物力学微移（克制真实，绝不脱节）
       for (let i = 0; i < TOTAL_VERTEBRAE; i++) {
         const v = vertebrae[i];
         const isRoot = i === ROOT_SLIP_INDEX;
         const isAdj = i === ROOT_SLIP_INDEX + 1;
 
+        // 源头椎骨仅轻微前移约椎体前后径的 14%~18%，清晰可见但不脱离序列
         const rootForward = isRoot
-          ? slipFactor * 0.56
+          ? slipFactor * 0.155
           : isAdj
-            ? slipFactor * 0.22
-            : Math.exp(-Math.pow((i - ROOT_SLIP_INDEX) / 2.4, 2)) * slipFactor * 0.12;
+            ? slipFactor * 0.055
+            : Math.exp(-Math.pow((i - ROOT_SLIP_INDEX) / 2.2, 2)) * slipFactor * 0.035;
 
-        // 上半身头颈前倾塌陷
+        // 上半身温和头前倾微变
         const upperCollapseZ =
           i < ROOT_SLIP_INDEX
-            ? collapseFactor * Math.pow((ROOT_SLIP_INDEX - i) / ROOT_SLIP_INDEX, 1.25) * 0.85
+            ? collapseFactor * Math.pow((ROOT_SLIP_INDEX - i) / ROOT_SLIP_INDEX, 1.25) * 0.28
             : 0;
         const upperDropY =
           i < ROOT_SLIP_INDEX
-            ? -collapseFactor * ((ROOT_SLIP_INDEX - i) / ROOT_SLIP_INDEX) * 0.3
+            ? -collapseFactor * ((ROOT_SLIP_INDEX - i) / ROOT_SLIP_INDEX) * 0.1
             : 0;
 
-        // 轻度三维旋转代偿（高低肩、脊柱侧弯）
+        // 自然克制的三维代偿微旋与轻度侧弯
         const frac = i / (TOTAL_VERTEBRAE - 1);
-        const lateralX = collapseFactor * Math.sin(frac * Math.PI * 2.1) * 0.36;
-        const axialTwist = collapseFactor * Math.sin(frac * Math.PI * 2.1) * 0.26;
-        const lumbarShearZ = i >= 21 ? -collapseFactor * (i - 20) * 0.07 : 0;
+        const lateralX = collapseFactor * Math.sin(frac * Math.PI * 2.1) * 0.125;
+        const axialTwist = collapseFactor * Math.sin(frac * Math.PI * 2.1) * 0.095;
+        const lumbarShearZ = i >= 21 ? -collapseFactor * (i - 20) * 0.024 : 0;
 
         const finalX = lateralX;
         const finalY = v.baseY + upperDropY;
@@ -1031,9 +1079,9 @@ export default function Spine3DSandbox() {
 
         v.group.position.set(finalX, finalY, finalZ);
         v.group.rotation.set(
-          (i < ROOT_SLIP_INDEX ? collapseFactor * 0.2 : 0) + (isRoot ? slipFactor * 0.18 : 0),
+          (i < ROOT_SLIP_INDEX ? collapseFactor * 0.075 : 0) + (isRoot ? slipFactor * 0.065 : 0),
           axialTwist,
-          collapseFactor * Math.cos(frac * Math.PI * 2.1) * 0.11,
+          collapseFactor * Math.cos(frac * Math.PI * 2.1) * 0.042,
         );
 
         if (isRoot && slipFactor > 0.08 && !resetDone) {
@@ -1070,11 +1118,11 @@ export default function Spine3DSandbox() {
 
         const isLumbarDisc = i >= 21;
         if (isLumbarDisc && collapseFactor > 0.15) {
-          const bulge = 1 + collapseFactor * (0.28 + Math.sin(elapsed * 6) * 0.05);
-          d.mesh.scale.set(0.46 * bulge, 0.05 * (1 - collapseFactor * 0.25), 0.41 * bulge);
-          d.mat.color.copy(colDiscNormal).lerp(colRed, collapseFactor);
+          const bulge = 1 + collapseFactor * (0.12 + Math.sin(elapsed * 5) * 0.03);
+          d.mesh.scale.set(0.45 * bulge, 0.054 * (1 - collapseFactor * 0.12), 0.4 * bulge);
+          d.mat.color.copy(colDiscNormal).lerp(colRed, collapseFactor * 0.9);
           d.mat.emissive.copy(colRed);
-          d.mat.emissiveIntensity = collapseFactor * 0.75;
+          d.mat.emissiveIntensity = collapseFactor * 0.65;
         } else {
           const region = vertebrae[i].region;
           const sf =
@@ -1107,42 +1155,41 @@ export default function Spine3DSandbox() {
         cordMat.emissiveIntensity = 0.45 + slipFactor * 0.45;
       }
 
-      // 4. 整块胸廓（12 对肋骨 + 胸骨）与双侧锁骨/肩胛骨生物力学联动！
+      // 4. 整块胸廓（12 对肋骨 + 胸骨）与双侧锁骨/肩胛骨自然温和联动
       const t6Pos = vertebrae[ROOT_SLIP_INDEX].group.position;
-      // 胸廓整体随胸椎向前错位失去支撑：向内下方下垂塌陷挤压 + 轻度三维扭曲
       ribcageGroup.position.set(
-        t6Pos.x * 0.5,
-        0.18 - collapseFactor * 0.36 + breathWave * 0.45,
-        t6Pos.z * 0.32 - collapseFactor * 0.08,
+        t6Pos.x * 0.45,
+        0.18 - collapseFactor * 0.13 + breathWave * 0.45,
+        t6Pos.z * 0.35 - collapseFactor * 0.03,
       );
       ribcageGroup.rotation.set(
-        collapseFactor * 0.21 - breathWave * 0.35, // 胸骨明显向内下方塌陷前倾
-        collapseFactor * 0.16, // 胸廓三维旋转不对称
-        collapseFactor * 0.1, // 高低肩侧倾
+        collapseFactor * 0.08 - breathWave * 0.35, // 胸骨自然轻微下沉前倾
+        collapseFactor * 0.06, // 胸廓轻度三维旋转
+        collapseFactor * 0.04, // 轻度高低肩侧倾
       );
       ribcageGroup.scale.set(
-        1 + breathWave - collapseFactor * 0.06,
-        1 + breathWave * 0.6 - collapseFactor * 0.11,
-        1 + breathWave * 1.4 - collapseFactor * 0.22, // 胸腔前后径明显变瘪压缩
+        1 + breathWave - collapseFactor * 0.025,
+        1 + breathWave * 0.6 - collapseFactor * 0.045,
+        1 + breathWave * 1.4 - collapseFactor * 0.085, // 胸腔前后径自然轻度压缩
       );
 
-      // 双侧锁骨与胸锁关节：向内前卷缩下沉，带动肩胛骨前引形成圆肩 + 左右不对称高低肩
+      // 双侧锁骨与胸锁关节：自然微幅内扣下沉 + 轻微高低肩
       leftShoulderPivot.rotation.set(
-        collapseFactor * 0.16,
-        -collapseFactor * 0.36, // 左侧锁骨向胸前内扣
-        -collapseFactor * 0.18, // 左肩下沉
+        collapseFactor * 0.06,
+        -collapseFactor * 0.14,
+        -collapseFactor * 0.075,
       );
       rightShoulderPivot.rotation.set(
+        collapseFactor * 0.045,
         collapseFactor * 0.12,
-        collapseFactor * 0.3, // 右侧锁骨向胸前内扣
-        collapseFactor * 0.06, // 右肩代偿抬高（高低肩）
+        collapseFactor * 0.028,
       );
 
       // 骨盆轻度代偿旋转倾斜
       pelvisGroup.rotation.set(
-        collapseFactor * 0.09,
-        -collapseFactor * 0.13,
-        -collapseFactor * 0.09,
+        collapseFactor * 0.035,
+        -collapseFactor * 0.05,
+        -collapseFactor * 0.035,
       );
 
       // 5. 力学指示箭头
@@ -1179,42 +1226,50 @@ export default function Spine3DSandbox() {
       controls.update();
       renderer.render(scene, camera);
 
-      // 7. 医学引线标注卡 3D 坐标实时投影
-      positionCallout(
+      // 7. 医学图谱外拉细引线标注（文字胶囊固定停靠在左右边缘空白区，中央骨骼 100% 完整无遮挡）
+      updateLeaderCallout(
         calloutForwardRef.current,
-        new THREE.Vector3(t6Pos.x, t6Pos.y + 0.2, t6Pos.z - 0.9),
+        lineForwardRef.current,
+        dotForwardRef.current,
+        new THREE.Vector3(t6Pos.x, t6Pos.y, t6Pos.z),
         showNoMuscle,
-        0,
-        -12,
+        'left',
+        0.38,
       );
 
       const scWorld = new THREE.Vector3();
       leftShoulderPivot.getWorldPosition(scWorld);
-      positionCallout(
+      updateLeaderCallout(
         calloutClavicleRef.current,
-        new THREE.Vector3(scWorld.x - 0.55, scWorld.y + 0.55, scWorld.z),
+        lineClavicleRef.current,
+        dotClavicleRef.current,
+        scWorld,
         showCollapse,
-        -12,
-        -16,
+        'left',
+        0.22,
       );
 
       const sternumWorld = new THREE.Vector3();
       sternumGroup.getWorldPosition(sternumWorld);
-      positionCallout(
+      updateLeaderCallout(
         calloutRibcageRef.current,
-        new THREE.Vector3(sternumWorld.x + 0.45, sternumWorld.y - 0.15, sternumWorld.z + 0.35),
+        lineRibcageRef.current,
+        dotRibcageRef.current,
+        sternumWorld,
         showCollapse,
-        16,
-        0,
+        'right',
+        0.48,
       );
 
       const l5Pos = vertebrae[23].group.position;
-      positionCallout(
+      updateLeaderCallout(
         calloutLumbarRef.current,
-        new THREE.Vector3(l5Pos.x, l5Pos.y - 0.15, l5Pos.z + 0.55),
+        lineLumbarRef.current,
+        dotLumbarRef.current,
+        new THREE.Vector3(l5Pos.x, l5Pos.y + 0.05, l5Pos.z),
         showCollapse,
-        0,
-        8,
+        'left',
+        0.78,
       );
 
       if (sim.isResetMode && calloutResetRef.current) {
@@ -1228,12 +1283,14 @@ export default function Spine3DSandbox() {
           calloutResetRef.current.textContent = nextLabel;
         }
       }
-      positionCallout(
+      updateLeaderCallout(
         calloutResetRef.current,
-        new THREE.Vector3(sternumWorld.x, sternumWorld.y + 0.6, sternumWorld.z + 0.35),
+        lineResetRef.current,
+        dotResetRef.current,
+        sternumWorld,
         sim.isResetMode,
-        0,
-        -10,
+        'right',
+        0.26,
       );
     };
 
@@ -1294,17 +1351,35 @@ export default function Spine3DSandbox() {
         <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
           {/* 左侧：7 列 3D 医学解剖视窗 */}
           <div className="relative overflow-hidden rounded-2xl border border-[#93C5FD]/70 bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] lg:col-span-7">
-            {/* 顶部悬浮 4 视角快捷胶囊 */}
+            {/* 顶部悬浮：左上角标注开关 + 右上角 4 视角快捷胶囊 */}
             <div className="absolute top-3 right-3 left-3 z-20 flex flex-wrap items-center justify-between gap-1.5">
-              {cameraView === 'side' && webglOk ? (
-                <span className="pointer-events-none hidden items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-[#0F172A] shadow-xs backdrop-blur-md sm:inline-flex">
-                  <span>← {tc(spineSandboxHeader.backLabel)}</span>
-                  <span className="text-[#94A3B8]">|</span>
-                  <span>{tc(spineSandboxHeader.frontLabel)} →</span>
-                </span>
-              ) : (
-                <span />
-              )}
+              <div className="flex items-center gap-1.5">
+                {webglOk && (
+                  <button
+                    type="button"
+                    onClick={() => setShowLabels((prev) => !prev)}
+                    title={tc(
+                      showLabels
+                        ? spineSandboxHeader.toggleLabelsOn
+                        : spineSandboxHeader.toggleLabelsOff,
+                    )}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs backdrop-blur-md transition ${
+                      showLabels
+                        ? 'bg-white/90 text-[#0047AB] ring-1 ring-[#BFDBFE] hover:bg-white'
+                        : 'bg-white/60 text-[#475569] ring-1 ring-white/50 hover:bg-white/85'
+                    }`}
+                  >
+                    <Tag className="h-3 w-3" />
+                    <span className="hidden sm:inline">
+                      {tc(
+                        showLabels
+                          ? spineSandboxHeader.toggleLabelsOn
+                          : spineSandboxHeader.toggleLabelsOff,
+                      )}
+                    </span>
+                  </button>
+                )}
+              </div>
 
               <div className="flex flex-wrap justify-end gap-1.5">
                 {spineCameraViews.map((v) => {
@@ -1341,50 +1416,139 @@ export default function Spine3DSandbox() {
                 className="relative h-[330px] w-full cursor-grab select-none active:cursor-grabbing sm:h-[360px] lg:h-[550px]"
                 style={{ touchAction: 'pan-y' }}
               >
-                {/* 医学科普白底圆角引线标注卡 */}
+                {/* 医学图谱外拉细引线 + 边缘精简磨砂胶囊（拖动旋转时自动淡化至 20% 避让视线） */}
                 <div
-                  ref={calloutForwardRef}
-                  style={{ opacity: 0 }}
-                  className="pointer-events-none absolute top-0 left-0 z-10 flex max-w-[200px] items-center gap-1.5 rounded-xl border border-[#FCA5A5] bg-white/95 px-2.5 py-1.5 text-[11px] leading-snug font-bold text-[#0F172A] shadow-md backdrop-blur-md transition-opacity duration-200"
+                  className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-200 ${
+                    !showLabels ? 'opacity-0' : isDragging ? 'opacity-20' : 'opacity-100'
+                  }`}
                 >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#EF4444]" />
-                  <span>{tc(spineCallouts.forwardShift)}</span>
-                </div>
+                  <svg className="absolute inset-0 h-full w-full overflow-visible">
+                    {/* 阶段 2 源头前移引线 */}
+                    <polyline
+                      ref={lineForwardRef}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.9)"
+                      strokeWidth="1.4"
+                      style={{ opacity: 0 }}
+                    />
+                    <circle
+                      ref={dotForwardRef}
+                      r="4.2"
+                      fill="#EF4444"
+                      stroke="#FFFFFF"
+                      strokeWidth="2"
+                      style={{ opacity: 0 }}
+                    />
 
-                <div
-                  ref={calloutClavicleRef}
-                  style={{ opacity: 0 }}
-                  className="pointer-events-none absolute top-0 left-0 z-10 flex max-w-[190px] items-center gap-1.5 rounded-xl border border-[#FCD34D] bg-white/95 px-2.5 py-1.5 text-[10px] leading-snug font-bold text-[#0F172A] shadow-md backdrop-blur-md transition-opacity duration-200 sm:text-[11px]"
-                >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#F59E0B]" />
-                  <span>{tc(spineCallouts.clavicleInward)}</span>
-                </div>
+                    {/* 阶段 3 胸锁内扣引线 */}
+                    <polyline
+                      ref={lineClavicleRef}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.9)"
+                      strokeWidth="1.4"
+                      style={{ opacity: 0 }}
+                    />
+                    <circle
+                      ref={dotClavicleRef}
+                      r="4.2"
+                      fill="#F59E0B"
+                      stroke="#FFFFFF"
+                      strokeWidth="2"
+                      style={{ opacity: 0 }}
+                    />
 
-                <div
-                  ref={calloutRibcageRef}
-                  style={{ opacity: 0 }}
-                  className="pointer-events-none absolute top-0 left-0 z-10 flex max-w-[195px] items-center gap-1.5 rounded-xl border border-[#FDBA74] bg-white/95 px-2.5 py-1.5 text-[10px] leading-snug font-bold text-[#0F172A] shadow-md backdrop-blur-md transition-opacity duration-200 sm:text-[11px]"
-                >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#F97316]" />
-                  <span>{tc(spineCallouts.ribcageCollapse)}</span>
-                </div>
+                    {/* 阶段 3 胸廓微沉引线 */}
+                    <polyline
+                      ref={lineRibcageRef}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.9)"
+                      strokeWidth="1.4"
+                      style={{ opacity: 0 }}
+                    />
+                    <circle
+                      ref={dotRibcageRef}
+                      r="4.2"
+                      fill="#F97316"
+                      stroke="#FFFFFF"
+                      strokeWidth="2"
+                      style={{ opacity: 0 }}
+                    />
 
-                <div
-                  ref={calloutLumbarRef}
-                  style={{ opacity: 0 }}
-                  className="pointer-events-none absolute top-0 left-0 z-10 flex max-w-[190px] items-center gap-1.5 rounded-xl border border-[#FCA5A5] bg-white/95 px-2.5 py-1.5 text-[10px] leading-snug font-bold text-[#991B1B] shadow-md backdrop-blur-md transition-opacity duration-200 sm:text-[11px]"
-                >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#EF4444]" />
-                  <span>{tc(spineCallouts.lumbarShear)}</span>
-                </div>
+                    {/* 阶段 3 腰椎受压引线 */}
+                    <polyline
+                      ref={lineLumbarRef}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.9)"
+                      strokeWidth="1.4"
+                      style={{ opacity: 0 }}
+                    />
+                    <circle
+                      ref={dotLumbarRef}
+                      r="4.2"
+                      fill="#EF4444"
+                      stroke="#FFFFFF"
+                      strokeWidth="2"
+                      style={{ opacity: 0 }}
+                    />
 
-                <div
-                  ref={calloutResetRef}
-                  style={{ opacity: 0 }}
-                  className="pointer-events-none absolute top-0 left-0 z-10 flex max-w-[205px] items-center gap-1.5 rounded-xl border border-[#93C5FD] bg-white/95 px-2.5 py-1.5 text-[11px] leading-snug font-bold text-[#0047AB] shadow-md backdrop-blur-md transition-opacity duration-200"
-                >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#0047AB]" />
-                  <span>{tc(spineCallouts.meningealStretch)}</span>
+                    {/* 阶段 4 复位引线 */}
+                    <polyline
+                      ref={lineResetRef}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.92)"
+                      strokeWidth="1.4"
+                      style={{ opacity: 0 }}
+                    />
+                    <circle
+                      ref={dotResetRef}
+                      r="4.2"
+                      fill="#0047AB"
+                      stroke="#FFFFFF"
+                      strokeWidth="2"
+                      style={{ opacity: 0 }}
+                    />
+                  </svg>
+
+                  {/* 边缘停靠的精简半透明磨砂标签胶囊 */}
+                  <div
+                    ref={calloutForwardRef}
+                    style={{ opacity: 0 }}
+                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#991B1B] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                  >
+                    {tc(spineCallouts.forwardShift)}
+                  </div>
+
+                  <div
+                    ref={calloutClavicleRef}
+                    style={{ opacity: 0 }}
+                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#92400E] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                  >
+                    {tc(spineCallouts.clavicleInward)}
+                  </div>
+
+                  <div
+                    ref={calloutRibcageRef}
+                    style={{ opacity: 0 }}
+                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#9A3412] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                  >
+                    {tc(spineCallouts.ribcageCollapse)}
+                  </div>
+
+                  <div
+                    ref={calloutLumbarRef}
+                    style={{ opacity: 0 }}
+                    className="absolute -translate-y-1/2 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#991B1B] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                  >
+                    {tc(spineCallouts.lumbarShear)}
+                  </div>
+
+                  <div
+                    ref={calloutResetRef}
+                    style={{ opacity: 0 }}
+                    className="absolute -translate-y-1/2 rounded-full border border-[#BFDBFE] bg-white/90 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#0047AB] shadow-xs backdrop-blur-sm transition-opacity duration-200"
+                  >
+                    {tc(spineCallouts.meningealStretch)}
+                  </div>
                 </div>
               </div>
             ) : (

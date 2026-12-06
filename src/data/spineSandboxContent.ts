@@ -43,6 +43,8 @@ export const spineSandboxHeader = {
   },
   frontLabel: { zh: '前方（胸骨）', en: 'Front (Sternum)' },
   backLabel: { zh: '后方（棘突）', en: 'Back (Spine)' },
+  toggleLabelsOn: { zh: '隐藏标注', en: 'Hide Labels' },
+  toggleLabelsOff: { zh: '显示标注', en: 'Show Labels' },
   loadingText: {
     zh: '正在加载 3D 医学解剖沙盘…',
     en: 'Loading 3D Medical Anatomy Sandbox…',
@@ -140,7 +142,7 @@ export const spineStages: SpineStageInfo[] = [
     symptoms: [
       { zh: '胸闷呼吸短浅', en: 'Shallow Breath' },
       { zh: '圆肩高低肩', en: 'Rounded / Uneven' },
-      { zh: '腰突剪切痛', en: 'Lumbar Shear Pain' },
+      { zh: '腰椎代偿受压', en: 'Lumbar Overload' },
     ],
     targetProgress: 100,
   },
@@ -169,31 +171,31 @@ export const spineStages: SpineStageInfo[] = [
 
 export const spineCallouts = {
   forwardShift: {
-    zh: '椎骨向前错位（后方无肌肉能拉回）',
-    en: 'Forward Vertebral Shift (No posterior pull)',
+    zh: '椎骨轻微前移',
+    en: 'Slight Anterior Shift',
   },
   ribcageCollapse: {
-    zh: '胸骨与肋骨笼下沉塌陷 → 压迫呼吸 / 圆肩',
-    en: 'Sternum & Ribcage Collapse → Shallow Breath',
+    zh: '胸廓微沉·圆肩',
+    en: 'Ribcage Slump',
   },
   clavicleInward: {
-    zh: '胸锁关节内扣 → 高低肩 / 肩颈紧绷',
-    en: 'SC Joint Inward Roll → Uneven Shoulders',
+    zh: '胸锁内扣·高低肩',
+    en: 'Uneven Shoulders',
   },
   lumbarShear: {
-    zh: '腰椎代偿受压 → 腰痛 / 腰突',
-    en: 'Lumbar Shear Overload → Back / Disc Pain',
+    zh: '腰椎代偿受压',
+    en: 'Lumbar Shear',
   },
   meningealStretch: {
-    zh: '硬脊膜拉伸 · 释放神经张力',
-    en: 'Meningeal Stretch · Tension Released',
+    zh: '硬脊膜拉伸',
+    en: 'Meningeal Stretch',
   },
   precisionReset: {
-    zh: '精准向后复位源头椎骨',
-    en: 'Precision Reset of Root Vertebra',
+    zh: '源头精准复位',
+    en: 'Root Reset',
   },
   chestOpened: {
-    zh: '胸廓重新打开 · 锁骨自然撑开双肩',
-    en: 'Ribcage Open · Clavicles Brace Shoulders',
+    zh: '胸廓舒展打开',
+    en: 'Ribcage Opened',
   },
 };

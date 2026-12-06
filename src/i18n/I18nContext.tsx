@@ -13,7 +13,9 @@ const cnToTwRaw = Converter({ from: 'cn', to: 'twp' });
 const cnToTw = (text: string): string =>
   cnToTwRaw(text)
     .replace(/新增聯繫方式/g, '添加聯繫方式')
-    .replace(/新增聯絡方式/g, '添加聯繫方式');
+    .replace(/新增聯絡方式/g, '添加聯繫方式')
+    .replace(/剪下力/g, '剪切力')
+    .replace(/剪下痛/g, '剪切痛');
 const twToCn = Converter({ from: 'tw', to: 'cn' });
 
 // 常见术语中英映射（用于纯中文动态备注在 EN 模式下提供友好提示）
