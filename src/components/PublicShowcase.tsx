@@ -423,11 +423,6 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
             </div>
           </section>
 
-          {/* 1.9 3D 脊柱错位与全身代偿交互演示沙盘（React.lazy 懒加载，不影响微信首屏秒开） */}
-          <Suspense fallback={<SpineSandboxSkeleton />}>
-            <Spine3DSandbox />
-          </Suspense>
-
           {/* 2. 核心原理：ABC 身体矫正的五大基本公理（上三下二对称等高网格） */}
           <section className="space-y-4">
             <div className="space-y-1 px-1">
@@ -497,6 +492,11 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
               })}
             </div>
           </section>
+
+          {/* 2.5 3D 脊柱错位与全身代偿交互演示沙盘（置于五大基本公理下方，React.lazy 懒加载） */}
+          <Suspense fallback={<SpineSandboxSkeleton />}>
+            <Spine3DSandbox />
+          </Suspense>
 
           {/* 3. 为什么练肌肉、做拉伸很难持久改善体态？ */}
           <section className="space-y-4">
