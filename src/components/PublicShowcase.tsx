@@ -50,6 +50,7 @@ import {
   type QaCategory,
 } from '../data/siteContent';
 import { useI18n } from '../i18n/I18nContext';
+import { HomeScrollspyToc } from './HomeScrollspyToc';
 import { HeroAlignmentIllustration, TimelineStepIllustration } from './MedicalIllustrations';
 import type { AppView } from './Navbar';
 
@@ -120,8 +121,14 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
        * ================================================================== */}
       {activeTab === 'about' && (
         <div className="space-y-8">
+          {/* 主页专属悬浮章节目录点选滑动条（电脑左侧轨道 / iPad 折叠浮条 / 手机顶部横向快跳） */}
+          <HomeScrollspyToc />
+
           {/* 1. 品牌导语 Hero */}
-          <section className="overflow-hidden rounded-3xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs sm:p-8">
+          <section
+            id="hero"
+            className="scroll-mt-36 overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-8 md:scroll-mt-32 dark:border-slate-800 dark:bg-[#111827]"
+          >
             <div className="grid items-center gap-6 md:grid-cols-12">
               <div className="space-y-4 md:col-span-7">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-1 text-xs font-semibold text-[#0047AB] dark:text-[#60A5FA]">
@@ -186,7 +193,10 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           </section>
 
           {/* 1.5 主理康复师紧凑名片卡 */}
-          <section className="rounded-3xl border border-[#E2E8F0] dark:border-slate-800 border-l-4 border-l-[#0047AB] bg-white dark:bg-[#111827] p-4 shadow-xs sm:p-5">
+          <section
+            id="practitioner"
+            className="scroll-mt-36 rounded-3xl border border-[#E2E8F0] border-l-4 border-l-[#0047AB] bg-white p-4 shadow-xs sm:p-5 md:scroll-mt-32 dark:border-slate-800 dark:bg-[#111827]"
+          >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3.5 sm:items-center sm:gap-4">
                 {/* 圆形头像预留位：有照片展示照片，无照片展示钴蓝渐变 Cole 徽章 */}
@@ -274,7 +284,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           </section>
 
           {/* 1.6 核心调理范围：我们可以帮您改善哪些身体问题？（2x2 四宫格） */}
-          <section className="space-y-4">
+          <section id="scope" className="scroll-mt-36 space-y-4 md:scroll-mt-32">
             <div className="space-y-1.5 px-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <Target className="h-3.5 w-3.5" />
@@ -366,7 +376,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           </section>
 
           {/* 1.8 对比科普：为什么我们和「传统正骨」不一样？ */}
-          <section className="space-y-4">
+          <section id="vs-traditional" className="scroll-mt-36 space-y-4 md:scroll-mt-32">
             <div className="space-y-1.5 px-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <Scale className="h-3.5 w-3.5" />
@@ -424,7 +434,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           </section>
 
           {/* 2. 核心原理：ABC 身体矫正的五大基本公理（上三下二对称等高网格） */}
-          <section className="space-y-4">
+          <section id="axioms" className="scroll-mt-36 space-y-4 md:scroll-mt-32">
             <div className="space-y-1 px-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -494,12 +504,14 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           </section>
 
           {/* 2.5 3D 脊柱错位与全身代偿交互演示沙盘（置于五大基本公理下方，React.lazy 懒加载） */}
-          <Suspense fallback={<SpineSandboxSkeleton />}>
-            <Spine3DSandbox />
-          </Suspense>
+          <div id="3d-demo" className="scroll-mt-36 md:scroll-mt-32">
+            <Suspense fallback={<SpineSandboxSkeleton />}>
+              <Spine3DSandbox />
+            </Suspense>
+          </div>
 
           {/* 3. 为什么练肌肉、做拉伸很难持久改善体态？ */}
-          <section className="space-y-4">
+          <section id="posture-cause" className="scroll-mt-36 space-y-4 md:scroll-mt-32">
             <div className="px-1">
               <h2 className="text-[22px] leading-snug font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
                 {tc(postureTruthsHeader.title)}
@@ -527,7 +539,7 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
           </section>
 
           {/* 4. 损伤累积与康复“解旋（Unwinding）”现象 */}
-          <section className="space-y-4">
+          <section id="unwinding" className="scroll-mt-36 space-y-4 md:scroll-mt-32">
             <div className="space-y-1 px-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#2563EB] dark:text-blue-400">
                 <RefreshCcw className="h-3.5 w-3.5" />
