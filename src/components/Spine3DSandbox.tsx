@@ -744,8 +744,8 @@ export default function Spine3DSandbox() {
       const h = container.clientHeight || height;
       const sx = (tmpVec.x * 0.5 + 0.5) * w + offsetX;
       const sy = (-tmpVec.y * 0.5 + 0.5) * h + offsetY;
-      const clampedX = Math.max(82, Math.min(w - 82, sx));
-      const clampedY = Math.max(46, Math.min(h - 32, sy));
+      const clampedX = Math.max(84, Math.min(w - 84, sx));
+      const clampedY = Math.max(58, Math.min(h - 54, sy));
       el.style.opacity = '1';
       el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -50%)`;
     };
