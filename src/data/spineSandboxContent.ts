@@ -175,8 +175,8 @@ export const spineStages: SpineStageInfo[] = [
 
 export const spineCallouts = {
   forwardShift: {
-    zh: '椎骨轻微前移',
-    en: 'Slight Anterior Shift',
+    zh: '脊柱向前错位',
+    en: 'Anterior Spinal Shift',
   },
   ribcageCollapse: {
     zh: '胸廓微沉·圆肩',

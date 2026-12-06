@@ -427,6 +427,35 @@ export default function Spine3DSandbox() {
     resetArrowGroup.visible = false;
     scene.add(resetArrowGroup);
 
+    // 阶段 2 脊柱向前错位立体箭头（位于 T6 正后方，从后往前 +Z 直指错位椎骨，醒目橙红色）
+    const slipArrowDir = new THREE.Vector3(0, 0, 1);
+    const slipArrowGroup = new THREE.Group();
+    const slipArrowMat = new THREE.MeshStandardMaterial({
+      color: 0xf97316,
+      emissive: 0xef4444,
+      emissiveIntensity: 0.9,
+      roughness: 0.25,
+      metalness: 0.08,
+    });
+    const slipShaftLen = 1.45;
+    const slipHeadLen = 0.28;
+    const slipShaftMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.024, 0.024, slipShaftLen, 12),
+      slipArrowMat,
+    );
+    slipShaftMesh.position.y = slipShaftLen * 0.5;
+
+    const slipHeadMesh = new THREE.Mesh(
+      new THREE.ConeGeometry(0.085, slipHeadLen, 16),
+      slipArrowMat,
+    );
+    slipHeadMesh.position.y = slipShaftLen + slipHeadLen * 0.5;
+
+    slipArrowGroup.add(slipShaftMesh, slipHeadMesh);
+    slipArrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), slipArrowDir);
+    slipArrowGroup.visible = false;
+    scene.add(slipArrowGroup);
+
     // 使用本地 /draco/ 解码器加载真实高精度 Z-Anatomy .glb 解剖骨骼模型
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('/draco/');
@@ -760,6 +789,17 @@ export default function Spine3DSandbox() {
         }
       }
 
+      // 更新阶段 2 脊柱向前错位立体箭头（位于 T6 后方，从后往前 +Z 指向 T6 椎骨）
+      const showSlipArrow = !sim.isResetMode && slipFactor > 0.22 && collapseFactor < 0.55;
+      slipArrowGroup.visible = showSlipArrow;
+      if (showSlipArrow && getMeshWorldCenter(anchorMeshes.t6, tmpWorld)) {
+        const slipTotalLen = slipShaftLen + slipHeadLen;
+        const pulse = Math.sin(elapsed * 4.5) * 0.08;
+        slipArrowGroup.position
+          .copy(tmpWorld)
+          .addScaledVector(slipArrowDir, -(slipTotalLen + 0.32 - pulse));
+      }
+
       // 更新阶段 4 胸腔内斜后上方纤细立体箭头（位于肋骨笼内侧，尖端精准指向 T6 椎骨前方）
       const showResetArrow = sim.isResetMode && resetArrowStrength > 0.04;
       resetArrowGroup.visible = showResetArrow;
@@ -885,6 +925,9 @@ export default function Spine3DSandbox() {
       shaftMesh.geometry.dispose();
       headMesh.geometry.dispose();
       arrowMat.dispose();
+      slipShaftMesh.geometry.dispose();
+      slipHeadMesh.geometry.dispose();
+      slipArrowMat.dispose();
       for (const b of boneEntries) {
         b.mesh.geometry.dispose();
         b.mat.dispose();
