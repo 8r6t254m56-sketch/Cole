@@ -302,7 +302,7 @@ const ROOT_SLIP_INDEX = 11; // T5/T6 中上胸椎源头错位
 
 function getStageFromProgress(p: number): SpineStageId {
   if (p <= 4) return 1;
-  if (p <= 48) return 2;
+  if (p <= 60) return 2;
   return 3;
 }
 
@@ -1035,8 +1035,8 @@ export default function Spine3DSandbox() {
       }
 
       const p = sim.currentProgress;
-      const slipFactor = THREE.MathUtils.clamp(p / 0.45, 0, 1);
-      const collapseFactor = THREE.MathUtils.clamp((p - 0.32) / 0.68, 0, 1);
+      const slipFactor = THREE.MathUtils.clamp(p / 0.5, 0, 1);
+      const collapseFactor = THREE.MathUtils.clamp((p - 0.5) / 0.5, 0, 1);
 
       // 呼吸微动效：正常态饱满深呼吸，塌陷态呼吸幅度明显受压变浅
       const breathAmp = 0.022 * (1 - collapseFactor * 0.72);
@@ -1608,7 +1608,7 @@ export default function Spine3DSandbox() {
               />
               <div className="mt-1 flex justify-between text-[10px] font-medium text-[#64748B]">
                 <span>0%</span>
-                <span>42%</span>
+                <span>50%</span>
                 <span>100%</span>
               </div>
             </div>

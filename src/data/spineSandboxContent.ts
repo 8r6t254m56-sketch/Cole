@@ -127,7 +127,7 @@ export const spineStages: SpineStageInfo[] = [
       { zh: '硬脊膜张力升高', en: 'Meningeal Tension' },
       { zh: '结构支点失效', en: 'Lost Fulcrum' },
     ],
-    targetProgress: 42,
+    targetProgress: 50,
   },
   {
     id: 3,
