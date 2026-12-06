@@ -1555,25 +1555,32 @@ export default function Spine3DSandbox() {
               <SpineSvgFallback stage={activeStage} progress={sliderValue} />
             )}
 
-            {/* 底部左右提示与阶段 4 重播按钮 */}
-            <div className="pointer-events-none absolute right-3 bottom-2.5 left-3 z-20 flex items-center justify-between gap-2">
-              {webglOk && (
+            {/* 底部左右提示、阶段 4 重播按钮与右下角简化原理小字声明 */}
+            <div className="pointer-events-none absolute right-3 bottom-2.5 left-3 z-20 flex flex-wrap items-center justify-between gap-2">
+              {webglOk ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold text-[#1E293B] shadow-xs backdrop-blur-md">
                   <MoveHorizontal className="h-3 w-3 text-[#0047AB]" />
                   {tc(spineSandboxHeader.dragHint)}
                 </span>
+              ) : (
+                <span />
               )}
 
-              {activeStage === 4 && (
-                <button
-                  type="button"
-                  onClick={handleReplayReset}
-                  className="pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#0047AB] px-3 py-1 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/40 transition hover:bg-[#1D4ED8]"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>{tc(spineSandboxHeader.replayResetBtn)}</span>
-                </button>
-              )}
+              <div className="ml-auto flex items-center gap-2">
+                {activeStage === 4 && (
+                  <button
+                    type="button"
+                    onClick={handleReplayReset}
+                    className="pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#0047AB] px-3 py-1 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/40 transition hover:bg-[#1D4ED8]"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>{tc(spineSandboxHeader.replayResetBtn)}</span>
+                  </button>
+                )}
+                <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-medium text-[#334155] backdrop-blur-xs">
+                  {tc(spineSandboxHeader.demoDisclaimer)}
+                </span>
+              </div>
             </div>
           </div>
 

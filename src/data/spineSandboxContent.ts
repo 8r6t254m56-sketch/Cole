@@ -45,6 +45,10 @@ export const spineSandboxHeader = {
   backLabel: { zh: '后方（棘突）', en: 'Back (Spine)' },
   toggleLabelsOn: { zh: '隐藏标注', en: 'Hide Labels' },
   toggleLabelsOff: { zh: '显示标注', en: 'Show Labels' },
+  demoDisclaimer: {
+    zh: '* 本模型为力学原理简化示意',
+    en: '* Simplified biomechanical demo',
+  },
   loadingText: {
     zh: '正在加载 3D 医学解剖沙盘…',
     en: 'Loading 3D Medical Anatomy Sandbox…',
