@@ -1,12 +1,9 @@
 import {
   Compass,
-  Eye,
   MoveHorizontal,
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
-  Tag,
-  User,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -430,16 +427,9 @@ export default function Spine3DSandbox() {
   const [modelLoaded, setModelLoaded] = useState<boolean>(false);
   const [activeStage, setActiveStage] = useState<SpineStageId>(1);
   const [sliderValue, setSliderValue] = useState<number>(0);
-  const [cameraView, setCameraView] = useState<SpineCameraView>('free');
-  const [showLabels, setShowLabels] = useState<boolean>(true);
-  const [showBodyShell, setShowBodyShell] = useState<boolean>(true);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
-  const showBodyShellRef = useRef<boolean>(true);
   const isDarkRef = useRef<boolean>(isDark);
-  useEffect(() => {
-    showBodyShellRef.current = showBodyShell;
-  }, [showBodyShell]);
   useEffect(() => {
     isDarkRef.current = isDark;
   }, [isDark]);
@@ -518,9 +508,8 @@ export default function Spine3DSandbox() {
     simRef.current.targetProgress = val / 100;
   }, []);
 
-  const handleCameraView = useCallback((view: SpineCameraView) => {
-    setCameraView(view);
-    simRef.current.cameraTargetView = view;
+  const handleResetOrbitView = useCallback(() => {
+    simRef.current.cameraTargetView = 'free';
     simRef.current.cameraLerpActive = true;
   }, []);
 
@@ -741,7 +730,7 @@ export default function Spine3DSandbox() {
         torsoWrapper.add(model);
         // 将高精度平滑半透明人体皮肤轮廓直接挂载在 model 同一坐标系下，实现与骨骼 100% 精准贴合与防穿模
         skinEnvelope = createAnatomicalSkinEnvelope();
-        skinEnvelope.mesh.visible = showBodyShellRef.current;
+        skinEnvelope.mesh.visible = true;
         skinEnvelope.material.uniforms.uIsDark.value = isDarkRef.current ? 1.0 : 0.0;
         model.add(skinEnvelope.mesh);
         torsoWrapper.updateMatrixWorld(true);
@@ -1027,7 +1016,7 @@ export default function Spine3DSandbox() {
 
       // 同步驱动外层半透明人体皮肤轮廓（与内部 79 块真实骨骼 100% 实时同步形变 + 深浅色 Fresnel 光晕）
       if (skinEnvelope) {
-        skinEnvelope.mesh.visible = showBodyShellRef.current;
+        skinEnvelope.mesh.visible = true;
         skinEnvelope.material.uniforms.uSlip.value = slipFactor;
         skinEnvelope.material.uniforms.uCollapse.value = collapseFactor;
         skinEnvelope.material.uniforms.uBreath.value = breathM;
@@ -1212,82 +1201,25 @@ export default function Spine3DSandbox() {
         <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
           {/* 左侧：7 列真实 .glb 医学解剖视窗 */}
           <div className="relative overflow-hidden rounded-2xl border border-[#93C5FD]/70 bg-gradient-to-b from-[#60A5FA] via-[#93C5FD] to-[#DBEAFE] lg:col-span-7 dark:border-blue-900/70 dark:from-[#0F172A] dark:via-[#172554] dark:to-[#1E3A8A]">
-            {/* 顶部悬浮：左上角标注开关 + 右上角 4 视角快捷胶囊 */}
-            <div className="absolute top-3 right-3 left-3 z-20 flex flex-wrap items-center justify-between gap-1.5">
-              <div className="flex items-center gap-1.5">
-                {webglOk && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setShowLabels((prev) => !prev)}
-                      title={tc(
-                        showLabels
-                          ? spineSandboxHeader.toggleLabelsOn
-                          : spineSandboxHeader.toggleLabelsOff,
-                      )}
-                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs backdrop-blur-md transition ${
-                        showLabels
-                          ? 'bg-white/90 text-[#0047AB] ring-1 ring-[#BFDBFE] hover:bg-white dark:bg-slate-900/85 dark:text-blue-300 dark:ring-slate-700 dark:hover:bg-slate-800'
-                          : 'bg-white/60 text-[#475569] ring-1 ring-white/50 hover:bg-white/85 dark:bg-slate-900/55 dark:text-slate-400 dark:ring-slate-700/60 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <Tag className="h-3 w-3" />
-                      <span className="hidden sm:inline">
-                        {tc(
-                          showLabels
-                            ? spineSandboxHeader.toggleLabelsOn
-                            : spineSandboxHeader.toggleLabelsOff,
-                        )}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowBodyShell((prev) => !prev)}
-                      title={tc(spineSandboxHeader.toggleBodyShell)}
-                      aria-pressed={showBodyShell}
-                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs backdrop-blur-md transition ${
-                        showBodyShell
-                          ? 'bg-white/90 text-[#0047AB] ring-1 ring-[#BFDBFE] hover:bg-white dark:bg-slate-900/85 dark:text-blue-300 dark:ring-slate-700 dark:hover:bg-slate-800'
-                          : 'bg-white/60 text-[#475569] ring-1 ring-white/50 hover:bg-white/85 dark:bg-slate-900/55 dark:text-slate-400 dark:ring-slate-700/60 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <User className="h-3 w-3" />
-                      <span className="hidden sm:inline">
-                        {tc(spineSandboxHeader.toggleBodyShell)}
-                      </span>
-                    </button>
-                  </>
-                )}
-              </div>
-
-              <div className="flex flex-wrap justify-end gap-1.5">
-                {spineCameraViews.map((v) => {
-                  const active = cameraView === v.id;
-                  return (
+            {/* 顶部悬浮：右上角精简「3D 自由旋转」胶囊（点击可平滑复位默认视角） */}
+            {webglOk && (
+              <div className="absolute top-3 right-3 z-20 flex justify-end">
+                {spineCameraViews
+                  .filter((v) => v.id === 'free')
+                  .map((v) => (
                     <button
                       key={v.id}
                       type="button"
-                      onClick={() => handleCameraView(v.id)}
+                      onClick={handleResetOrbitView}
                       title={tc(v.label)}
-                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs backdrop-blur-md transition ${
-                        active
-                          ? 'bg-[#0047AB] text-white ring-1 ring-white/50 dark:bg-blue-600 dark:ring-blue-400/50'
-                          : 'bg-white/85 text-[#1E293B] ring-1 ring-[#BFDBFE] hover:bg-white hover:text-[#0047AB] dark:bg-slate-900/80 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800 dark:hover:text-blue-300'
-                      }`}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#0047AB] px-3 py-1 text-[11px] font-bold text-white shadow-xs ring-1 ring-white/50 backdrop-blur-md transition hover:bg-[#1D4ED8] dark:bg-blue-600 dark:ring-blue-400/50 dark:hover:bg-blue-500"
                     >
-                      {v.id === 'free' ? (
-                        <Compass className="h-3 w-3" />
-                      ) : (
-                        <Eye className="h-3 w-3" />
-                      )}
-                      <span className="sm:hidden">{tc(v.shortLabel)}</span>
-                      <span className="hidden sm:inline">{tc(v.label)}</span>
+                      <Compass className="h-3 w-3" />
+                      <span>{tc(v.label)}</span>
                     </button>
-                  );
-                })}
+                  ))}
               </div>
-            </div>
+            )}
 
             {/* 3D WebGL 渲染画布 或 高清 SVG 降级 */}
             {webglOk ? (
@@ -1309,7 +1241,7 @@ export default function Spine3DSandbox() {
                 {/* 医学图谱外拉细引线 + 边缘精简磨砂胶囊（拖动旋转时自动淡化至 20%） */}
                 <div
                   className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-200 ${
-                    !showLabels ? 'opacity-0' : isDragging ? 'opacity-20' : 'opacity-100'
+                    isDragging ? 'opacity-20' : 'opacity-100'
                   }`}
                 >
                   <svg className="absolute inset-0 h-full w-full overflow-visible">
