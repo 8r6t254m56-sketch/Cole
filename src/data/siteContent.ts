@@ -154,8 +154,8 @@ export const studioProfile: StudioProfile = {
     en: 'Solving structural misalignments your body cannot self-correct',
   },
   heroBadge: {
-    zh: 'Advanced BioStructural Correction™ · 生物力学矫正',
-    en: 'Advanced BioStructural Correction™ · Biomechanics',
+    zh: 'Advanced BioStructural Correction™ · 生物结构力学矫正',
+    en: 'Advanced BioStructural Correction™ · BioStructural Mechanics',
   },
   heroTitle: {
     zh: 'ABC™ 身体结构矫正',
