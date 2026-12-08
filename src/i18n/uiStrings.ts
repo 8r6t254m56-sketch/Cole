@@ -318,6 +318,10 @@ export const uiStrings = {
   videoShowingPrefix: { zh: '已展示', en: 'Showing' },
   videoShowingMiddle: { zh: '/', en: 'of' },
   videoShowingSuffix: { zh: '条真实案例（按最新发布排序）', en: 'real cases (newest first)' },
+  videoAutoSyncBadge: {
+    zh: '每日自动同步官方最新视频',
+    en: 'Auto-synced daily with latest videos',
+  },
   themeSwitchToDark: { zh: '切换至深色模式', en: 'Switch to Dark Mode' },
   themeSwitchToLight: { zh: '切换至浅色模式', en: 'Switch to Light Mode' },
 } as const;
