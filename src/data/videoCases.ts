@@ -11,6 +11,8 @@ export type VideoCategoryId =
   | 'sports'
   | 'headache';
 
+export type LimbSubCategoryId = 'all' | 'shoulder' | 'arm_wrist' | 'knee_leg' | 'ankle_foot';
+
 export interface RawBiliVideo {
   bvid: string;
   title: string;
@@ -32,6 +34,8 @@ export interface VideoItem {
   dateStr: string;
   /** 归属的一个或多个症状分类 ID */
   categories: VideoCategoryId[];
+  /** 四肢关节细分部位（肩 / 肘腕手 / 膝腿 / 踝足） */
+  limbParts: Exclude<LimbSubCategoryId, 'all'>[];
   /** 卡片底部展示的精准细化标签（已区分「健美造型」与「运动」） */
   displayTags: BilingualText[];
 }
@@ -86,6 +90,39 @@ const SPORTS_EXERCISE_KEYWORDS = [
   '足球',
   '格斗',
   '拳击',
+];
+
+const LIMB_SUB_RULES: Array<{
+  id: Exclude<LimbSubCategoryId, 'all'>;
+  keywords: string[];
+}> = [
+  {
+    id: 'shoulder',
+    keywords: ['肩关节', '肩痛', '肩峰', '肩膀', '肩周', '肩袖', '举臂', '抬手'],
+  },
+  {
+    id: 'arm_wrist',
+    keywords: ['手腕', '腕', 'tfcc', '肘', '网球肘', '掰手腕', '手指', '手掌', '大臂', '手臂', '尺神经'],
+  },
+  {
+    id: 'knee_leg',
+    keywords: ['膝', '半月板', '髌', '韧带', '腿', '小腿', '大腿'],
+  },
+  {
+    id: 'ankle_foot',
+    keywords: ['踝', '崴脚', '脚', '足', '拇外翻', '扁平足', '跟腱', '鞋'],
+  },
+];
+
+export const LIMB_SUB_CATEGORIES: Array<{
+  id: LimbSubCategoryId;
+  label: BilingualText;
+}> = [
+  { id: 'all', label: { zh: '全部四肢', en: 'All Limbs' } },
+  { id: 'shoulder', label: { zh: '肩关节 / 肩膀', en: 'Shoulder' } },
+  { id: 'arm_wrist', label: { zh: '肘 · 腕 · 手臂', en: 'Elbow / Wrist / Arm' } },
+  { id: 'knee_leg', label: { zh: '膝盖 · 大小腿', en: 'Knee & Leg' } },
+  { id: 'ankle_foot', label: { zh: '脚踝 · 足部与鞋', en: 'Ankle & Foot' } },
 ];
 
 const CATEGORY_RULES: Array<{
@@ -153,39 +190,7 @@ const CATEGORY_RULES: Array<{
   },
   {
     id: 'limbs',
-    keywords: [
-      '肩关节',
-      '肩痛',
-      '肩峰',
-      '肩膀',
-      '肩周',
-      '举臂',
-      '抬手',
-      '手腕',
-      '腕',
-      'tfcc',
-      '肘',
-      '网球肘',
-      '掰手腕',
-      '手指',
-      '手掌',
-      '大臂',
-      '尺神经',
-      '膝',
-      '半月板',
-      '髌',
-      '腿',
-      '小腿',
-      '大腿',
-      '踝',
-      '崴脚',
-      '脚',
-      '足',
-      '拇外翻',
-      '扁平足',
-      '跟腱',
-      '鞋',
-    ],
+    keywords: LIMB_SUB_RULES.flatMap((r) => r.keywords),
   },
   {
     id: 'sports',
@@ -350,6 +355,17 @@ function buildDisplayTags(title: string, categories: VideoCategoryId[]): Bilingu
   return tags;
 }
 
+function classifyLimbParts(title: string): Exclude<LimbSubCategoryId, 'all'>[] {
+  const lower = title.toLowerCase();
+  const matched: Exclude<LimbSubCategoryId, 'all'>[] = [];
+  for (const rule of LIMB_SUB_RULES) {
+    if (rule.keywords.some((kw) => lower.includes(kw))) {
+      matched.push(rule.id);
+    }
+  }
+  return matched;
+}
+
 export const ALL_VIDEOS: VideoItem[] = (rawVideos as RawBiliVideo[])
   .slice()
   .sort((a, b) => b.created - a.created)
@@ -366,6 +382,7 @@ export const ALL_VIDEOS: VideoItem[] = (rawVideos as RawBiliVideo[])
       created: raw.created,
       dateStr: formatDateYmd(raw.created),
       categories,
+      limbParts: classifyLimbParts(raw.title),
       displayTags: buildDisplayTags(raw.title, categories),
     };
   })
@@ -378,4 +395,17 @@ export const CATEGORY_COUNTS: Record<VideoCategoryId, number> = VIDEO_CATEGORIES
     return acc;
   },
   {} as Record<VideoCategoryId, number>,
+);
+
+export const LIMB_SUB_COUNTS: Record<LimbSubCategoryId, number> = LIMB_SUB_CATEGORIES.reduce(
+  (acc, sub) => {
+    if (sub.id === 'all') {
+      acc.all = CATEGORY_COUNTS.limbs;
+    } else {
+      const partId = sub.id;
+      acc[partId] = ALL_VIDEOS.filter((v) => v.limbParts.includes(partId)).length;
+    }
+    return acc;
+  },
+  {} as Record<LimbSubCategoryId, number>,
 );

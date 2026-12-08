@@ -5,9 +5,12 @@ import { studioProfile } from '../data/siteContent';
 import {
   ALL_VIDEOS,
   CATEGORY_COUNTS,
+  LIMB_SUB_CATEGORIES,
+  LIMB_SUB_COUNTS,
   OFFICIAL_BILIBILI_SPACE_URL,
   VIDEO_CATEGORIES,
   VIDEO_CATEGORY_MAP,
+  type LimbSubCategoryId,
   type VideoCategoryId,
 } from '../data/videoCases';
 import { useI18n } from '../i18n/I18nContext';
@@ -27,6 +30,7 @@ interface VideoCasesViewProps {
 export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProps) {
   const { t, tc, convertText } = useI18n();
   const [activeCategoryId, setActiveCategoryId] = useState<VideoCategoryId>('lumbar');
+  const [activeLimbSubId, setActiveLimbSubId] = useState<LimbSubCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   // 0 = WebP 缩略图，1 = 原图回退，2 = 钴蓝默认封面
@@ -36,6 +40,12 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
 
   const handleSelectCategory = (catId: VideoCategoryId) => {
     setActiveCategoryId(catId);
+    setActiveLimbSubId('all');
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleSelectLimbSub = (subId: LimbSubCategoryId) => {
+    setActiveLimbSubId(subId);
     setVisibleCount(PAGE_SIZE);
   };
 
@@ -57,7 +67,11 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
   const filteredVideos = useMemo(() => {
     const trimmed = searchQuery.trim();
     if (!trimmed) {
-      return ALL_VIDEOS.filter((v) => v.categories.includes(activeCategoryId));
+      const catVideos = ALL_VIDEOS.filter((v) => v.categories.includes(activeCategoryId));
+      if (activeCategoryId === 'limbs' && activeLimbSubId !== 'all') {
+        return catVideos.filter((v) => v.limbParts.includes(activeLimbSubId));
+      }
+      return catVideos;
     }
 
     const normalizedCn = twToCn(trimmed).toLowerCase();
@@ -73,7 +87,7 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
       }
       return tokens.every((tok) => titleLower.includes(tok) || bvidLower.includes(tok));
     });
-  }, [activeCategoryId, searchQuery]);
+  }, [activeCategoryId, activeLimbSubId, searchQuery]);
 
   const displayedVideos = useMemo(
     () => filteredVideos.slice(0, visibleCount),
@@ -208,6 +222,45 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
             {t('videoShowingSuffix')}
           </p>
         </div>
+
+        {/* 四肢关节专属二级部位细分筛选栏（肩 / 肘腕手 / 膝腿 / 踝足） */}
+        {activeCategoryId === 'limbs' && !searchQuery.trim() && (
+          <div
+            role="tablist"
+            aria-label="Limb joint sub-parts"
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto px-0.5 py-1 sm:flex-wrap"
+          >
+            {LIMB_SUB_CATEGORIES.map((sub) => {
+              const active = activeLimbSubId === sub.id;
+              const subCount = LIMB_SUB_COUNTS[sub.id] ?? 0;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectLimbSub(sub.id)}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+                    active
+                      ? 'bg-[#0047AB] text-white shadow-xs dark:bg-blue-600'
+                      : 'border border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0047AB] hover:text-[#0047AB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-300'
+                  }`}
+                >
+                  <span>{tc(sub.label)}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
+                      active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[#EFF6FF] text-[#0047AB] dark:bg-blue-950/70 dark:text-blue-300'
+                    }`}
+                  >
+                    {subCount}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {displayedVideos.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] px-6 py-12 text-center">
