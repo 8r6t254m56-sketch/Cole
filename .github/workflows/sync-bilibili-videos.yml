@@ -1,0 +1,37 @@
+name: Daily Bilibili Video Sync
+
+on:
+  schedule:
+    # 每天北京时间 10:00（UTC 02:00）自动检查一次官方 B 站账号新发视频
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-videos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check Bilibili for new matching symptom videos
+        run: node scripts/sync-bilibili-videos.mjs
+
+      - name: Commit and push if new matching videos were added
+        run: |
+          if git diff --quiet src/data/allBiliVideos.json; then
+            echo "No new matching symptom videos to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/allBiliVideos.json
+          git commit -m "Auto-sync new Bilibili symptom case videos"
+          git push origin main
