@@ -32,6 +32,8 @@ export interface VideoItem {
   dateStr: string;
   /** 归属的一个或多个症状分类 ID */
   categories: VideoCategoryId[];
+  /** 卡片底部展示的精准细化标签（已区分「健美造型」与「运动」） */
+  displayTags: BilingualText[];
 }
 
 export interface VideoCategoryMeta {
@@ -41,6 +43,50 @@ export interface VideoCategoryMeta {
   shortLabel: BilingualText;
   subtitle: BilingualText;
 }
+
+// 健美备赛与造型展示专属关键词（标签显示为「#健美造型」）
+const BODYBUILDING_KEYWORDS = [
+  '赛前',
+  '奥赛',
+  '职业赛',
+  '健美',
+  '健体',
+  '比基尼',
+  '宋健',
+  '鹿晨辉',
+  '李金波',
+  '郭燕峰',
+  '正展',
+  '展背',
+  '备赛',
+  '造型',
+  '展示动作',
+  '舞台',
+];
+
+// 一般运动不适、健身受伤与运动表现关键词（标签显示为「#运动」）
+const SPORTS_EXERCISE_KEYWORDS = [
+  '运动',
+  '运动员',
+  '弹跳',
+  '拉伤',
+  '撕裂',
+  '深蹲',
+  '硬拉',
+  '卧推',
+  '篮球',
+  '跑步',
+  '健身',
+  '训练',
+  '发力',
+  '羽毛球',
+  '高尔夫',
+  '滑雪',
+  '网球',
+  '足球',
+  '格斗',
+  '拳击',
+];
 
 const CATEGORY_RULES: Array<{
   id: VideoCategoryId;
@@ -143,38 +189,7 @@ const CATEGORY_RULES: Array<{
   },
   {
     id: 'sports',
-    keywords: [
-      '赛前',
-      '奥赛',
-      '职业赛',
-      '健美',
-      '运动员',
-      '比基尼',
-      '弹跳',
-      '拉伤',
-      '撕裂',
-      '深蹲',
-      '硬拉',
-      '卧推',
-      '篮球',
-      '跑步',
-      '健身',
-      '训练',
-      '发力',
-      '羽毛球',
-      '高尔夫',
-      '滑雪',
-      '网球',
-      '足球',
-      '格斗',
-      '拳击',
-      '宋健',
-      '鹿晨辉',
-      '李金波',
-      '郭燕峰',
-      '正展',
-      '备赛',
-    ],
+    keywords: [...BODYBUILDING_KEYWORDS, ...SPORTS_EXERCISE_KEYWORDS],
   },
   {
     id: 'headache',
@@ -254,11 +269,11 @@ export const VIDEO_CATEGORIES: VideoCategoryMeta[] = [
   {
     id: 'sports',
     emoji: '🏆',
-    title: { zh: '运动表现 · 健美备赛', en: 'Sports & Pro Prep' },
-    shortLabel: { zh: '运动备赛', en: 'Sports' },
+    title: { zh: '运动表现 · 健美备赛', en: 'Sports & Bodybuilding' },
+    shortLabel: { zh: '运动', en: 'Sports' },
     subtitle: {
-      zh: '职业健美赛前体态对称调整、运动拉伤撕裂恢复、深蹲弹跳与发力解锁',
-      en: 'Pro bodybuilding symmetry prep, sports tear recovery & athletic mobility',
+      zh: '职业健美赛前造型与体态对称调整、运动不适、健身拉伤与深蹲弹跳解锁',
+      en: 'Pro bodybuilding posing & symmetry prep, sports discomfort, strains & mobility',
     },
   },
   {
@@ -317,11 +332,30 @@ function classifyTitle(title: string): VideoCategoryId[] {
   return matched;
 }
 
+function buildDisplayTags(title: string, categories: VideoCategoryId[]): BilingualText[] {
+  const lower = title.toLowerCase();
+  const isBodybuilding = BODYBUILDING_KEYWORDS.some((kw) => lower.includes(kw));
+  const tags: BilingualText[] = [];
+  for (const catId of categories) {
+    if (catId === 'sports') {
+      tags.push(
+        isBodybuilding
+          ? { zh: '健美造型', en: 'Bodybuilding' }
+          : { zh: '运动', en: 'Sports' },
+      );
+    } else {
+      tags.push(VIDEO_CATEGORY_MAP[catId].shortLabel);
+    }
+  }
+  return tags;
+}
+
 export const ALL_VIDEOS: VideoItem[] = (rawVideos as RawBiliVideo[])
   .slice()
   .sort((a, b) => b.created - a.created)
   .map((raw) => {
     const originalPic = normalizeHttpsPic(raw.pic);
+    const categories = classifyTitle(raw.title);
     return {
       bvid: raw.bvid,
       url: `https://www.bilibili.com/video/${raw.bvid}/`,
@@ -331,7 +365,8 @@ export const ALL_VIDEOS: VideoItem[] = (rawVideos as RawBiliVideo[])
       length: raw.length,
       created: raw.created,
       dateStr: formatDateYmd(raw.created),
-      categories: classifyTitle(raw.title),
+      categories,
+      displayTags: buildDisplayTags(raw.title, categories),
     };
   })
   .filter((v) => v.categories.length > 0);

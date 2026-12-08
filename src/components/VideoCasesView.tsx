@@ -293,12 +293,12 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
 
                       <div className="flex items-center justify-between gap-1 pt-0.5 sm:gap-2">
                         <div className="flex flex-wrap gap-1 sm:gap-1.5">
-                          {video.categories.slice(0, 2).map((catId, idx) => (
+                          {video.displayTags.slice(0, 2).map((tag, idx) => (
                             <span
-                              key={catId}
+                              key={`${tag.zh}-${idx}`}
                               className={`${idx > 0 ? 'hidden sm:inline-flex' : 'inline-flex'} rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0047AB] sm:px-2.5 sm:text-[11px] dark:bg-blue-950/60 dark:text-[#60A5FA]`}
                             >
-                              #{tc(VIDEO_CATEGORY_MAP[catId].shortLabel)}
+                              #{tc(tag)}
                             </span>
                           ))}
                         </div>
