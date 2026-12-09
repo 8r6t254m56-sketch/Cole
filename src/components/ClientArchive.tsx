@@ -257,7 +257,7 @@ export function ClientArchive() {
             <div className="mt-0.5 text-xl font-extrabold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
               {client.totalVisits}
               <span className="ml-0.5 text-xs font-medium text-[#64748B] dark:text-slate-400">
-                {t('unitVisits')}
+                {Math.abs(client.totalVisits) === 1 ? t('unitVisitSingular') : t('unitVisits')}
               </span>
             </div>
           </div>
@@ -270,7 +270,7 @@ export function ClientArchive() {
             <div className="mt-0.5 text-xl font-extrabold sm:text-2xl">
               {client.remainingSessions}
               <span className="ml-0.5 text-xs font-medium text-[#DBEAFE]">
-                {t('unitSessions')}
+                {Math.abs(client.remainingSessions) === 1 ? t('unitSessionSingular') : t('unitSessions')}
               </span>
             </div>
           </div>
@@ -300,7 +300,7 @@ export function ClientArchive() {
         <div className="flex items-center justify-between px-1">
           <h2 className="text-base font-bold text-[#0F172A] dark:text-slate-100">{t('historyTitle')}</h2>
           <span className="text-xs text-[#64748B] dark:text-slate-400">
-            {visits.length} {t('unitVisits')}
+            {visits.length} {visits.length === 1 ? t('unitVisitSingular') : t('unitVisits')}
           </span>
         </div>
 
@@ -342,7 +342,7 @@ export function ClientArchive() {
                           }
                         >
                           {v.sessionsDelta > 0 ? `+${v.sessionsDelta}` : v.sessionsDelta}{' '}
-                          {t('unitSessions')}
+                          {Math.abs(v.sessionsDelta) === 1 ? t('unitSessionSingular') : t('unitSessions')}
                         </span>
                       )}
                       {v.amount > 0 && (

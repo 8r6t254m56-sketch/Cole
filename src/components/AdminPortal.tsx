@@ -559,7 +559,10 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                       {t('statRemainingSessions')}
                     </div>
                     <div className="text-base font-extrabold text-[#0047AB] dark:text-[#60A5FA]">
-                      {client.remainingSessions} {t('unitSessions')}
+                      {client.remainingSessions}{' '}
+                      {Math.abs(client.remainingSessions) === 1
+                        ? t('unitSessionSingular')
+                        : t('unitSessions')}
                     </div>
                   </div>
                 </div>
@@ -588,7 +591,8 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   <div>
                     <div className="text-[10px] text-[#64748B] dark:text-slate-400">{t('statTotalVisits')}</div>
                     <div className="font-bold text-[#0F172A] dark:text-slate-100">
-                      {client.totalVisits} {t('unitVisits')}
+                      {client.totalVisits}{' '}
+                      {Math.abs(client.totalVisits) === 1 ? t('unitVisitSingular') : t('unitVisits')}
                     </div>
                   </div>
                   <div>
@@ -967,7 +971,10 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   {clients.map((c) => (
                     <option key={c.id} value={c.id}>
                       {convertText(c.name)} (#{c.phoneLast4} · {c.remainingSessions}{' '}
-                      {t('unitSessions')})
+                      {Math.abs(c.remainingSessions) === 1
+                        ? t('unitSessionSingular')
+                        : t('unitSessions')}
+                      )
                     </option>
                   ))}
                 </select>
@@ -1245,7 +1252,9 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                             {v.sessionsDelta !== 0 && (
                               <span className="font-bold text-[#0047AB] dark:text-[#60A5FA]">
                                 {v.sessionsDelta > 0 ? `+${v.sessionsDelta}` : v.sessionsDelta}{' '}
-                                {t('unitSessions')}
+                                {Math.abs(v.sessionsDelta) === 1
+                                  ? t('unitSessionSingular')
+                                  : t('unitSessions')}
                               </span>
                             )}
                             {v.amount > 0 && (

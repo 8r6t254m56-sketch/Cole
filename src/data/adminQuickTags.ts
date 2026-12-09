@@ -1,4 +1,8 @@
+import { Converter } from 'opencc-js';
 import type { Language } from '../i18n/I18nContext';
+
+const cnToTwConv = Converter({ from: 'cn', to: 'twp' });
+const twToCnConv = Converter({ from: 'tw', to: 'cn' });
 
 /**
  * ============================================================================
@@ -455,7 +459,7 @@ export const VISIT_QUICK_NOTE_TAGS: TrilingualTag[] = VISIT_NOTE_TAG_CATEGORIES.
   cat.subGroups.flatMap((g) => g.tags),
 );
 
-/** 兼容系统自动生成的初始记录与早期简短标签 */
+/** 兼容系统自动生成的初始记录、早期简短标签及通用改善/体态/活动度标签（确保 100% 历史记录可双向翻译） */
 const SYSTEM_COMPAT_TAGS: TrilingualTag[] = [
   t('sys1', '首次单次体验消费', '首次單次體驗消費', 'Initial Single Trial Session'),
   t('sys2', '第 1 次结构矫正', '第 1 次結構矯正', '1st Structural Correction Session'),
@@ -466,9 +470,54 @@ const SYSTEM_COMPAT_TAGS: TrilingualTag[] = [
   t('sys7', '身体中线歪斜', '身體中線歪斜', 'Midline Shift'),
   t('sys8', '胸腔压迫/塌陷', '胸腔壓迫/塌陷', 'Collapsed Ribcage'),
   t('sys9', '长短腿', '長短腿', 'Leg Length Discrepancy'),
+  // 早期通用体态与力学改善标签
   t('v1', '呼吸明显变深', '呼吸明顯變深', 'Noticeably Deeper Breathing'),
   t('v2', '中线回正', '中線回正', 'Midline Re-Centered'),
   t('v3', '胸腔打开', '胸腔打開', 'Ribcage Opened Up'),
+  t('v4_short', '出现轻微解旋反应', '出現輕微解旋反應', 'Mild Unwinding Response'),
+  t('vg1', '自然轻松站直', '自然輕鬆站直', 'Effortless Upright Stance'),
+  t('vg2', '头前倾明显回正', '頭前傾明顯回正', 'Forward Head Realigned'),
+  t('vg3', '圆肩驼背明显改善', '圓肩駝背明顯改善', 'Rounded Shoulders Improved'),
+  t('vg4', '高低肩趋于水平', '高低肩趨於水平', 'Shoulders More Level'),
+  t('vg5', '脊柱侧弯弧度变小', '脊柱側彎弧度變小', 'Scoliosis Curve Reduced'),
+  t('vg6', '骨盆前倾/旋转改善', '骨盆前傾/旋轉改善', 'Pelvic Tilt / Rotation Improved'),
+  t('vg7', '长短腿趋于等长', '長短腿趨於等長', 'Leg Length More Balanced'),
+  t('vg8', '富贵包变平变软', '富貴包變平變軟', 'Dowager Hump Flattened'),
+  t('vg9', '今日源头错位已精准复位', '今日源頭錯位已精準復位', 'Root Misalignment Precisely Reset'),
+  t('vg10', '今日骨盆已归位', '今日骨盆已歸位', 'Pelvis Realigned Today'),
+  t('vg11', '第一肋骨已松解复位', '第一肋骨已鬆解復位', '1st Rib Released & Reset'),
+  t('vg12', '硬脊膜张力明显释放', '硬脊膜張力明顯釋放', 'Meningeal Tension Released'),
+  t('vg13', '崩塌侧已顺利解旋切换', '崩塌側已順利解旋切換', 'Breakdown Side Successfully Switched'),
+  t('vg14', '全身骨骼杠杆支撑感增强', '全身骨骼槓桿支撐感增強', 'Stronger Natural Skeletal Support'),
+  // 早期疼痛与麻木缓解标签
+  t('vp1', '腰部疼痛明显减轻', '腰部疼痛明顯減輕', 'Low Back Pain Noticeably Reduced'),
+  t('vp2', '颈肩僵硬大幅松解', '頸肩僵硬大幅鬆解', 'Neck & Shoulder Stiffness Relieved'),
+  t('vp2_alt', '肩颈僵硬明显缓解', '肩頸僵硬明顯緩解', 'Neck & Shoulder Stiffness Noticeably Relieved'),
+  t('vp3', '上背/膏肓痛缓解', '上背/膏肓痛緩解', 'Upper Back / Scapular Pain Eased'),
+  t('vp4', '下背酸胀感消失', '下背痠脹感消失', 'Lower Back Ache Cleared'),
+  t('vp5', '偏头痛/头晕减轻', '偏頭痛/頭暈減輕', 'Migraine / Dizziness Reduced'),
+  t('vp6', '骶髂/尾骨压痛减弱', '骶髂/尾骨壓痛減弱', 'SI Joint / Tailbone Tenderness Reduced'),
+  t('vp7', '急性闪腰/落枕当场松解', '急性閃腰/落枕當場鬆解', 'Acute Spasm / Stiff Neck Released'),
+  t('vp8', '弯腰/转身卡痛消失', '彎腰/轉身卡痛消失', 'Bending / Twisting Catch Pain Gone'),
+  t('vp9', '臀腿放射痛/坐骨神经痛减轻', '臀腿放射痛/坐骨神經痛減輕', 'Sciatica / Leg Radiating Pain Eased'),
+  t('vp10', '手臂/手指发麻缓解', '手臂/手指發麻緩解', 'Arm / Finger Numbness Relieved'),
+  t('vp11', '肩关节抬手疼痛减轻', '肩關節抬手疼痛減輕', 'Overhead Shoulder Pain Reduced'),
+  t('vp12', '膝盖上下楼痛感缓解', '膝蓋上下樓痛感緩解', 'Knee Stair Pain Reduced'),
+  t('vp13', '手腕/脚踝发力更稳', '手腕/腳踝發力更穩', 'Wrist / Ankle Stability Improved'),
+  t('vp14', '颞下颌弹响/面部紧绷减轻', '顳下頜彈響/面部緊繃減輕', 'TMJ Clicking / Jaw Tension Eased'),
+  // 早期呼吸、睡眠与关节活动度标签
+  t('vb1', '吸气更顺畅、胸闷消失', '吸氣更順暢、胸悶消失', 'Smoother Inhale / Chest Tightness Gone'),
+  t('vb2', '鼻腔通气感变好', '鼻腔通氣感變好', 'Improved Nasal Airflow'),
+  t('vb3', '平躺背部贴床更轻松', '平躺背部貼床更輕鬆', 'Lying Flat Much More Comfortable'),
+  t('vb4', '夜间翻身减少、睡眠变深', '夜間翻身減少、睡眠變深', 'Deeper Sleep / Less Tossing'),
+  t('vb5', '晨起腰背僵硬减轻', '晨起腰背僵硬減輕', 'Less Morning Stiffness'),
+  t('vb6', '转头/仰头角度明显增大', '轉頭/仰頭角度明顯增大', 'Increased Neck Rotation / Extension Range'),
+  t('vb7', '举臂过头更轻松顺畅', '舉臂過頭更輕鬆順暢', 'Easier Overhead Arm Reach'),
+  t('vb8', '深蹲/下蹲幅度明显加大', '深蹲/下蹲幅度明顯加大', 'Deeper Squat / Mobility Unlocked'),
+  t('vb9', '走路步态更轻盈稳定', '走路步態更輕盈穩定', 'Lighter, More Stable Gait'),
+  t('vb10', '核心与四肢发力更均衡', '核心與四肢發力更均衡', 'More Balanced Core & Limb Power'),
+  t('vb11', '体态对称性提升（备赛/训练）', '體態對稱性提升（備賽/訓練）', 'Improved Symmetry (Prep / Training)'),
+  t('vb12', '身体整体轻盈感明显', '身體整體輕盈感明顯', 'Whole Body Feels Lighter'),
 ];
 
 export const ALL_KNOWN_TAGS: TrilingualTag[] = [
@@ -477,15 +526,146 @@ export const ALL_KNOWN_TAGS: TrilingualTag[] = [
   ...SYSTEM_COMPAT_TAGS,
 ];
 
+/**
+ * 严格保持字符长度 1:1 的归一化函数：
+ * 统一大小写、全角/半角括号与斜杠、破折号，便于在原文中按精确坐标剥离已知标签。
+ */
+function normalizeKeepLength(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/（/g, '(')
+    .replace(/）/g, ')')
+    .replace(/／/g, '/')
+    .replace(/：/g, ':')
+    .replace(/[–—]/g, '-');
+}
+
 function normKey(s: string): string {
-  return s.trim().toLowerCase().replace(/\s+/g, ' ');
+  return normalizeKeepLength(s).trim().replace(/\s+/g, ' ');
 }
 
 const TAG_LOOKUP_MAP = new Map<string, TrilingualTag>();
+const PATTERN_MAP = new Map<string, TrilingualTag>();
+
+function registerVariant(text: string, tag: TrilingualTag) {
+  const key = normKey(text);
+  if (!key) return;
+  if (!TAG_LOOKUP_MAP.has(key)) {
+    TAG_LOOKUP_MAP.set(key, tag);
+  }
+  const exactNorm = normalizeKeepLength(text.trim());
+  if (exactNorm && !PATTERN_MAP.has(exactNorm)) {
+    PATTERN_MAP.set(exactNorm, tag);
+  }
+}
+
 for (const item of ALL_KNOWN_TAGS) {
-  TAG_LOOKUP_MAP.set(normKey(item.zhCN), item);
-  TAG_LOOKUP_MAP.set(normKey(item.zhTW), item);
-  TAG_LOOKUP_MAP.set(normKey(item.en), item);
+  registerVariant(item.zhCN, item);
+  registerVariant(item.zhTW, item);
+  registerVariant(item.en, item);
+  // 同时注册 OpenCC 简繁转换变体（覆盖港式/台式异体字如 痠/酸、頸/颈、轉/转 等）
+  registerVariant(cnToTwConv(item.zhCN), item);
+  registerVariant(twToCnConv(item.zhTW), item);
+}
+
+/** 最长优先子串匹配表（保证「中胸椎段僵硬疼痛改善」优先于「中胸椎段僵硬疼痛」匹配） */
+const SORTED_TAG_PATTERNS: Array<{ pattern: string; tag: TrilingualTag; isAsciiOnly: boolean }> =
+  Array.from(PATTERN_MAP.entries())
+    .map(([pattern, tag]) => ({
+      pattern,
+      tag,
+      isAsciiOnly: /^[\x20-\x7e]+$/.test(pattern),
+    }))
+    .sort((a, b) => b.pattern.length - a.pattern.length);
+
+function isWordChar(ch: string | undefined): boolean {
+  return Boolean(ch && /[a-z0-9]/i.test(ch));
+}
+
+export interface ExtractedNotesResult {
+  tags: TrilingualTag[];
+  freeTexts: string[];
+}
+
+/**
+ * 最长优先子串扫描提取算法：
+ * 即使标签后面直接跟空格和手写文字（例如「轉頭/仰頭角度明顯增大 Suggest to walk more!」），
+ * 也能精准剥离出已知标签并保留剩余手写自由备注。
+ */
+export function extractTagsAndFreeText(rawNotes: string): ExtractedNotesResult {
+  const input = String(rawNotes || '');
+  if (!input.trim()) return { tags: [], freeTexts: [] };
+
+  const normInput = normalizeKeepLength(input);
+  const used = new Array<boolean>(input.length).fill(false);
+  const found: Array<{ index: number; tag: TrilingualTag }> = [];
+
+  for (const { pattern, tag, isAsciiOnly } of SORTED_TAG_PATTERNS) {
+    const pLen = pattern.length;
+    if (pLen === 0 || pLen > normInput.length) continue;
+
+    let searchFrom = 0;
+    while (searchFrom <= normInput.length - pLen) {
+      const idx = normInput.indexOf(pattern, searchFrom);
+      if (idx === -1) break;
+      searchFrom = idx + 1;
+
+      // 英文纯 ASCII 标签需要检查左右词边界，避免误截取英文单词中间片段
+      if (isAsciiOnly) {
+        if (isWordChar(normInput[idx - 1]) || isWordChar(normInput[idx + pLen])) {
+          continue;
+        }
+      }
+
+      let overlaps = false;
+      for (let i = idx; i < idx + pLen; i++) {
+        if (used[i]) {
+          overlaps = true;
+          break;
+        }
+      }
+      if (overlaps) continue;
+
+      for (let i = idx; i < idx + pLen; i++) {
+        used[i] = true;
+      }
+      found.push({ index: idx, tag });
+      searchFrom = idx + pLen;
+    }
+  }
+
+  // 按原文出现顺序排列并按 tag.id 去重
+  found.sort((a, b) => a.index - b.index);
+  const seenIds = new Set<string>();
+  const tags: TrilingualTag[] = [];
+  for (const entry of found) {
+    if (!seenIds.has(entry.tag.id)) {
+      seenIds.add(entry.tag.id);
+      tags.push(entry.tag);
+    }
+  }
+
+  // 收集未被标签占用的剩余手写自由文本片段
+  const freeTexts: string[] = [];
+  let cursor = 0;
+  while (cursor < input.length) {
+    if (used[cursor]) {
+      cursor++;
+      continue;
+    }
+    const start = cursor;
+    while (cursor < input.length && !used[cursor]) {
+      cursor++;
+    }
+    const chunk = input.slice(start, cursor);
+    const cleanedSegments = chunk
+      .split(/[、;；\n]+/)
+      .map((seg) => seg.replace(/^[\s,，、;；·•-]+|[\s,，、;；·•]+$/g, '').trim())
+      .filter(Boolean);
+    freeTexts.push(...cleanedSegments);
+  }
+
+  return { tags, freeTexts };
 }
 
 export function getTagLabel(tag: TrilingualTag, lang: Language): string {
@@ -510,11 +690,10 @@ export function matchKnownTag(token: string): TrilingualTag | undefined {
 /** 根据客户当前已勾选/建档的症状备注，返回一一对应的「已改善」镜像标签列表 */
 export function getMirroredImprovementTagsForSymptoms(symptomNotes?: string): TrilingualTag[] {
   if (!symptomNotes || !symptomNotes.trim()) return [];
+  const { tags } = extractTagsAndFreeText(symptomNotes);
   const seen = new Set<string>();
   const matched: TrilingualTag[] = [];
-  for (const tok of splitNoteTokens(symptomNotes)) {
-    const symTag = matchKnownTag(tok);
-    if (!symTag) continue;
+  for (const symTag of tags) {
     const impTag = SYMPTOM_TO_IMPROVEMENT_MAP.get(symTag.id);
     if (impTag && !seen.has(impTag.id)) {
       seen.add(impTag.id);
@@ -531,26 +710,28 @@ export function splitNoteTokens(text: string): string[] {
     .filter(Boolean);
 }
 
-/** 判断某标签（无论当初是用简/繁/英哪一种语言存的）是否已存在于备注中 */
+/** 判断某标签（无论当初是用简/繁/英哪一种语言存的，也无论是否紧跟手写文本）是否已存在于备注中 */
 export function isTagSelectedInNotes(notes: string, tag: TrilingualTag): boolean {
-  const tokens = splitNoteTokens(notes);
-  return tokens.some((tok) => matchKnownTag(tok)?.id === tag.id);
+  const { tags } = extractTagsAndFreeText(notes);
+  return tags.some((item) => item.id === tag.id);
 }
 
-/** 切换标签选中态（兼容跨语言去重与移除，不破坏手写自由文本） */
+/** 切换标签选中态（自动用顿号「、」规范分隔，兼容跨语言去重与移除，不破坏手写自由文本） */
 export function toggleTrilingualTagInNotes(
   notes: string,
   tag: TrilingualTag,
   lang: Language,
 ): string {
-  const tokens = splitNoteTokens(notes);
-  const existingIdx = tokens.findIndex((tok) => matchKnownTag(tok)?.id === tag.id);
+  const { tags, freeTexts } = extractTagsAndFreeText(notes);
+  const existingIdx = tags.findIndex((item) => item.id === tag.id);
+  const nextTags = [...tags];
   if (existingIdx >= 0) {
-    tokens.splice(existingIdx, 1);
+    nextTags.splice(existingIdx, 1);
   } else {
-    tokens.push(getTagLabel(tag, lang));
+    nextTags.push(tag);
   }
-  return tokens.join('、');
+  const parts = [...nextTags.map((item) => getTagLabel(item, lang)), ...freeTexts];
+  return parts.join('、');
 }
 
 export interface ParsedNoteChip {
@@ -564,12 +745,12 @@ export function parseNotesForDisplay(
   lang: Language,
   fallbackConvert: (s: string) => string,
 ): ParsedNoteChip[] {
-  const tokens = splitNoteTokens(notes);
-  return tokens.map((tok) => {
-    const matched = matchKnownTag(tok);
-    if (matched) {
-      return { text: getTagLabel(matched, lang), isTag: true };
-    }
-    return { text: fallbackConvert(tok), isTag: false };
-  });
+  const { tags, freeTexts } = extractTagsAndFreeText(notes);
+  return [
+    ...tags.map((tag) => ({ text: getTagLabel(tag, lang), isTag: true })),
+    ...freeTexts.map((txt) => ({
+      text: lang === 'en' ? txt : fallbackConvert(txt),
+      isTag: false,
+    })),
+  ];
 }
