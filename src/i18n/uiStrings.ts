@@ -256,6 +256,15 @@ export const uiStrings = {
   },
   fieldBodyNotes: { zh: '身体问题与体态备注', en: 'Posture & Body Notes' },
   placeholderBodyNotes: { zh: '例如：骨盆前倾、长期伏案肩颈僵硬、右肩略高...', en: 'e.g. Anterior pelvic tilt, neck stiffness...' },
+  fieldFirstVisitNotes: { zh: '本次改善记录 / 给客户的留言（选填）', en: 'Session Progress / Note to Client (Optional)' },
+  placeholderFirstVisitNotes: {
+    zh: '写下本次改善变化或日常叮嘱，客户登录「我的档案」即可看到...',
+    en: 'Log improvements or home-care advice — visible to the client in My Records...',
+  },
+  visitTagSearchPlaceholder: {
+    zh: '搜索改善或叮嘱标签（如：呼吸、胸腔、解旋、枕头、复查）',
+    en: 'Search progress or advice tags (e.g. breathing, ribcage, pillow)...',
+  },
   btnSaveClient: { zh: '保存新客户', en: 'Save Client' },
   phoneValidationError: { zh: '请输入至少 4 位有效手机号码', en: 'Please enter a valid phone number (at least 4 digits)' },
   nameRequiredError: { zh: '请填写客户姓名', en: 'Client name is required' },

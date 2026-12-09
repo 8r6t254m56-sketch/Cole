@@ -17,12 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  getTagLabel,
-  isTagSelectedInNotes,
-  toggleTrilingualTagInNotes,
-  VISIT_QUICK_NOTE_TAGS,
-} from '../data/adminQuickTags';
 import { useI18n } from '../i18n/I18nContext';
 import {
   clinicService,
@@ -39,6 +33,7 @@ import type {
 } from '../types/clinic';
 import { NoteChipsDisplay } from './NoteChipsDisplay';
 import { SymptomTagSelector } from './SymptomTagSelector';
+import { VisitTagSelector } from './VisitTagSelector';
 
 const ADMIN_SESSION_KEY = 'abc_admin_unlocked_v1';
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD?.trim() || 'ts167018';
@@ -48,7 +43,7 @@ interface AdminPortalProps {
 }
 
 export function AdminPortal({ onBackToSite }: AdminPortalProps) {
-  const { lang, t, convertText, formatCurrency } = useI18n();
+  const { t, convertText, formatCurrency } = useI18n();
   const isCloud = clinicService.isCloudMode();
 
   const [unlocked, setUnlocked] = useState<boolean>(() => {
@@ -78,6 +73,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   const [newDeductFirstToday, setNewDeductFirstToday] = useState(true);
   const [newInitSide, setNewInitSide] = useState<BreakdownSide>(null);
   const [newNotes, setNewNotes] = useState('');
+  const [newFirstVisitNotes, setNewFirstVisitNotes] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -267,6 +263,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
         deductFirstSessionToday: newPurchaseMode === 'package' && newDeductFirstToday,
         initialBreakdownSide: newInitSide,
         notes: newNotes.trim(),
+        firstVisitNotes: newFirstVisitNotes.trim(),
       });
       setShowAddClient(false);
       setNewName('');
@@ -277,6 +274,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
       setNewDeductFirstToday(true);
       setNewInitSide(null);
       setNewNotes('');
+      setNewFirstVisitNotes('');
       await loadClients();
       showToast(t('saveSuccessToast'));
     } catch {
@@ -887,6 +885,22 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   <SymptomTagSelector notes={newNotes} onChangeNotes={setNewNotes} />
                 </div>
 
+                {/* 本次矫正改善与给客户的留言（写入首条记录，客户在「我的档案」可见） */}
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
+                    {t('fieldFirstVisitNotes')}
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newFirstVisitNotes}
+                    onChange={(e) => setNewFirstVisitNotes(e.target.value)}
+                    placeholder={t('placeholderFirstVisitNotes')}
+                    className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
+                  />
+
+                  <VisitTagSelector notes={newFirstVisitNotes} onChangeNotes={setNewFirstVisitNotes} />
+                </div>
+
                 {formError && (
                   <div className="rounded-xl bg-[#FEF2F2] dark:bg-red-950/50 px-3 py-2 text-xs text-[#B91C1C] dark:text-red-400">
                     {formError}
@@ -916,7 +930,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           onClick={() => setShowQuickRecordModal(false)}
         >
           <div
-            className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white dark:bg-[#111827] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
+            className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white dark:bg-[#111827] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -1105,30 +1119,7 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   placeholder={t('notesPlaceholder')}
                   className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                 />
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-[#64748B] dark:text-slate-400">{t('quickTagsLabel')}</span>
-                  {VISIT_QUICK_NOTE_TAGS.map((tag) => {
-                    const displayTag = getTagLabel(tag, lang);
-                    const selected = isTagSelectedInNotes(recordNotes, tag);
-                    return (
-                      <button
-                        key={tag.id}
-                        type="button"
-                        onClick={() =>
-                          setRecordNotes((prev) => toggleTrilingualTagInNotes(prev, tag, lang))
-                        }
-                        className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
-                          selected
-                            ? 'bg-[#0047AB] text-white shadow-2xs'
-                            : 'bg-[#EFF6FF] dark:bg-blue-950/60 text-[#0047AB] dark:text-[#60A5FA] hover:bg-[#DBEAFE] dark:hover:bg-blue-900/60'
-                        }`}
-                      >
-                        {selected ? '✓ ' : '+ '}
-                        {displayTag}
-                      </button>
-                    );
-                  })}
-                </div>
+                <VisitTagSelector notes={recordNotes} onChangeNotes={setRecordNotes} />
               </div>
 
               {projectedStats && (

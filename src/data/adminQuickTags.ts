@@ -331,17 +331,170 @@ export const CLIENT_NOTE_TAG_CATEGORIES: ClientTagCategory[] = [
   },
 ];
 
-/** 快捷录入到访记录时的常用医嘱三语标签 */
-export const VISIT_QUICK_NOTE_TAGS: TrilingualTag[] = [
-  t('v1', '呼吸明显变深', '呼吸明顯變深', 'Noticeably Deeper Breathing'),
-  t('v2', '中线回正', '中線回正', 'Midline Re-Centered'),
-  t('v3', '胸腔打开', '胸腔打開', 'Ribcage Opened Up'),
-  t('v4', '出现轻微解旋反应（属正常恢复）', '出現輕微解旋反應（屬正常恢復）', 'Mild Unwinding Response (Normal Recovery)'),
-  t('v5', '叮嘱加用楔形坐垫', '叮囑加用楔形坐墊', 'Advised Wedge Seat Cushion'),
-  t('v6', '叮嘱禁跷二郎腿/软沙发', '叮囑禁翹二郎腿/軟沙發', 'Avoid Leg-Crossing & Soft Sofas'),
-  t('v7', '叮嘱浴巾法重测枕头高度', '叮囑浴巾法重測枕頭高度', 'Re-Test Pillow Height with Towel'),
-  t('v8', '已协助检查鞋子/加足跟垫', '已協助檢查鞋子/加足跟墊', 'Checked Shoes / Added Heel Lift'),
+export interface VisitTagCategory {
+  id: 'posture_gain' | 'pain_relief' | 'breath_mobility' | 'unwinding' | 'home_care';
+  label: { zhCN: string; zhTW: string; en: string };
+  subGroups: TagSubGroup[];
+}
+
+/** 快捷录入到访记录 / 新建档首次留言的 5 大分类三语标签库（66+ 临床改善与叮嘱词条） */
+export const VISIT_NOTE_TAG_CATEGORIES: VisitTagCategory[] = [
+  {
+    id: 'posture_gain',
+    label: { zhCN: '结构与体态改善', zhTW: '結構與體態改善', en: 'Structure & Posture' },
+    subGroups: [
+      {
+        id: 'vg-standing',
+        label: { zhCN: '体态外观变化', zhTW: '體態外觀變化', en: 'Visible Posture Gains' },
+        tags: [
+          t('v3', '胸腔打开', '胸腔打開', 'Ribcage Opened Up'),
+          t('v2', '中线回正', '中線回正', 'Midline Re-Centered'),
+          t('vg1', '自然轻松站直', '自然輕鬆站直', 'Effortless Upright Stance'),
+          t('vg2', '头前倾明显回正', '頭前傾明顯回正', 'Forward Head Realigned'),
+          t('vg3', '圆肩驼背明显改善', '圓肩駝背明顯改善', 'Rounded Shoulders Improved'),
+          t('vg4', '高低肩趋于水平', '高低肩趨於水平', 'Shoulders More Level'),
+          t('vg5', '脊柱侧弯弧度变小', '脊柱側彎弧度變小', 'Scoliosis Curve Reduced'),
+          t('vg6', '骨盆前倾/旋转改善', '骨盆前傾/旋轉改善', 'Pelvic Tilt/Rotation Improved'),
+          t('vg7', '长短腿趋于等长', '長短腿趨於等長', 'Leg Length More Balanced'),
+          t('vg8', '富贵包变平变软', '富貴包變平變軟', 'Dowager Hump Flattened'),
+        ],
+      },
+      {
+        id: 'vg-mechanics',
+        label: { zhCN: '骨骼力学复位', zhTW: '骨骼力學復位', en: 'Biomechanical Reset' },
+        tags: [
+          t('vg9', '今日源头错位已精准复位', '今日源頭錯位已精準復位', 'Root Misalignment Precisely Reset'),
+          t('vg10', '今日骨盆已归位', '今日骨盆已歸位', 'Pelvis Realigned Today'),
+          t('vg11', '第一肋骨已松解复位', '第一肋骨已鬆解復位', '1st Rib Released & Reset'),
+          t('vg12', '硬脊膜张力明显释放', '硬脊膜張力明顯釋放', 'Meningeal Tension Released'),
+          t('vg13', '崩塌侧已顺利解旋切换', '崩塌側已順利解旋切換', 'Breakdown Side Successfully Switched'),
+          t('vg14', '全身骨骼杠杆支撑感增强', '全身骨骼槓桿支撐感增強', 'Stronger Natural Skeletal Support'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pain_relief',
+    label: { zhCN: '疼痛与麻木缓解', zhTW: '疼痛與麻木緩解', en: 'Pain & Nerve Relief' },
+    subGroups: [
+      {
+        id: 'vp-spine',
+        label: { zhCN: '脊柱与腰背痛减退', zhTW: '脊柱與腰背痛減退', en: 'Spinal & Back Relief' },
+        tags: [
+          t('vp1', '腰部疼痛明显减轻', '腰部疼痛明顯減輕', 'Low Back Pain Noticeably Reduced'),
+          t('vp2', '颈肩僵硬大幅松解', '頸肩僵硬大幅鬆解', 'Neck & Shoulder Stiffness Relieved'),
+          t('vp3', '上背/膏肓痛缓解', '上背/膏肓痛緩解', 'Upper Back / Scapular Pain Eased'),
+          t('vp4', '下背酸胀感消失', '下背痠脹感消失', 'Lower Back Ache Cleared'),
+          t('vp5', '偏头痛/头晕减轻', '偏頭痛/頭暈減輕', 'Migraine / Dizziness Reduced'),
+          t('vp6', '骶髂/尾骨压痛减弱', '骶髂/尾骨壓痛減弱', 'SI Joint / Tailbone Tenderness Reduced'),
+          t('vp7', '急性闪腰/落枕当场松解', '急性閃腰/落枕當場鬆解', 'Acute Spasm / Stiff Neck Released'),
+          t('vp8', '弯腰/转身卡痛消失', '彎腰/轉身卡痛消失', 'Bending / Twisting Catch Pain Gone'),
+        ],
+      },
+      {
+        id: 'vp-limbs',
+        label: { zhCN: '神经麻木与四肢缓解', zhTW: '神經麻木與四肢緩解', en: 'Nerve & Limb Relief' },
+        tags: [
+          t('vp9', '臀腿放射痛/坐骨神经痛减轻', '臀腿放射痛/坐骨神經痛減輕', 'Sciatica / Leg Radiating Pain Eased'),
+          t('vp10', '手臂/手指发麻缓解', '手臂/手指發麻緩解', 'Arm / Finger Numbness Relieved'),
+          t('vp11', '肩关节抬手疼痛减轻', '肩關節抬手疼痛減輕', 'Overhead Shoulder Pain Reduced'),
+          t('vp12', '膝盖上下楼痛感缓解', '膝蓋上下樓痛感緩解', 'Knee Stair Pain Reduced'),
+          t('vp13', '手腕/脚踝发力更稳', '手腕/腳踝發力更穩', 'Wrist / Ankle Stability Improved'),
+          t('vp14', '颞下颌弹响/面部紧绷减轻', '顳下頜彈響/面部緊繃減輕', 'TMJ Clicking / Jaw Tension Eased'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'breath_mobility',
+    label: { zhCN: '呼吸睡眠与活动度', zhTW: '呼吸睡眠與活動度', en: 'Breath, Sleep & Mobility' },
+    subGroups: [
+      {
+        id: 'vb-breath',
+        label: { zhCN: '呼吸与睡眠改善', zhTW: '呼吸與睡眠改善', en: 'Breathing & Sleep' },
+        tags: [
+          t('v1', '呼吸明显变深', '呼吸明顯變深', 'Noticeably Deeper Breathing'),
+          t('vb1', '吸气更顺畅、胸闷消失', '吸氣更順暢、胸悶消失', 'Smoother Inhale / Chest Tightness Gone'),
+          t('vb2', '鼻腔通气感变好', '鼻腔通氣感變好', 'Improved Nasal Airflow'),
+          t('vb3', '平躺背部贴床更轻松', '平躺背部貼床更輕鬆', 'Lying Flat Much More Comfortable'),
+          t('vb4', '夜间翻身减少、睡眠变深', '夜間翻身減少、睡眠變深', 'Deeper Sleep / Less Tossing'),
+          t('vb5', '晨起腰背僵硬减轻', '晨起腰背僵硬減輕', 'Less Morning Stiffness'),
+        ],
+      },
+      {
+        id: 'vb-rom',
+        label: { zhCN: '关节活动度与运动表现', zhTW: '關節活動度與運動表現', en: 'ROM & Athletic Function' },
+        tags: [
+          t('vb6', '转头/仰头角度明显增大', '轉頭/仰頭角度明顯增大', 'Neck Rotation / Extension Increased'),
+          t('vb7', '举臂过头更轻松顺畅', '舉臂過頭更輕鬆順暢', 'Easier Overhead Arm Reach'),
+          t('vb8', '深蹲/下蹲幅度明显加大', '深蹲/下蹲幅度明顯加大', 'Deeper Squat / Mobility Unlocked'),
+          t('vb9', '走路步态更轻盈稳定', '走路步態更輕盈穩定', 'Lighter, More Stable Gait'),
+          t('vb10', '核心与四肢发力更均衡', '核心與四肢發力更均衡', 'More Balanced Core & Limb Power'),
+          t('vb11', '体态对称性提升（备赛/训练）', '體態對稱性提升（備賽/訓練）', 'Improved Symmetry (Prep / Training)'),
+          t('vb12', '身体整体轻盈感明显', '身體整體輕盈感明顯', 'Whole Body Feels Lighter'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'unwinding',
+    label: { zhCN: '解旋反应与阶段', zhTW: '解旋反應與階段', en: 'Unwinding & Phase' },
+    subGroups: [
+      {
+        id: 'vu-phase',
+        label: { zhCN: '解旋与恢复进度说明', zhTW: '解旋與恢復進度說明', en: 'Unwinding & Recovery Notes' },
+        tags: [
+          t('v4', '出现轻微解旋反应（属正常恢复）', '出現輕微解旋反應（屬正常恢復）', 'Mild Unwinding Response (Normal Recovery)'),
+          t('vu1', '进入良性解旋（Unwinding）阶段', '進入良性解旋（Unwinding）階段', 'Entered Positive Unwinding Phase'),
+          t('vu2', '旧伤部位短暂微酸属正常解旋', '舊傷部位短暫微痠屬正常解旋', 'Brief Old-Injury Ache (Normal Unwinding)'),
+          t('vu3', '结构正在深层重组，勿过度紧张', '結構正在深層重組，勿過度緊張', 'Deep Structural Re-org — Stay Relaxed'),
+          t('vu4', '解旋后体态比之前更稳固', '解旋後體態比之前更穩固', 'Posture More Stable Post-Unwinding'),
+          t('vu5', '今日为巩固稳定期调整', '今日為鞏固穩定期調整', 'Stabilization & Consolidation Session'),
+          t('vu6', '首次建立基线，反应良好', '首次建立基線，反應良好', 'Initial Baseline Set — Great Response'),
+          t('vu7', '整体恢复进度非常理想', '整體恢復進度非常理想', 'Excellent Overall Recovery Progress'),
+          t('vu8', '建议配合密集阶段继续推进', '建議配合密集階段繼續推進', 'Recommend Continuing Intensive Phase'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'home_care',
+    label: { zhCN: '日常起居与复查叮嘱', zhTW: '日常起居與複查叮囑', en: 'Home Care & Follow-Up' },
+    subGroups: [
+      {
+        id: 'vh-sit-stand',
+        label: { zhCN: '坐姿 · 站姿 · 选鞋', zhTW: '坐姿 · 站姿 · 選鞋', en: 'Sit · Stand · Footwear' },
+        tags: [
+          t('v5', '叮嘱加用楔形坐垫', '叮囑加用楔形坐墊', 'Advised Wedge Seat Cushion'),
+          t('v6', '叮嘱禁跷二郎腿/软沙发', '叮囑禁翹二郎腿/軟沙發', 'Avoid Leg-Crossing & Soft Sofas'),
+          t('v8', '已协助检查鞋子/加足跟垫', '已協助檢查鞋子/加足跟墊', 'Checked Shoes / Added Heel Lift'),
+          t('vh1', '坐姿保持臀部高过膝盖', '坐姿保持臀部高過膝蓋', 'Keep Hips Higher Than Knees Sitting'),
+          t('vh2', '切勿刻意用力挺胸，保持自然放松', '切勿刻意用力挺胸，保持自然放鬆', 'Do Not Force Chest Out — Stay Relaxed'),
+          t('vh3', '选平底硬支撑鞋、避免软底气垫鞋', '選平底硬支撐鞋、避免軟底氣墊鞋', 'Wear Firm Flat Shoes / Avoid Soft Cushion'),
+          t('vh4', '久坐每 45 分钟起身走动', '久坐每 45 分鐘起身走動', 'Stand & Walk Every 45 Mins'),
+        ],
+      },
+      {
+        id: 'vh-sleep-plan',
+        label: { zhCN: '睡眠 · 运动 · 复查周期', zhTW: '睡眠 · 運動 · 複查週期', en: 'Sleep · Activity · Follow-Up' },
+        tags: [
+          t('v7', '叮嘱浴巾法重测枕头高度', '叮囑浴巾法重測枕頭高度', 'Re-Test Pillow Height with Towel'),
+          t('vh5', '避免睡过软塌陷床垫', '避免睡過軟塌陷床墊', 'Avoid Overly Soft / Sagging Mattress'),
+          t('vh6', '多喝温水，今日避免剧烈负重训练', '多喝溫水，今日避免劇烈負重訓練', 'Hydrate & Avoid Heavy Lifting Today'),
+          t('vh7', '建议 2–3 天后复查巩固', '建議 2–3 天後複查鞏固', 'Follow-Up Suggested in 2–3 Days'),
+          t('vh8', '建议 3–5 天后复查', '建議 3–5 天後複查', 'Follow-Up Suggested in 3–5 Days'),
+          t('vh9', '建议 1 周后复查', '建議 1 週後複查', 'Follow-Up Suggested in 1 Week'),
+          t('vh10', '建议 2 周后定期维护', '建議 2 週後定期維護', 'Maintenance Check in 2 Weeks'),
+        ],
+      },
+    ],
+  },
 ];
+
+/** 快捷录入到访记录时的全部平铺三语标签（向后兼容） */
+export const VISIT_QUICK_NOTE_TAGS: TrilingualTag[] = VISIT_NOTE_TAG_CATEGORIES.flatMap((cat) =>
+  cat.subGroups.flatMap((g) => g.tags),
+);
 
 /** 兼容系统自动生成的初始记录与早期简短标签 */
 const SYSTEM_COMPAT_TAGS: TrilingualTag[] = [

@@ -402,6 +402,8 @@ export const clinicService = {
       if (insertError) throw insertError;
       const client = mapClientRow(createdRow as DbClientRow);
 
+      const customFirstNote = (input.firstVisitNotes ?? '').trim();
+
       if (isSingle) {
         const { error: visitError } = await supabase.from('visit_records').insert({
           client_id: client.id,
@@ -411,12 +413,12 @@ export const clinicService = {
           amount: initAmount,
           currency,
           breakdown_side: initSide,
-          notes: '首次单次体验消费',
+          notes: customFirstNote || '首次单次体验消费',
           created_at: nowIso,
         });
         if (visitError) throw visitError;
       } else {
-        if (rawPackageSessions > 0 || initAmount > 0) {
+        if (rawPackageSessions > 0 || initAmount > 0 || (!deductFirstToday && customFirstNote)) {
           const { error: rechargeError } = await supabase.from('visit_records').insert({
             client_id: client.id,
             visit_date: today,
@@ -425,7 +427,9 @@ export const clinicService = {
             amount: initAmount,
             currency,
             breakdown_side: null,
-            notes: `初始购买 ${rawPackageSessions} 堂疗程建档`,
+            notes: !deductFirstToday && customFirstNote
+              ? customFirstNote
+              : `初始购买 ${rawPackageSessions} 堂疗程建档`,
             created_at: nowIso,
           });
           if (rechargeError) throw rechargeError;
@@ -440,7 +444,7 @@ export const clinicService = {
             amount: 0,
             currency,
             breakdown_side: initSide,
-            notes: '第 1 次结构矫正',
+            notes: customFirstNote || '第 1 次结构矫正',
             created_at: deductIso,
           });
           if (deductError) throw deductError;
@@ -471,6 +475,8 @@ export const clinicService = {
     const clients = [newClient, ...readDemoClients()];
     const visits = [...readDemoVisits()];
 
+    const customFirstNote = (input.firstVisitNotes ?? '').trim();
+
     if (isSingle) {
       visits.unshift({
         id: generateId('visit'),
@@ -481,11 +487,11 @@ export const clinicService = {
         amount: initAmount,
         currency,
         breakdownSide: initSide,
-        notes: '首次单次体验消费',
+        notes: customFirstNote || '首次单次体验消费',
         createdAt: nowIso,
       });
     } else {
-      if (rawPackageSessions > 0 || initAmount > 0) {
+      if (rawPackageSessions > 0 || initAmount > 0 || (!deductFirstToday && customFirstNote)) {
         visits.unshift({
           id: generateId('visit'),
           clientId,
@@ -495,7 +501,9 @@ export const clinicService = {
           amount: initAmount,
           currency,
           breakdownSide: null,
-          notes: `初始购买 ${rawPackageSessions} 堂疗程建档`,
+          notes: !deductFirstToday && customFirstNote
+            ? customFirstNote
+            : `初始购买 ${rawPackageSessions} 堂疗程建档`,
           createdAt: nowIso,
         });
       }
@@ -509,7 +517,7 @@ export const clinicService = {
           amount: 0,
           currency,
           breakdownSide: initSide,
-          notes: '第 1 次结构矫正',
+          notes: customFirstNote || '第 1 次结构矫正',
           createdAt: new Date(Date.now() + 1000).toISOString(),
         });
       }

@@ -59,6 +59,8 @@ export interface CreateClientInput {
   deductFirstSessionToday?: boolean;
   initialBreakdownSide: BreakdownSide;
   notes: string;
+  /** 建档时的本次矫正改善与给客户的留言（将写入首条到访/消费记录，客户可在「我的档案」中看到） */
+  firstVisitNotes?: string;
 }
 
 export interface UpdateClientInput {
