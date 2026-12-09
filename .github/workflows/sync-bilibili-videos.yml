@@ -21,7 +21,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Check Bilibili for new matching symptom videos
+      - name: Install OpenCC for Traditional Chinese title conversion
+        run: npm install --no-save opencc-js
+
+      - name: Check Bilibili for new matching symptom videos and generate trilingual titles
         run: node scripts/sync-bilibili-videos.mjs
 
       - name: Commit and push if new matching videos were added

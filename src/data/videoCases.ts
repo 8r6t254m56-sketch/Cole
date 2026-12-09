@@ -16,6 +16,8 @@ export type LimbSubCategoryId = 'all' | 'shoulder' | 'arm_wrist' | 'knee_leg' | 
 export interface RawBiliVideo {
   bvid: string;
   title: string;
+  titleZhTW?: string;
+  titleEn?: string;
   pic: string;
   length: string;
   created: number;
@@ -25,6 +27,8 @@ export interface VideoItem {
   bvid: string;
   url: string;
   title: string;
+  titleZhTW?: string;
+  titleEn?: string;
   /** 优化后的 B 站官方 WebP 缩略图 URL（约 20KB） */
   thumbUrl: string;
   /** 原始 HTTPS 封面图 URL（用于 WebP 加载失败时的一级回退） */
@@ -376,6 +380,8 @@ export const ALL_VIDEOS: VideoItem[] = (rawVideos as RawBiliVideo[])
       bvid: raw.bvid,
       url: `https://www.bilibili.com/video/${raw.bvid}/`,
       title: raw.title,
+      titleZhTW: raw.titleZhTW,
+      titleEn: raw.titleEn,
       thumbUrl: buildWebpThumb(originalPic),
       originalPic,
       length: raw.length,

@@ -28,7 +28,7 @@ interface VideoCasesViewProps {
 }
 
 export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProps) {
-  const { t, tc, convertText } = useI18n();
+  const { lang, t, tc, convertText } = useI18n();
   const [activeCategoryId, setActiveCategoryId] = useState<VideoCategoryId>('lumbar');
   const [activeLimbSubId, setActiveLimbSubId] = useState<LimbSubCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -78,14 +78,17 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
     const rawLower = trimmed.toLowerCase();
     const tokens = normalizedCn.split(/\s+/).filter(Boolean);
 
-    // 输入关键词时跨全部 6 大症状分类即时检索，避免漏掉其他部位的相关案例
+    // 输入关键词时跨全部 6 大症状分类即时检索（支持简、繁、英文标题互搜）
     return ALL_VIDEOS.filter((v) => {
       const titleLower = v.title.toLowerCase();
+      const titleTwLower = (v.titleZhTW || '').toLowerCase();
+      const titleEnLower = (v.titleEn || '').toLowerCase();
       const bvidLower = v.bvid.toLowerCase();
-      if (titleLower.includes(rawLower) || bvidLower.includes(rawLower)) {
+      const haystack = `${titleLower} ${titleTwLower} ${titleEnLower} ${bvidLower}`;
+      if (haystack.includes(rawLower)) {
         return true;
       }
-      return tokens.every((tok) => titleLower.includes(tok) || bvidLower.includes(tok));
+      return tokens.every((tok) => haystack.includes(tok));
     });
   }, [activeCategoryId, activeLimbSubId, searchQuery]);
 
@@ -283,7 +286,12 @@ export function VideoCasesView({ onNavigate, onOpenContact }: VideoCasesViewProp
                 const showImg = Boolean(imgSrc) && stage < 2;
                 const hasDistinctOriginal =
                   Boolean(video.originalPic) && video.originalPic !== video.thumbUrl;
-                const displayTitle = convertText(video.title);
+                const displayTitle =
+                  lang === 'en'
+                    ? video.titleEn || video.title
+                    : lang === 'zh-TW'
+                      ? video.titleZhTW || convertText(video.title)
+                      : video.title;
 
                 return (
                   <a

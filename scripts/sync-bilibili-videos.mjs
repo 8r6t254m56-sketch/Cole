@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ensureTrilingualTitles } from './video-title-i18n.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_PATH = path.resolve(__dirname, '../src/data/allBiliVideos.json');
@@ -234,17 +235,28 @@ async function main() {
     `Sync check complete: ${newMatched.length} new video(s) matched the 6 symptom categories, ${newUnmatched.length} non-matching skipped.`,
   );
 
-  if (newMatched.length === 0) {
-    console.log('No new matching symptom videos found. No file changes needed.');
+  const merged = Array.from(existingMap.values()).sort((a, b) => b.created - a.created);
+
+  // 为所有新同步视频（以及任何缺失译文的旧条目）自动补齐简体 / 繁体 / 英文三语标题
+  const { updatedCount, translatedEnCount } = await ensureTrilingualTitles(merged);
+
+  if (newMatched.length === 0 && updatedCount === 0) {
+    console.log('No new matching symptom videos or missing translations found. No file changes needed.');
     return;
   }
 
   for (const { item, matchedCats } of newMatched) {
     const d = new Date((item.created + 8 * 3600) * 1000).toISOString().slice(0, 10);
-    console.log(`+ [${d}] ${item.bvid} (${matchedCats.join(', ')}) | ${item.title}`);
+    console.log(`+ [${d}] ${item.bvid} (${matchedCats.join(', ')})`);
+    console.log(`  CN: ${item.title}`);
+    console.log(`  TW: ${item.titleZhTW}`);
+    console.log(`  EN: ${item.titleEn}`);
   }
 
-  const merged = Array.from(existingMap.values()).sort((a, b) => b.created - a.created);
+  if (updatedCount > 0) {
+    console.log(`Trilingual titles ensured: updated ${updatedCount} field(s) (${translatedEnCount} EN translated).`);
+  }
+
   fs.writeFileSync(DATA_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
   console.log(`Updated ${DATA_PATH} (total entries: ${merged.length}).`);
 }
