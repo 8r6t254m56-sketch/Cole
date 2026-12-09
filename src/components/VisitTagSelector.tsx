@@ -2,6 +2,7 @@ import { Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   getCategoryLabel,
+  getMirroredImprovementTagsForSymptoms,
   getTagLabel,
   isTagSelectedInNotes,
   toggleTrilingualTagInNotes,
@@ -15,12 +16,23 @@ import { useI18n } from '../i18n/I18nContext';
 interface VisitTagSelectorProps {
   notes: string;
   onChangeNotes: (nextNotes: string) => void;
+  /** 可选：传入客户当前症状备注，自动在顶部置顶对应症状的「一键勾选改善」快捷标签 */
+  clientSymptomNotes?: string;
 }
 
-export function VisitTagSelector({ notes, onChangeNotes }: VisitTagSelectorProps) {
+export function VisitTagSelector({
+  notes,
+  onChangeNotes,
+  clientSymptomNotes,
+}: VisitTagSelectorProps) {
   const { lang, t } = useI18n();
-  const [activeCat, setActiveCat] = useState<VisitTagCategory['id']>('posture_gain');
+  const [activeCat, setActiveCat] = useState<VisitTagCategory['id']>('imp_back');
   const [query, setQuery] = useState('');
+
+  const mirroredQuickTags = useMemo(
+    () => getMirroredImprovementTagsForSymptoms(clientSymptomNotes),
+    [clientSymptomNotes],
+  );
 
   const trimmedQuery = query.trim().toLowerCase();
 
@@ -84,7 +96,21 @@ export function VisitTagSelector({ notes, onChangeNotes }: VisitTagSelectorProps
         )}
       </div>
 
-      {/* 5 大分类横向滑动切换栏 */}
+      {/* 若客户档案/上方已勾选症状，置顶显示一一对应的「一键标记改善」快捷栏 */}
+      {!trimmedQuery && mirroredQuickTags.length > 0 && (
+        <div className="mb-2.5 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF]/80 p-2 dark:border-blue-800/60 dark:bg-blue-950/40">
+          <div className="mb-1.5 text-[10px] font-bold text-[#0047AB] dark:text-blue-300">
+            {lang === 'en'
+              ? '✨ Quick-Mark Client Symptoms Improved'
+              : lang === 'zh-TW'
+                ? '✨ 對應已選症狀一鍵勾選改善'
+                : '✨ 对应已选症状一键勾选改善'}
+          </div>
+          <div className="flex flex-wrap gap-1.5">{mirroredQuickTags.map(renderTagButton)}</div>
+        </div>
+      )}
+
+      {/* 8 大分类横向滑动切换栏（前 6 类与症状完全一一对应 + 解旋阶段 + 日常叮嘱） */}
       {!trimmedQuery && (
         <div className="no-scrollbar mb-2 flex items-center gap-1.5 overflow-x-auto pb-1">
           {VISIT_NOTE_TAG_CATEGORIES.map((cat) => {

@@ -898,7 +898,11 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                     className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                   />
 
-                  <VisitTagSelector notes={newFirstVisitNotes} onChangeNotes={setNewFirstVisitNotes} />
+                  <VisitTagSelector
+                    notes={newFirstVisitNotes}
+                    onChangeNotes={setNewFirstVisitNotes}
+                    clientSymptomNotes={newNotes}
+                  />
                 </div>
 
                 {formError && (
@@ -1119,7 +1123,11 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
                   placeholder={t('notesPlaceholder')}
                   className="w-full rounded-2xl border border-[#CBD5E1] dark:border-slate-700 px-3.5 py-2 text-sm outline-none focus:border-[#0047AB] dark:focus:border-blue-500"
                 />
-                <VisitTagSelector notes={recordNotes} onChangeNotes={setRecordNotes} />
+                <VisitTagSelector
+                  notes={recordNotes}
+                  onChangeNotes={setRecordNotes}
+                  clientSymptomNotes={selectedClientForRecord?.notes}
+                />
               </div>
 
               {projectedStats && (
