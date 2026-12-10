@@ -51,7 +51,7 @@ import {
 } from '../data/siteContent';
 import { useI18n } from '../i18n/I18nContext';
 import { HomeScrollspyToc } from './HomeScrollspyToc';
-import { HeroAlignmentIllustration, TimelineStepIllustration } from './MedicalIllustrations';
+import { HeroAlignmentIllustration } from './MedicalIllustrations';
 import type { AppView } from './Navbar';
 
 const Spine3DSandbox = lazy(() => import('./Spine3DSandbox'));
@@ -711,17 +711,15 @@ export function PublicShowcase({ activeTab, onNavigate, onOpenContact }: PublicS
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-center sm:pt-1">
-                          {step.imageUrl ? (
+                        {step.imageUrl && (
+                          <div className="flex items-center justify-center sm:pt-1">
                             <img
                               src={step.imageUrl}
                               alt={tc(step.title)}
                               className="h-24 w-32 rounded-2xl object-cover"
                             />
-                          ) : (
-                            <TimelineStepIllustration type={step.illustrationType} />
-                          )}
-                        </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
