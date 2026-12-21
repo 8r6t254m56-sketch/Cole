@@ -267,6 +267,52 @@ export const uiStrings = {
     zh: '搜索改善或叮嘱标签（如：呼吸、胸腔、解旋、枕头、复查）',
     en: 'Search progress or advice tags (e.g. breathing, ribcage, pillow)...',
   },
+  // 体态前后对比档案（客户端展示 + 管理员后台管理）
+  postureProgressTitle: {
+    zh: '体态改善对比档案',
+    en: 'Posture Progress',
+  },
+  postureProgressSubtitle: {
+    zh: '点击任意对比图可全屏高清放大查看体态变化细节',
+    en: 'Tap any comparison report to zoom and inspect posture changes in HD',
+  },
+  postureViewLateral: { zh: '侧面视角', en: 'Lateral View' },
+  postureViewAnterior: { zh: '正面视角', en: 'Anterior View' },
+  postureViewPosterior: { zh: '背面视角', en: 'Posterior View' },
+  postureViewLabel: { zh: '拍摄视角', en: 'View Angle' },
+  postureDateLabel: { zh: '评估日期', en: 'Assessment Date' },
+  btnUploadPosture: { zh: '上传对比图', en: 'Upload Comparison' },
+  postureUploadTitle: { zh: '手动上传体态对比图', en: 'Upload Posture Comparison' },
+  postureUploadSelectFile: {
+    zh: '选择图片（自动压缩至 ~250KB 高清省空间）',
+    en: 'Select image (auto-compressed to ~250KB HD)',
+  },
+  postureUploadNotesPlaceholder: {
+    zh: '可选备注：如首次 vs 第 5 次侧面体态对比',
+    en: 'Optional note (e.g. Visit 1 vs Visit 5 lateral alignment)',
+  },
+  btnConfirmUploadPosture: { zh: '压缩并上传保存', en: 'Compress & Upload' },
+  postureUploading: { zh: '压缩上传中...', en: 'Compressing & Uploading...' },
+  postureUploadSuccess: {
+    zh: '体态对比图已压缩上传并同步！',
+    en: 'Posture comparison compressed & synced!',
+  },
+  postureUploadError: {
+    zh: '上传失败，请先确认已在 Supabase 运行体态对比建表 SQL',
+    en: 'Upload failed. Please ensure the posture_comparisons SQL has been run in Supabase.',
+  },
+  postureEmptyAdmin: {
+    zh: '暂无体态对比图，可由 iOS App 一键同步或点击上方按钮手动补传',
+    en: 'No posture comparisons yet. Sync from iOS App or upload manually above.',
+  },
+  postureDeleteConfirm: {
+    zh: '确定删除这张体态对比图吗？删除后云端图片将同步清理。',
+    en: 'Delete this posture comparison? The cloud image will also be removed.',
+  },
+  postureLightboxZoomHint: {
+    zh: '点击放大/缩小按钮或滑动屏幕查看细节',
+    en: 'Use zoom controls or scroll to inspect details',
+  },
   btnSaveClient: { zh: '保存新客户', en: 'Save Client' },
   phoneValidationError: { zh: '请输入至少 4 位有效手机号码', en: 'Please enter a valid phone number (at least 4 digits)' },
   nameRequiredError: { zh: '请填写客户姓名', en: 'Client name is required' },

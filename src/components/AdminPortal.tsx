@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   Calendar,
+  Camera,
   Check,
   CheckCircle2,
   Cloud,
@@ -13,8 +14,10 @@ import {
   RotateCcw,
   Search,
   Trash2,
+  Upload,
   UserPlus,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useI18n } from '../i18n/I18nContext';
@@ -30,8 +33,11 @@ import type {
   ClientWithVisits,
   CurrencyCode,
   InitialPurchaseMode,
+  PostureComparisonRecord,
+  PostureViewType,
 } from '../types/clinic';
 import { NoteChipsDisplay } from './NoteChipsDisplay';
+import { getPostureViewLabelKey, PostureLightboxModal } from './PostureLightboxModal';
 import { SymptomTagSelector } from './SymptomTagSelector';
 import { VisitTagSelector } from './VisitTagSelector';
 
@@ -90,6 +96,16 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   const [recordCurrency, setRecordCurrency] = useState<CurrencyCode>('CNY');
   const [recordSide, setRecordSide] = useState<BreakdownSide>(null);
   const [recordNotes, setRecordNotes] = useState('');
+
+  // 体态对比图上传与高清预览状态
+  const [showPostureUploader, setShowPostureUploader] = useState(false);
+  const [postureDate, setPostureDate] = useState(getTodayDateString());
+  const [postureViewType, setPostureViewType] = useState<PostureViewType>('lateral');
+  const [postureNotes, setPostureNotes] = useState('');
+  const [postureFile, setPostureFile] = useState<File | null>(null);
+  const [postureUploading, setPostureUploading] = useState(false);
+  const [postureUploadError, setPostureUploadError] = useState('');
+  const [lightboxPosture, setLightboxPosture] = useState<PostureComparisonRecord | null>(null);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -322,8 +338,52 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
   };
 
   const openClientDetails = async (clientId: string) => {
+    setShowPostureUploader(false);
+    setPostureFile(null);
+    setPostureNotes('');
+    setPostureUploadError('');
+    setPostureDate(getTodayDateString());
+    setPostureViewType('lateral');
     const res = await clinicService.getClientWithVisits(clientId);
     setDetailProfile(res);
+  };
+
+  const handleUploadPostureComparison = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!detailProfile || !postureFile) return;
+
+    setPostureUploadError('');
+    setPostureUploading(true);
+    try {
+      await clinicService.uploadPostureComparison({
+        clientId: detailProfile.client.id,
+        recordDate: postureDate,
+        viewType: postureViewType,
+        file: postureFile,
+        notes: postureNotes.trim(),
+      });
+      const refreshed = await clinicService.getClientWithVisits(detailProfile.client.id);
+      setDetailProfile(refreshed);
+      setPostureFile(null);
+      setPostureNotes('');
+      setShowPostureUploader(false);
+      showToast(t('postureUploadSuccess'));
+    } catch (err) {
+      console.error(err);
+      setPostureUploadError(t('postureUploadError'));
+    } finally {
+      setPostureUploading(false);
+    }
+  };
+
+  const handleDeletePostureComparison = async (
+    clientId: string,
+    record: PostureComparisonRecord,
+  ) => {
+    if (!window.confirm(t('postureDeleteConfirm'))) return;
+    await clinicService.deletePostureComparison(record.id, record.comparisonImageUrl);
+    const refreshed = await clinicService.getClientWithVisits(clientId);
+    setDetailProfile(refreshed);
   };
 
   const handleDeleteVisit = async (clientId: string, visitId: string) => {
@@ -1216,6 +1276,170 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
               </button>
             </div>
 
+            {/* 体态前后对比档案管理与网页端手动补传 */}
+            <div className="mb-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-slate-800 dark:bg-slate-800/60">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A] dark:text-slate-100">
+                  <Camera className="h-3.5 w-3.5 text-[#0047AB] dark:text-blue-400" />
+                  <span>{t('postureProgressTitle')}</span>
+                  <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-bold text-[#0047AB] dark:bg-blue-950/60 dark:text-blue-300">
+                    {detailProfile.postureComparisons?.length ?? 0}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPostureUploader((v) => !v);
+                    setPostureUploadError('');
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#0047AB] px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs transition hover:bg-[#1D4ED8]"
+                >
+                  <Upload className="h-3 w-3" />
+                  <span>{t('btnUploadPosture')}</span>
+                </button>
+              </div>
+
+              {showPostureUploader && (
+                <form
+                  onSubmit={(e) => void handleUploadPostureComparison(e)}
+                  className="mb-3 space-y-2.5 rounded-2xl border border-[#BFDBFE] bg-white p-3 dark:border-blue-800/60 dark:bg-[#111827]"
+                >
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-semibold text-[#334155] dark:text-slate-300">
+                        {t('postureDateLabel')}
+                      </label>
+                      <input
+                        type="date"
+                        value={postureDate}
+                        onChange={(e) => setPostureDate(e.target.value)}
+                        className="w-full rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#0047AB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:[color-scheme:dark]"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-semibold text-[#334155] dark:text-slate-300">
+                        {t('postureViewLabel')}
+                      </label>
+                      <div className="grid grid-cols-3 gap-1">
+                        {(['lateral', 'anterior', 'posterior'] as const).map((vt) => {
+                          const active = postureViewType === vt;
+                          return (
+                            <button
+                              key={vt}
+                              type="button"
+                              onClick={() => setPostureViewType(vt)}
+                              className={`cursor-pointer rounded-xl px-1.5 py-1.5 text-[11px] font-bold transition ${
+                                active
+                                  ? 'bg-[#0047AB] text-white'
+                                  : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#0047AB] dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-blue-950/60'
+                              }`}
+                            >
+                              {t(getPostureViewLabelKey(vt))}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#334155] dark:text-slate-300">
+                      {t('postureUploadSelectFile')}
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      required
+                      onChange={(e) => setPostureFile(e.target.files?.[0] ?? null)}
+                      className="block w-full cursor-pointer rounded-xl border border-dashed border-[#93C5FD] bg-[#F8FAFC] px-2.5 py-2 text-xs text-[#334155] file:mr-2.5 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#0047AB] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white dark:border-blue-800 dark:bg-slate-900 dark:text-slate-200"
+                    />
+                  </div>
+
+                  <input
+                    type="text"
+                    value={postureNotes}
+                    onChange={(e) => setPostureNotes(e.target.value)}
+                    placeholder={t('postureUploadNotesPlaceholder')}
+                    className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#0047AB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  />
+
+                  {postureUploadError && (
+                    <div className="rounded-xl bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#B91C1C] dark:bg-red-950/50 dark:text-red-400">
+                      {postureUploadError}
+                    </div>
+                  )}
+
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowPostureUploader(false)}
+                      className="cursor-pointer rounded-xl border border-[#CBD5E1] px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-[#F1F5F9] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={postureUploading || !postureFile}
+                      className="cursor-pointer rounded-xl bg-[#0047AB] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#1D4ED8] disabled:opacity-50"
+                    >
+                      {postureUploading ? t('postureUploading') : t('btnConfirmUploadPosture')}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {(detailProfile.postureComparisons?.length ?? 0) === 0 ? (
+                <p className="py-2 text-center text-[11px] text-[#64748B] dark:text-slate-400">
+                  {t('postureEmptyAdmin')}
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  {detailProfile.postureComparisons.map((item) => (
+                    <div
+                      key={item.id}
+                      className="group overflow-hidden rounded-xl border border-[#E2E8F0] bg-white dark:border-slate-700 dark:bg-[#111827]"
+                    >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F5F9] dark:bg-slate-900">
+                        <img
+                          src={item.comparisonImageUrl}
+                          alt={`${item.recordDate} ${t(getPostureViewLabelKey(item.viewType))}`}
+                          onClick={() => setLightboxPosture(item)}
+                          loading="lazy"
+                          className="h-full w-full cursor-pointer object-cover transition duration-300 group-hover:scale-105"
+                        />
+                        <span className="pointer-events-none absolute top-1.5 left-1.5 rounded-full bg-[#0047AB]/90 px-2 py-0.5 text-[10px] font-bold text-white">
+                          {t(getPostureViewLabelKey(item.viewType))}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setLightboxPosture(item)}
+                          aria-label="Zoom"
+                          className="absolute right-1.5 bottom-1.5 cursor-pointer rounded-full bg-slate-950/65 p-1.5 text-white hover:bg-[#0047AB]"
+                        >
+                          <ZoomIn className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between gap-1 px-2 py-1.5 text-[11px]">
+                        <span className="truncate font-semibold text-[#0F172A] dark:text-slate-100">
+                          {item.recordDate}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleDeletePostureComparison(detailProfile.client.id, item)
+                          }
+                          title={t('btnDeleteRecord')}
+                          className="cursor-pointer rounded-md p-1 text-[#B91C1C] hover:bg-[#FEF2F2] dark:text-red-400 dark:hover:bg-red-950/50"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="mb-4 space-y-2.5">
               {detailProfile.visits.length === 0 ? (
                 <p className="py-6 text-center text-xs text-[#64748B] dark:text-slate-400">{t('historyEmpty')}</p>
@@ -1469,6 +1693,11 @@ export function AdminPortal({ onBackToSite }: AdminPortalProps) {
           </div>
         </div>
       )}
+
+      <PostureLightboxModal
+        record={lightboxPosture}
+        onClose={() => setLightboxPosture(null)}
+      />
     </div>
   );
 }

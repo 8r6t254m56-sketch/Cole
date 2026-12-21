@@ -1,21 +1,27 @@
 import { Converter } from 'opencc-js';
 import { DEMO_CLIENTS_SEED, DEMO_VISITS_SEED } from '../data/demoClinicData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { compressPostureImage } from '../utils/imageCompressor';
 import type {
   ActionType,
   BreakdownSide,
   ClientProfile,
   ClientWithVisits,
   CreateClientInput,
+  CreatePostureComparisonInput,
   CreateVisitInput,
   CurrencyCode,
+  PostureComparisonRecord,
+  PostureViewType,
   UpdateClientInput,
   VisitRecord,
 } from '../types/clinic';
 
 const DEMO_CLIENTS_KEY = 'abc_demo_clients_v1';
 const DEMO_VISITS_KEY = 'abc_demo_visits_v1';
+const DEMO_POSTURE_KEY = 'abc_demo_posture_v1';
 const DEMO_CHANNEL_NAME = 'abc_clinic_sync_channel';
+const POSTURE_BUCKET = 'posture-comparisons';
 
 const twToCn = Converter({ from: 'tw', to: 'cn' });
 
@@ -35,6 +41,110 @@ function normalizeBreakdownSide(value: string | null | undefined): BreakdownSide
 
 function normalizeCurrency(value: string | null | undefined): CurrencyCode {
   return value === 'HKD' ? 'HKD' : 'CNY';
+}
+
+function normalizePostureViewType(value: string | null | undefined): PostureViewType {
+  if (value === 'anterior' || value === 'posterior' || value === 'lateral') return value;
+  return 'lateral';
+}
+
+interface DbPostureComparisonRow {
+  id: string;
+  client_id: string;
+  record_date: string;
+  view_type: string;
+  comparison_image_url: string;
+  metrics_json: Record<string, unknown> | null;
+  notes: string | null;
+  created_at: string;
+}
+
+function mapPostureComparisonRow(row: DbPostureComparisonRow): PostureComparisonRecord {
+  return {
+    id: row.id,
+    clientId: row.client_id,
+    recordDate: row.record_date,
+    viewType: normalizePostureViewType(row.view_type),
+    comparisonImageUrl: row.comparison_image_url,
+    metricsJson: row.metrics_json && typeof row.metrics_json === 'object' ? row.metrics_json : {},
+    notes: row.notes ?? '',
+    createdAt: row.created_at,
+  };
+}
+
+function sortPostureDesc(list: PostureComparisonRecord[]): PostureComparisonRecord[] {
+  return [...list].sort((a, b) => {
+    const dateDiff = b.recordDate.localeCompare(a.recordDate);
+    if (dateDiff !== 0) return dateDiff;
+    return b.createdAt.localeCompare(a.createdAt);
+  });
+}
+
+function readDemoPostures(): PostureComparisonRecord[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(DEMO_POSTURE_KEY);
+    if (!raw) return [];
+    return (JSON.parse(raw) as PostureComparisonRecord[]).map((p) => ({
+      ...p,
+      viewType: normalizePostureViewType(p.viewType),
+      metricsJson: p.metricsJson ?? {},
+      notes: p.notes ?? '',
+    }));
+  } catch {
+    return [];
+  }
+}
+
+function writeDemoPostures(list: PostureComparisonRecord[]) {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(DEMO_POSTURE_KEY, JSON.stringify(list));
+  try {
+    const bc = new BroadcastChannel(DEMO_CHANNEL_NAME);
+    bc.postMessage({ type: 'CLINIC_UPDATED', at: Date.now() });
+    bc.close();
+  } catch {
+    // ignore
+  }
+}
+
+function extractStoragePathFromPublicUrl(url: string): string | null {
+  const marker = `/storage/v1/object/public/${POSTURE_BUCKET}/`;
+  const idx = url.indexOf(marker);
+  if (idx === -1) return null;
+  const rawPath = url.slice(idx + marker.length).split('?')[0];
+  return decodeURIComponent(rawPath) || null;
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = (err) => reject(err);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function fetchPostureComparisonsSafe(clientId: string): Promise<PostureComparisonRecord[]> {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('posture_comparisons')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('record_date', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (error) {
+        // 若尚未在 Supabase 运行建表 SQL，优雅降级返回空数组，不阻断档案浏览
+        console.warn('posture_comparisons query skipped:', error.message);
+        return [];
+      }
+      return ((data ?? []) as DbPostureComparisonRow[]).map(mapPostureComparisonRow);
+    } catch {
+      return [];
+    }
+  }
+  return sortPostureDesc(readDemoPostures().filter((p) => p.clientId === clientId));
 }
 
 function generateId(prefix: string): string {
@@ -286,17 +396,21 @@ export const clinicService = {
       );
       if (!matchedRow) return null;
 
-      const { data: visitRows, error: visitsError } = await supabase
-        .from('visit_records')
-        .select('*')
-        .eq('client_id', matchedRow.id)
-        .order('visit_date', { ascending: false })
-        .order('created_at', { ascending: false });
+      const [{ data: visitRows, error: visitsError }, postureComparisons] = await Promise.all([
+        supabase
+          .from('visit_records')
+          .select('*')
+          .eq('client_id', matchedRow.id)
+          .order('visit_date', { ascending: false })
+          .order('created_at', { ascending: false }),
+        fetchPostureComparisonsSafe(matchedRow.id),
+      ]);
 
       if (visitsError) throw visitsError;
       return {
         client: mapClientRow(matchedRow),
         visits: ((visitRows ?? []) as DbVisitRow[]).map(mapVisitRow),
+        postureComparisons,
       };
     }
 
@@ -307,7 +421,10 @@ export const clinicService = {
     if (!matched) return null;
 
     const visits = sortVisitsDesc(readDemoVisits().filter((v) => v.clientId === matched.id));
-    return { client: matched, visits };
+    const postureComparisons = sortPostureDesc(
+      readDemoPostures().filter((p) => p.clientId === matched.id),
+    );
+    return { client: matched, visits, postureComparisons };
   },
 
   async getClientWithVisits(clientId: string): Promise<ClientWithVisits | null> {
@@ -321,24 +438,116 @@ export const clinicService = {
       if (clientError) throw clientError;
       if (!clientRow) return null;
 
-      const { data: visitRows, error: visitsError } = await supabase
-        .from('visit_records')
-        .select('*')
-        .eq('client_id', clientId)
-        .order('visit_date', { ascending: false })
-        .order('created_at', { ascending: false });
+      const [{ data: visitRows, error: visitsError }, postureComparisons] = await Promise.all([
+        supabase
+          .from('visit_records')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('visit_date', { ascending: false })
+          .order('created_at', { ascending: false }),
+        fetchPostureComparisonsSafe(clientId),
+      ]);
 
       if (visitsError) throw visitsError;
       return {
         client: mapClientRow(clientRow as DbClientRow),
         visits: ((visitRows ?? []) as DbVisitRow[]).map(mapVisitRow),
+        postureComparisons,
       };
     }
 
     const client = readDemoClients().find((c) => c.id === clientId);
     if (!client) return null;
     const visits = sortVisitsDesc(readDemoVisits().filter((v) => v.clientId === clientId));
-    return { client, visits };
+    const postureComparisons = sortPostureDesc(
+      readDemoPostures().filter((p) => p.clientId === clientId),
+    );
+    return { client, visits, postureComparisons };
+  },
+
+  async listPostureComparisons(clientId: string): Promise<PostureComparisonRecord[]> {
+    return fetchPostureComparisonsSafe(clientId);
+  },
+
+  async uploadPostureComparison(
+    input: CreatePostureComparisonInput,
+  ): Promise<PostureComparisonRecord> {
+    const compressed = await compressPostureImage(input.file, 250 * 1024, 1800);
+    const nowIso = new Date().toISOString();
+    const recordDate = input.recordDate || getTodayDateString();
+    const viewType = normalizePostureViewType(input.viewType);
+    const notes = (input.notes ?? '').trim();
+    const metricsJson = input.metricsJson ?? {};
+
+    if (isSupabaseConfigured && supabase) {
+      const storagePath = `${input.clientId}/${recordDate}_${viewType}_${Date.now()}.${compressed.ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from(POSTURE_BUCKET)
+        .upload(storagePath, compressed.blob, {
+          contentType: compressed.contentType,
+          cacheControl: '31536000',
+          upsert: false,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from(POSTURE_BUCKET).getPublicUrl(storagePath);
+
+      const { data: insertedRow, error: insertError } = await supabase
+        .from('posture_comparisons')
+        .insert({
+          client_id: input.clientId,
+          record_date: recordDate,
+          view_type: viewType,
+          comparison_image_url: publicUrl,
+          metrics_json: metricsJson,
+          notes,
+          created_at: nowIso,
+        })
+        .select('*')
+        .single();
+
+      if (insertError) throw insertError;
+      return mapPostureComparisonRow(insertedRow as DbPostureComparisonRow);
+    }
+
+    const dataUrl = await blobToDataUrl(compressed.blob);
+    const record: PostureComparisonRecord = {
+      id: generateId('posture'),
+      clientId: input.clientId,
+      recordDate,
+      viewType,
+      comparisonImageUrl: dataUrl,
+      metricsJson,
+      notes,
+      createdAt: nowIso,
+    };
+    const nextList = [record, ...readDemoPostures()];
+    writeDemoPostures(nextList);
+    return record;
+  },
+
+  async deletePostureComparison(id: string, imageUrl?: string): Promise<void> {
+    if (isSupabaseConfigured && supabase) {
+      const { error: deleteError } = await supabase
+        .from('posture_comparisons')
+        .delete()
+        .eq('id', id);
+      if (deleteError) throw deleteError;
+
+      if (imageUrl) {
+        const storagePath = extractStoragePathFromPublicUrl(imageUrl);
+        if (storagePath) {
+          await supabase.storage.from(POSTURE_BUCKET).remove([storagePath]);
+        }
+      }
+      return;
+    }
+
+    const nextList = readDemoPostures().filter((p) => p.id !== id);
+    writeDemoPostures(nextList);
   },
 
   async listClients(): Promise<ClientProfile[]> {
@@ -734,6 +943,16 @@ export const clinicService = {
           { event: '*', schema: 'public', table: 'visit_records', filter: `client_id=eq.${clientId}` },
           onChange,
         )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'posture_comparisons',
+            filter: `client_id=eq.${clientId}`,
+          },
+          onChange,
+        )
         .subscribe();
 
       return () => {
@@ -742,7 +961,7 @@ export const clinicService = {
     }
 
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === DEMO_CLIENTS_KEY || e.key === DEMO_VISITS_KEY) {
+      if (e.key === DEMO_CLIENTS_KEY || e.key === DEMO_VISITS_KEY || e.key === DEMO_POSTURE_KEY) {
         onChange();
       }
     };

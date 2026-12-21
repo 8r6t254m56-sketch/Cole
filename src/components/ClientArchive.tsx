@@ -1,6 +1,7 @@
 import {
   Activity,
   Calendar,
+  Camera,
   CheckCircle2,
   ClipboardList,
   LogOut,
@@ -9,12 +10,14 @@ import {
   Sparkles,
   UserCheck,
   Wallet,
+  ZoomIn,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { clinicService } from '../services/clinicService';
 import { useI18n } from '../i18n/I18nContext';
-import type { ActionType, ClientWithVisits } from '../types/clinic';
+import type { ActionType, ClientWithVisits, PostureComparisonRecord } from '../types/clinic';
 import { NoteChipsDisplay } from './NoteChipsDisplay';
+import { getPostureViewLabelKey, PostureLightboxModal } from './PostureLightboxModal';
 
 const CLIENT_SESSION_KEY = 'abc_client_archive_session_id';
 
@@ -26,6 +29,7 @@ export function ClientArchive() {
   const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [profile, setProfile] = useState<ClientWithVisits | null>(null);
+  const [lightboxPosture, setLightboxPosture] = useState<PostureComparisonRecord | null>(null);
 
   const isCloud = clinicService.isCloudMode();
 
@@ -209,7 +213,7 @@ export function ClientArchive() {
     );
   }
 
-  const { client, visits } = profile;
+  const { client, visits, postureComparisons = [] } = profile;
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 pt-5 pb-24 sm:px-6 sm:pt-7">
@@ -296,6 +300,60 @@ export function ClientArchive() {
         <p className="mt-3 text-center text-[11px] text-[#64748B] dark:text-slate-400">{t('realtimeHint')}</p>
       </section>
 
+      {/* 体态改善对比档案（仅当客户名下有对比图时展示，无图时优雅隐藏） */}
+      {postureComparisons.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 className="inline-flex items-center gap-1.5 text-base font-bold text-[#0F172A] dark:text-slate-100">
+                <Camera className="h-4 w-4 text-[#0047AB] dark:text-blue-400" />
+                <span>{t('postureProgressTitle')}</span>
+              </h2>
+              <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
+                {t('postureProgressSubtitle')}
+              </p>
+            </div>
+            <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-bold text-[#0047AB] dark:bg-blue-950/60 dark:text-blue-300">
+              {postureComparisons.length}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {postureComparisons.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setLightboxPosture(item)}
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white text-left shadow-2xs transition hover:border-[#0047AB] hover:shadow-md dark:border-slate-800 dark:bg-[#111827] dark:hover:border-blue-500"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F5F9] dark:bg-slate-900">
+                  <img
+                    src={item.comparisonImageUrl}
+                    alt={`${item.recordDate} ${t(getPostureViewLabelKey(item.viewType))}`}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute top-2.5 left-2.5 inline-flex items-center rounded-full bg-[#0047AB]/90 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs backdrop-blur-xs">
+                    {t(getPostureViewLabelKey(item.viewType))}
+                  </span>
+                  <span className="absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/65 text-white backdrop-blur-xs transition group-hover:bg-[#0047AB]">
+                    <ZoomIn className="h-4 w-4" />
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 p-3">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] dark:text-slate-100">
+                    <Calendar className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" />
+                    <span>{item.recordDate}</span>
+                  </div>
+                  {item.notes && <NoteChipsDisplay notes={item.notes} compact />}
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-base font-bold text-[#0F172A] dark:text-slate-100">{t('historyTitle')}</h2>
@@ -365,6 +423,11 @@ export function ClientArchive() {
           </div>
         )}
       </section>
+
+      <PostureLightboxModal
+        record={lightboxPosture}
+        onClose={() => setLightboxPosture(null)}
+      />
     </div>
   );
 }

@@ -1,6 +1,32 @@
 export type ActionType = 'deduct' | 'recharge' | 'single';
 export type BreakdownSide = 'left' | 'right' | null;
 export type CurrencyCode = 'CNY' | 'HKD';
+export type PostureViewType = 'lateral' | 'anterior' | 'posterior';
+
+export interface PostureComparisonRecord {
+  id: string;
+  clientId: string;
+  /** 评估日期 YYYY-MM-DD */
+  recordDate: string;
+  /** 视图方向：lateral 侧面 | anterior 正面 | posterior 背面 */
+  viewType: PostureViewType;
+  /** 合成对比图公开访问 URL（来自 posture-comparisons 桶） */
+  comparisonImageUrl: string;
+  /** 核心角度变化 JSON 数据（如头前倾角、骨盆倾角、高低肩差值等） */
+  metricsJson: Record<string, unknown>;
+  /** 评估说明/备注 */
+  notes: string;
+  createdAt: string; // ISO string
+}
+
+export interface CreatePostureComparisonInput {
+  clientId: string;
+  recordDate: string;
+  viewType: PostureViewType;
+  file: File;
+  notes?: string;
+  metricsJson?: Record<string, unknown>;
+}
 
 export interface VisitRecord {
   id: string;
@@ -43,6 +69,7 @@ export interface ClientProfile {
 export interface ClientWithVisits {
   client: ClientProfile;
   visits: VisitRecord[];
+  postureComparisons: PostureComparisonRecord[];
 }
 
 export type InitialPurchaseMode = 'single' | 'package';
