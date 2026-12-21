@@ -21,6 +21,54 @@ import { getPostureViewLabelKey, PostureLightboxModal } from './PostureLightboxM
 
 const CLIENT_SESSION_KEY = 'abc_client_archive_session_id';
 
+/**
+ * 按客户真实号码的地区格式与位数进行星号打码，仅保留最后 4 位（若有 +区号 则保留区号前缀与原有空格/分隔符）：
+ * - 香港 8 位（90291882） -> **** 1882
+ * - 大陆 11 位（15819176059） -> *** **** 6059
+ * - 英国（+44 7971 160378） -> +44 **** **0378
+ * - 美国（+1 (415) 555-2671） -> +1 (***) ***-2671
+ */
+function formatMaskedPhone(phone: string | undefined, fallbackLast4: string): string {
+  const raw = (phone ?? '').trim();
+  if (!raw) return `**** ${fallbackLast4}`;
+
+  const totalDigits = (raw.match(/\d/g) ?? []).length;
+  if (totalDigits <= 4) return raw;
+
+  // 若是纯数字（不含空格/连字符/+区号），按常见地区位数优雅分组打码
+  if (/^\d+$/.test(raw)) {
+    const last4 = raw.slice(-4);
+    if (raw.length === 8) return `**** ${last4}`; // 香港 / 澳门 8 位
+    if (raw.length === 11) return `*** **** ${last4}`; // 大陆 11 位
+    if (raw.length === 10) return `*** *** ${last4}`; // 美加 / 台湾 10 位
+    return `${'*'.repeat(raw.length - 4)} ${last4}`;
+  }
+
+  // 含国际区号（+XX）或空格/短横线/括号：保留原始排版与区号前缀，仅对中间数字打码，保留末 4 位数字
+  let prefixDigitCount = 0;
+  const countryCodeMatch = raw.match(/^\+\d{1,3}(?=[\s\-()])/);
+  if (countryCodeMatch) {
+    prefixDigitCount = (countryCodeMatch[0].match(/\d/g) ?? []).length;
+  }
+
+  // 保证至少保留末尾 4 位，且不会把区号算进末 4 位里
+  const revealStartDigitIdx = Math.max(prefixDigitCount, totalDigits - 4);
+  let digitIdx = 0;
+  let result = '';
+
+  for (const ch of raw) {
+    if (/\d/.test(ch)) {
+      const keep = digitIdx < prefixDigitCount || digitIdx >= revealStartDigitIdx;
+      result += keep ? ch : '*';
+      digitIdx += 1;
+    } else {
+      result += ch;
+    }
+  }
+
+  return result;
+}
+
 export function ClientArchive() {
   const { t, convertText, formatCurrency } = useI18n();
   const [nameInput, setNameInput] = useState('');
@@ -227,7 +275,9 @@ export function ClientArchive() {
             <h1 className="mt-1.5 text-xl font-bold text-[#0F172A] dark:text-slate-100">
               {convertText(client.name)}
             </h1>
-            <p className="font-mono text-xs text-[#64748B] dark:text-slate-400">*** **** {client.phoneLast4}</p>
+            <p className="font-mono text-xs text-[#64748B] dark:text-slate-400">
+              {formatMaskedPhone(client.phone, client.phoneLast4)}
+            </p>
           </div>
 
           <div className="flex items-center gap-2">
